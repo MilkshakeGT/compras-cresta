@@ -373,18 +373,8 @@ function handleQuickDocLookup(e) {
 
     const upper = raw.toUpperCase();
 
-    const isExactOc = /^P\d+$/i.test(upper) || (RAW_DATA.spend_records || []).some(r => String(r.oc_odoo || '').toUpperCase() === upper);
-    if (isExactOc) {
-        openDocumentDetail('oc', upper);
-        return;
-    }
-
-    const isExactSol = (RAW_DATA.records || []).some(r => String(r.id || '').toUpperCase() === upper);
-    if (isExactSol) {
-        openDocumentDetail('sol', upper);
-        return;
-    }
-
+    if (/^P\d+$/i.test(upper)) { openDocumentDetail('oc', upper); return; }
+    if (/^SV\d+$/i.test(upper)) { openDocumentDetail('sol', upper); return; }
     openGlobalSearchModal(raw);
 }
 
@@ -405,7 +395,8 @@ async function openGlobalSearchModal(query) {
     modal.classList.remove('hidden');
 
     try {
-        const resp = await fetch(`?action=search&q=${encodeURIComponent(query)}`);
+        const resp = await fetch(`?action=search&q=${encodeURIComponent(query)}`, {cache:'no-store'});
+        if (!resp.ok) throw new Error('No fue posible consultar la búsqueda.');
         const data = await resp.json();
 
         globalSearchResults = data.results || [];
@@ -569,7 +560,7 @@ function exportGlobalSearchExcel() {
     exportToExcel(
         headers,
         dataRows,
-        `busqueda_${cleanQ}_${RAW_DATA.cutoff_date}.xlsx`,
+        `busqueda_${cleanQ}_${(RAW_DATA.cutoff_date || new Date().toISOString().slice(0,10))}.xlsx`,
         'Resultados Busqueda'
     );
 }
@@ -909,7 +900,7 @@ function exportAuditExcel() {
         exportToExcel(
             headers,
             dataRows,
-            `auditoria_${activeModalCategory.toLowerCase()}_${activeCurrency}_${RAW_DATA.cutoff_date}.xlsx`,
+            `auditoria_${activeModalCategory.toLowerCase()}_${activeCurrency}_${(RAW_DATA.cutoff_date || new Date().toISOString().slice(0,10))}.xlsx`,
             'Ordenes de Compra'
         );
         return;
@@ -942,7 +933,7 @@ function exportAuditExcel() {
     exportToExcel(
         headers,
         dataRows,
-        `auditoria_${activeModalCategory.toLowerCase()}_cresta_${RAW_DATA.cutoff_date}.xlsx`,
+        `auditoria_${activeModalCategory.toLowerCase()}_cresta_${(RAW_DATA.cutoff_date || new Date().toISOString().slice(0,10))}.xlsx`,
         'Auditoria Solicitudes'
     );
 }
@@ -1181,7 +1172,7 @@ function renderDocumentNoteSection(data) {
     const currentNote = String(srcMeta.buyer_note || '').trim();
     const noteBy = String(srcMeta.note_by || '').trim();
     const noteAt = String(srcMeta.note_at || '').trim();
-    const canEdit = Boolean(data.can_edit_note);
+    const canEdit = Boolean(data.can_edit_note) && CRESTA_CAN_EDIT_NOTES;
 
     const metaLabel = (currentNote && noteAt)
         ? `Actualizado por <strong>${escapeHtml(noteBy)}</strong> el ${escapeHtml(noteAt)}`
@@ -1321,7 +1312,8 @@ async function openDocumentDetail(type, id) {
     modal.classList.remove('hidden');
 
     try {
-        const resp = await fetch(`?action=detail&type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`);
+        const resp = await fetch(`?action=detail&type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`, {cache:'no-store'});
+        if (!resp.ok) throw new Error('No fue posible consultar el documento.');
         const data = await resp.json();
 
         if (!data.found) {
@@ -1355,7 +1347,7 @@ async function openDocumentDetail(type, id) {
             </tr>`;
 
             if (!lines.length) {
-                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">Esta solicitud no tiene líneas detalladas en Solicitudes.xlsx</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">Esta solicitud no tiene líneas detalladas en la información sincronizada de Odoo</td></tr>`;
                 tfoot.innerHTML = '';
             } else {
                 const totalQty = lines.reduce((s, l) => s + (Number(l.cantidad) || 0), 0);

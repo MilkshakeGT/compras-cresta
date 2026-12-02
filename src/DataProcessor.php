@@ -412,7 +412,11 @@ class DataProcessor
                         break;
                     }
                 }
-                $noteObj = $this->notesMgr->getNoteForSol($solId);
+                if ($allowedLookup !== null && ($solMeta === null || !$this->isBuyerAllowed($allowedLookup, (string)($solMeta['comprador'] ?? '')))) {
+                    $solMeta = null;
+                    $solId = '';
+                }
+                $noteObj = $solId !== '' ? $this->notesMgr->getNoteForSol($solId) : null;
                 if ($solMeta !== null) {
                     $solMeta['buyer_note'] = $noteObj ? (string)($noteObj['note'] ?? '') : '';
                     $solMeta['note_by']    = $noteObj ? (string)($noteObj['updated_by'] ?? '') : '';

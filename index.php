@@ -143,10 +143,9 @@ if ($activeModule === null && $_SERVER['REQUEST_METHOD'] === 'GET') {
     require __DIR__ . '/views/portal/index.php';
     exit;
 }
-// Until analytical views are isolated, never expose the shared dashboard to partially authorized buyers.
-if (!$isManager && array_diff(ModuleRegistry::ANALYTICAL, $auth->getAllowedModules())) {
-    http_response_code(503);
-    exit('Aplicación en migración. Regresa al portal de aplicaciones.');
+if ($activeModule === null) {
+    http_response_code(400);
+    exit('Selecciona una aplicación.');
 }
 $uploadFeedback    = null;
 $userAdminFeedback = null;
@@ -256,10 +255,9 @@ try {
 
     $allOdooBuyers = $rawPayload['filters']['compradores'] ?? [];
 
-    $payload = $processor->scopePayloadForUser(
-        $rawPayload,
-        $currentUser
-    );
+    $payload = $activeModule === 'config'
+        ? $processor->scopePayloadForUser($rawPayload, $currentUser)
+        : $services['modulePayload']->build($rawPayload, $currentUser, $activeModule);
 
 } catch (Throwable $e) {
     $payload = [
@@ -337,7 +335,7 @@ foreach ($assetFiles as $af) {
     <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
 
     <script>
-        if (localStorage.getItem('cresta_theme') === 'dark') {
+        if (localStorage.getItem('cresta_dashboard_theme') === 'dark') {
             document.documentElement.classList.add('dark');
         }
     </script>
@@ -382,13 +380,14 @@ foreach ($assetFiles as $af) {
 
     <?php require __DIR__ . '/views/header.php'; ?>
 
-    <?php require __DIR__ . '/views/tab_cycle.php'; ?>
-    <?php require __DIR__ . '/views/tab_spend.php'; ?>
-    <?php require __DIR__ . '/views/tab_supplier.php'; ?>
+    <?php
+    $view = ['cycle'=>'tab_cycle.php','spend'=>'tab_spend.php','supplier'=>'tab_supplier.php','config'=>'tab_cycle.php'][$activeModule];
+    require __DIR__ . '/views/' . $view;
+    ?>
 
     <?php require __DIR__ . '/views/modals.php'; ?>
 
-    <?php if ($isManager): ?>
+    <?php if ($activeModule === 'config' && $isManager): ?>
         <?php require __DIR__ . '/views/admin_users.php'; ?>
     <?php endif; ?>
 
@@ -416,9 +415,9 @@ foreach ($assetFiles as $af) {
     <script src="assets/js/app.js?v=<?= $assetVer ?>"></script>
     <script src="assets/js/export.js?v=<?= $assetVer ?>"></script>
     <script src="assets/js/modals.js?v=<?= $assetVer ?>"></script>
-    <script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script>
-    <script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script>
-    <script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script>
+    <?php if ($activeModule === 'cycle' || $activeModule === 'config'): ?><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
+    <?php if ($activeModule === 'spend'): ?><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
+    <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 
     <!-- =================================================================
          SECCIÓN 5: ARRANQUE AUTOMÁTICO DEL DASHBOARD Y REGISTRO PWA
@@ -435,6 +434,7 @@ foreach ($assetFiles as $af) {
                 }
 
                 if (typeof renderDashboard === 'function') {
+                    initTheme();
                     if (['cycle', 'spend', 'supplier'].includes(CRESTA_MODULE)) {
                         setMainTab(CRESTA_MODULE);
                     } else {

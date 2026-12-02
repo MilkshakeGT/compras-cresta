@@ -115,13 +115,6 @@
                                     </button>
                                 </form>
 
-                                <!-- Respaldo Excel -->
-                                <button type="button" onclick="openAdminUploadModal()" title="Respaldo: Cargar archivos Excel de Odoo"
-                                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-gray-700 bg-white hover:bg-slate-100 dark:bg-gray-800 dark:hover:bg-gray-700 text-cresta-navy dark:text-gray-200 text-[11px] font-bold transition">
-                                    <span>📊</span>
-                                    <span class="hidden 2xl:inline">Excel</span>
-                                </button>
-
                                 <!-- Configuración -->
                                 <button type="button" onclick="openAdminUsersModal()" title="Configuración de usuarios, fechas y estatus"
                                     class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-gray-700 bg-white hover:bg-slate-100 dark:bg-gray-800 dark:hover:bg-gray-700 text-cresta-navy dark:text-gray-200 text-[11px] font-bold transition">

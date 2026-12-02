@@ -323,7 +323,7 @@ function syncSolNoteInMemory(solId, noteText, noteBy, noteAt, noteUsername = '')
 async function persistSolNoteRequest(solId, noteText) {
     const resp = await fetch('?action=save_sol_note', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CRESTA_CSRF },
         body: JSON.stringify({ id: solId, note: noteText })
     });
     const data = await resp.json();

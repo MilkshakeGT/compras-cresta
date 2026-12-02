@@ -27,7 +27,7 @@ function exportToExcel(headers, rowsMatrix, filename, sheetName = 'Reporte') {
     ws['!cols'] = colWidths;
 
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+    XLSX.utils.book_append_sheet(wb, ws, (String(sheetName).replace(/[\\/?:*\[\]]/g, '_').slice(0, 31) || 'Reporte'));
     XLSX.writeFile(wb, finalName);
 }
 
@@ -62,6 +62,7 @@ function getActiveFiltersSummaryList() {
 }
 
 async function exportActiveTabPDF() {
+    if (!['cycle','spend','supplier'].includes(CRESTA_MODULE)) return;
     const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
     if (!JsPDFCtor) {
         alert('La librería PDF no está disponible. Recarga la página e intenta de nuevo.');

@@ -138,6 +138,16 @@ if ($route['status'] !== 200) {
     http_response_code($route['status']);
     exit('Acceso no autorizado o módulo inexistente.');
 }
+$activeModule = $route['module'];
+if ($activeModule === null && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    require __DIR__ . '/views/portal/index.php';
+    exit;
+}
+// Until analytical views are isolated, never expose the shared dashboard to partially authorized buyers.
+if (!$isManager && array_diff(ModuleRegistry::ANALYTICAL, $auth->getAllowedModules())) {
+    http_response_code(503);
+    exit('Aplicación en migración. Regresa al portal de aplicaciones.');
+}
 $uploadFeedback    = null;
 $userAdminFeedback = null;
 
@@ -398,6 +408,7 @@ foreach ($assetFiles as $af) {
     </footer>
 
     <script>
+        const CRESTA_MODULE = <?= json_encode($activeModule) ?>;
         const CRESTA_CSRF = <?= json_encode(CsrfProtection::token()) ?>;
         const RAW_DATA = <?= json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
@@ -424,7 +435,12 @@ foreach ($assetFiles as $af) {
                 }
 
                 if (typeof renderDashboard === 'function') {
-                    renderDashboard();
+                    if (['cycle', 'spend', 'supplier'].includes(CRESTA_MODULE)) {
+                        setMainTab(CRESTA_MODULE);
+                    } else {
+                        renderDashboard();
+                        if (CRESTA_MODULE === 'config' && typeof openAdminUsersModal === 'function') openAdminUsersModal();
+                    }
                 }
             };
 

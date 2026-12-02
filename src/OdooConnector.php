@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/CacheWriter.php';
+
 // =========================================================================
 // SECCIÓN 1: CONECTOR ODOO 17 (VENTANA DE FECHAS, PURGA E INCREMENTAL)
 // =========================================================================
@@ -70,6 +72,11 @@ class OdooConnector
 
     public function saveSyncConfig(array $input): array
     {
+        return CacheWriter::exclusive(dirname($this->cachePath), fn() => $this->saveSyncConfigLocked($input));
+    }
+
+    private function saveSyncConfigLocked(array $input): array
+    {
         $rawFrom = trim((string)($input['date_from'] ?? ''));
         $rawTo   = trim((string)($input['date_to'] ?? ''));
         $today   = date('Y-m-d');
@@ -102,11 +109,7 @@ class OdooConnector
             'updated_at'     => date('Y-m-d H:i:s'),
         ];
 
-        file_put_contents(
-            $this->syncConfigPath,
-            json_encode($newCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE),
-            LOCK_EX
-        );
+        CacheWriter::write($this->syncConfigPath, $newCfg);
 
         $purgedInfo = '';
         if ($dateFromAdvanced) {
@@ -170,7 +173,7 @@ class OdooConnector
         }
 
         $this->rebuildFiltersFromCache($cache);
-        file_put_contents($this->cachePath, json_encode($cache, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        CacheWriter::write($this->cachePath, $cache);
 
         if (file_exists($this->detailsCachePath)) {
             $details = json_decode((string)file_get_contents($this->detailsCachePath), true);
@@ -189,7 +192,7 @@ class OdooConnector
                         }
                     }
                 }
-                file_put_contents($this->detailsCachePath, json_encode($details, JSON_UNESCAPED_UNICODE), LOCK_EX);
+                CacheWriter::write($this->detailsCachePath, $details);
             }
         }
 
@@ -464,6 +467,11 @@ class OdooConnector
     // =========================================================================
     public function syncFromOdoo(): array
     {
+        return CacheWriter::exclusive(dirname($this->cachePath), fn() => $this->syncFromOdooLocked());
+    }
+
+    private function syncFromOdooLocked(): array
+    {
         if (!$this->isConfigured()) {
             throw new RuntimeException('La conexión con Odoo no está configurada en data/odoo.config.php.');
         }
@@ -481,12 +489,12 @@ class OdooConnector
         $dateFrom = (string)$syncCfg['date_from'];
         $dateTo   = (string)$syncCfg['date_to'];
 
-        $this->purgeRecordsBeforeDate($dateFrom);
-
         $uid = $this->rpc($url, 'common', 'authenticate', [$db, $user, $apiKey, []]);
         if (!$uid || !is_int($uid)) {
             throw new RuntimeException('No se pudo autenticar en Odoo. Verifica data/odoo.config.php.');
         }
+
+        $this->purgeRecordsBeforeDate($dateFrom);
 
         $utcStart = $this->localDateToUtcStart($dateFrom);
         $utcEnd   = $this->localDateToUtcEnd($dateTo);
@@ -527,7 +535,7 @@ class OdooConnector
         if ($watermark !== null && empty($changedPrList) && empty($changedPoList)) {
             $nowStr = date('Y-m-d H:i:s');
             $syncCfg['last_watermark'] = gmdate('Y-m-d H:i:s');
-            file_put_contents($this->syncConfigPath, json_encode($syncCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            CacheWriter::write($this->syncConfigPath, $syncCfg);
 
             $prevMeta = $this->getLastSyncInfo() ?? [];
             $meta = array_merge($prevMeta, [
@@ -538,7 +546,7 @@ class OdooConnector
                 'changed_po' => 0,
                 'mode'       => 'incremental_no_changes',
             ]);
-            file_put_contents($this->syncMetaPath, json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+            CacheWriter::write($this->syncMetaPath, $meta);
 
             return [
                 'ok'      => true,
@@ -869,7 +877,7 @@ class OdooConnector
             'sol'       => $solDetails,
             'oc'        => $ocDetails,
         ];
-        file_put_contents($this->detailsCachePath, json_encode($detailsPayload, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        CacheWriter::write($this->detailsCachePath, $detailsPayload);
 
         $output = [
             'schema_v'      => 17,
@@ -894,10 +902,10 @@ class OdooConnector
             'spend_records' => $finalSpend,
         ];
         $this->rebuildFiltersFromCache($output);
-        file_put_contents($this->cachePath, json_encode($output, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        CacheWriter::write($this->cachePath, $output);
 
         $syncCfg['last_watermark'] = gmdate('Y-m-d H:i:s');
-        file_put_contents($this->syncConfigPath, json_encode($syncCfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+        CacheWriter::write($this->syncConfigPath, $syncCfg);
 
         $meta = [
             'last_sync'  => $nowStr,
@@ -909,7 +917,7 @@ class OdooConnector
             'po_count'   => count($finalSpend),
             'mode'       => $watermark !== null ? 'incremental_updated' : 'full_window',
         ];
-        file_put_contents($this->syncMetaPath, json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+        CacheWriter::write($this->syncMetaPath, $meta);
 
         return [
             'ok'      => true,

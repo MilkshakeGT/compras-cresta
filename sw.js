@@ -3,7 +3,7 @@
  * Habilita la instalación nativa sin cachear datos dinámicos ni sesiones PHP
  * ========================================================================= */
 
-const SW_VERSION = 'compras-cresta-pwa-v1';
+const SW_VERSION = 'compras-cresta-pwa-v2';
 
 // =========================================================================
 // SECCIÓN 1: INSTALACIÓN Y ACTIVACIÓN INMEDIATA
@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((keys) =>
             Promise.all(
                 keys
-                    .filter((key) => key !== SW_VERSION)
+                    .filter((key) => key.startsWith('compras-cresta-pwa-') && key !== SW_VERSION)
                     .map((key) => caches.delete(key))
             )
         ).then(() => self.clients.claim())

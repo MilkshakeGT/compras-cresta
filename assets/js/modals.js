@@ -374,7 +374,12 @@ function handleQuickDocLookup(e) {
     openGlobalSearchModal(raw);
 }
 
+let exactSearchDocuments = [];
+let searchRequestVersion = 0;
+let detailRequestVersion = 0;
 async function openGlobalSearchModal(query) {
+    const version = ++searchRequestVersion;
+    exactSearchDocuments = [];
     const modal = document.getElementById('globalSearchModal');
     const titleEl = document.getElementById('gsTitle');
     const subEl = document.getElementById('gsSubtitle');
@@ -395,6 +400,7 @@ async function openGlobalSearchModal(query) {
         if (!resp.ok) throw new Error('No fue posible consultar la búsqueda.');
         const data = await resp.json();
 
+        if (version !== searchRequestVersion) return;
         const exact = Array.isArray(data.exact_documents) ? data.exact_documents : [];
         if (exact.length === 1) {
             closeGlobalSearchModal();
@@ -402,22 +408,8 @@ async function openGlobalSearchModal(query) {
             return;
         }
         if (exact.length > 1) {
-            subEl.textContent = 'Selecciona el documento exacto';
-            tbody.replaceChildren();
-            for (const doc of exact) {
-                const row = tbody.insertRow();
-                const cell = row.insertCell();
-                cell.colSpan = 9;
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'p-3 font-bold underline';
-                button.textContent = (doc.type === 'oc' ? 'Orden de compra: ' : 'Solicitud: ') + doc.id;
-                button.addEventListener('click', () => {
-                    closeGlobalSearchModal();
-                    openDocumentDetail(doc.type, doc.id);
-                });
-                cell.append(button);
-            }
+            exactSearchDocuments = exact;
+            renderGlobalSearchTable();
             return;
         }
         globalSearchResults = data.results || [];
@@ -430,6 +422,7 @@ async function openGlobalSearchModal(query) {
 }
 
 function closeGlobalSearchModal() {
+    ++searchRequestVersion;
     document.getElementById('globalSearchModal').classList.add('hidden');
 }
 
@@ -500,6 +493,23 @@ function highlightMatchText(text, query) {
 }
 
 function renderGlobalSearchTable() {
+    if (exactSearchDocuments.length) {
+        const tbody = document.getElementById('gsTableBody');
+        document.getElementById('gsSubtitle').textContent = 'Selecciona el documento exacto';
+        tbody.replaceChildren();
+        for (const doc of exactSearchDocuments) {
+            if (globalSearchTab !== 'ALL' && globalSearchTab !== doc.type) continue;
+            const cell = tbody.insertRow().insertCell();
+            cell.colSpan = 9;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'p-3 font-bold underline';
+            button.textContent = (doc.type === 'oc' ? 'Orden de compra: ' : 'Solicitud: ') + doc.id;
+            button.addEventListener('click', () => { closeGlobalSearchModal(); openDocumentDetail(doc.type, doc.id); });
+            cell.append(button);
+        }
+        return;
+    }
     const rows = getSortedFilteredGlobalSearchRows();
     const tbody = document.getElementById('gsTableBody');
     const subEl = document.getElementById('gsSubtitle');
@@ -552,6 +562,7 @@ function renderGlobalSearchTable() {
 }
 
 function exportGlobalSearchExcel() {
+    if (exactSearchDocuments.length) { alert('Selecciona un documento para exportar su detalle.'); return; }
     const rows = getSortedFilteredGlobalSearchRows();
     if (!rows.length) return;
 
@@ -1308,6 +1319,7 @@ async function saveDocDetailNote(solId) {
 // MODAL 2: FICHA DETALLADA DE SOLICITUD U ORDEN DE COMPRA
 // =========================================================================
 async function openDocumentDetail(type, id) {
+    const version = ++detailRequestVersion;
     const modal = document.getElementById('docDetailModal');
     const titleEl = document.getElementById('docModalTitle');
     const badgeEl = document.getElementById('docModalBadge');
@@ -1339,6 +1351,7 @@ async function openDocumentDetail(type, id) {
         if (!resp.ok) throw new Error('No fue posible consultar el documento.');
         const data = await resp.json();
 
+        if (version !== detailRequestVersion) return;
         if (!data.found) {
             subBadgeEl.textContent = 'No encontrado';
             metaBox.innerHTML = `<div class="col-span-4 text-cresta-red font-semibold">No se encontraron líneas de detalle para "${escapeHtml(id)}" en los archivos sincronizados.</div>`;
@@ -1442,6 +1455,8 @@ async function openDocumentDetail(type, id) {
 }
 
 function closeDocDetailModal() {
+    ++detailRequestVersion;
+    activeDocDetail = null;
     document.getElementById('docDetailModal').classList.add('hidden');
 }
 

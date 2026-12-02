@@ -1,0 +1,31 @@
+# AGENTS.md — Dashboard de Compras Cresta
+
+## Alcance y fuente de verdad
+Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la rama, versión y archivos de la fuente más reciente del proyecto. Leer README.md y CHANGELOG.md cuando exista. No asumir vigencia de código de chats anteriores. D1.17 es la rama de trabajo autorizada para el saneamiento inicial; no incrementar su versión sin aprobación.
+
+## Arquitectura
+- Mantener módulos pequeños y cohesionados, separando presentación, controladores, lógica de negocio, integración, persistencia y configuración.
+- Reutilizar componentes; evitar duplicaciones, archivos monolíticos y refactorizaciones ajenas al alcance.
+- Preservar el stack, contratos de datos, permisos, indicadores y comportamiento existente salvo autorización explícita.
+- Entregar archivos completos afectados, identificando altas, modificaciones y bajas.
+
+## Datos e integración
+- Odoo es la única fuente oficial de alimentación objetivo. Preservar sincronización API manual y programada cada 30 minutos.
+- Retirar OneDrive y la importación XLSX únicamente después de resolver dependencias y verificar compatibilidad con las cachés generadas por Odoo.
+- Conservar exportaciones Excel/PDF, configuración de estados, notas y permisos.
+- Las lecturas ordinarias no deben sobrescribir cachés de origen. Ante fallos, preservar la última información válida y comunicar errores de forma controlada.
+- No incorporar secretos, credenciales, cachés reales ni datos corporativos sensibles al repositorio. No eliminar configuraciones privadas del servidor durante el despliegue.
+- Verificar contratos con los scripts privados de producción antes de cambiar interfaces públicas.
+
+## Flujo obligatorio
+1. Verificar versión y alcance.
+2. Inspeccionar dependencias, contratos y riesgos.
+3. Proponer solución modular y obtener aprobación cuando corresponda.
+4. Implementar únicamente el alcance autorizado.
+5. Ejecutar pruebas técnicas, funcionales y de regresión; documentar resultados y limitaciones. Los datos sintéticos solo sirven para pruebas técnicas, no para validar cifras reales.
+6. Validar en el entorno correspondiente con respaldo y plan de reversión.
+7. Actualizar README.md, CHANGELOG.md y referencias de versión aplicables; actualizar este archivo si cambian las reglas aprobadas.
+8. Consolidar y publicar la versión autorizada; generar ZIP sin secretos y verificar su integridad.
+9. Actualizar las fuentes del proyecto y comprobar que los siguientes chats disponen de la versión correcta.
+
+No avanzar sin validar la etapa anterior. No afirmar que una prueba, publicación o actualización se ejecutó si no existe evidencia. No cerrar una intervención con validaciones obligatorias pendientes.

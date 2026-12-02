@@ -44,7 +44,7 @@ $apps = [
 const CRESTA_MODULE = 'portal';
 const CRESTA_CSRF = <?= json_encode(CsrfProtection::token()) ?>;
 const CRESTA_CAN_EDIT_NOTES = <?= json_encode($auth->canAccessModule('cycle')) ?>;
-const RAW_DATA = {user_context: <?= json_encode(['role'=>$currentUser['role'] ?? 'buyer','username'=>$currentUser['username'] ?? '', 'allowed_buyers'=>$allowedBuyers ?? []], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>};
+const RAW_DATA = {user_context: <?= json_encode(['role'=>$currentUser['role'] ?? 'buyer','username'=>$currentUser['username'] ?? '', 'display_name'=>$currentUser['display_name'] ?? '', 'allowed_buyers'=>$allowedBuyers ?? []], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>};
 </script>
 <?php foreach (['app.js','export.js','modals.js'] as $script): ?>
 <script src="assets/js/<?= $script ?>?v=<?= (int)filemtime(__DIR__.'/../../assets/js/'.$script) ?>"></script>

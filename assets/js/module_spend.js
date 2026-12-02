@@ -552,10 +552,7 @@ function renderTopSuppliersTable(st) {
         return `<tr class="hover:bg-slate-50 dark:hover:bg-gray-800/40">
             <td class="py-2.5 px-3 font-bold text-slate-400">${idx + 1}</td>
             <td class="py-2.5 px-3">
-                <button type="button" onclick="jumpToSupplier360('${escapeHtml(p.name)}')" title="Abrir Portal 360° de este proveedor"
-                    class="font-bold text-cresta-navy dark:text-white underline decoration-dotted hover:text-cresta-red text-left">
-                    ${escapeHtml(p.name)}
-                </button>
+                ${CRESTA_ALLOWED_MODULES.includes('supplier') ? `<a href="?module=supplier&amp;provider=${escapeHtml(encodeURIComponent(p.name))}" title="Abrir Portal 360° de este proveedor" class="font-bold text-cresta-navy dark:text-white underline decoration-dotted hover:text-cresta-red text-left">${escapeHtml(p.name)}</a>` : escapeHtml(p.name)}
             </td>
             <td class="py-2.5 px-3 text-right text-slate-700 dark:text-gray-300">${p.ocs}</td>
             <td class="py-2.5 px-3 text-right text-slate-600 dark:text-gray-400">${p.socCount}</td>
@@ -567,8 +564,4 @@ function renderTopSuppliersTable(st) {
     }).join('');
 }
 
-function jumpToSupplier360(provName) {
-    const sel = document.getElementById('sup360Selector');
-    sel.value = provName;
-    setMainTab('supplier');
-}
+

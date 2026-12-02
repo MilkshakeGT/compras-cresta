@@ -1,12 +1,13 @@
+
 <?php
 declare(strict_types=1);
 
 date_default_timezone_set('America/Guatemala');
 
 require_once __DIR__ . '/src/Auth.php';
+require_once __DIR__ . '/src/CacheRepository.php';
 require_once __DIR__ . '/src/DataProcessor.php';
 require_once __DIR__ . '/src/OdooConnector.php';
-require_once __DIR__ . '/src/UploadHandler.php';
 require_once __DIR__ . '/src/StatusConfig.php';
 require_once __DIR__ . '/src/SolNotesManager.php';
 
@@ -36,59 +37,99 @@ $notesMgr        = new SolNotesManager($dataDir);
 // SECCIÓN 2: ENDPOINTS AJAX PROTEGIDOS (JSON SIN CACHÉ)
 // =========================================================================
 $action = $_GET['action'] ?? '';
+
 if ($action !== '') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
 
-    if ($action === 'detail') {
-        $type = $_GET['type'] ?? '';
-        $id   = $_GET['id'] ?? '';
-        echo json_encode($processor->getDocumentDetail($type, $id, $allowedBuyers, $currentUser), JSON_UNESCAPED_UNICODE);
-        exit;
-    }
+    try {
+        if ($action === 'detail') {
+            $type = $_GET['type'] ?? '';
+            $id   = $_GET['id'] ?? '';
 
-    if ($action === 'firm_lines') {
-        echo json_encode($processor->getFirmOcLines($allowedBuyers), JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    if ($action === 'search') {
-        $q = $_GET['q'] ?? '';
-        echo json_encode($processor->searchLines($q, $allowedBuyers), JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    if ($action === 'get_sol_notes') {
-        $allNotes = $notesMgr->getAllNotes();
-        echo json_encode([
-            'ok'    => true,
-            'notes' => $allNotes,
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-
-    if ($action === 'save_sol_note') {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo json_encode(['ok' => false, 'error' => 'Método no permitido.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(
+                $processor->getDocumentDetail(
+                    $type,
+                    $id,
+                    $allowedBuyers,
+                    $currentUser
+                ),
+                JSON_UNESCAPED_UNICODE
+            );
             exit;
         }
 
-        $rawBody = (string)file_get_contents('php://input');
-        $jsonIn  = json_decode($rawBody, true);
-        if (!is_array($jsonIn)) {
-            $jsonIn = $_POST;
+        if ($action === 'firm_lines') {
+            echo json_encode(
+                $processor->getFirmOcLines($allowedBuyers),
+                JSON_UNESCAPED_UNICODE
+            );
+            exit;
         }
 
-        $solId   = trim((string)($jsonIn['id'] ?? ''));
-        $rawNote = (string)($jsonIn['note'] ?? '');
+        if ($action === 'search') {
+            $q = $_GET['q'] ?? '';
 
-        $res = $processor->saveSolicitationNote($solId, $rawNote, $currentUser ?? []);
-        if (empty($res['ok'])) {
-            http_response_code(403);
+            echo json_encode(
+                $processor->searchLines($q, $allowedBuyers),
+                JSON_UNESCAPED_UNICODE
+            );
+            exit;
         }
-        echo json_encode($res, JSON_UNESCAPED_UNICODE);
+
+        if ($action === 'get_sol_notes') {
+            $allNotes = $notesMgr->getAllNotes();
+
+            echo json_encode([
+                'ok'    => true,
+                'notes' => $allNotes,
+            ], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'save_sol_note') {
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                http_response_code(405);
+
+                echo json_encode([
+                    'ok'    => false,
+                    'error' => 'Método no permitido.',
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
+            $rawBody = (string)file_get_contents('php://input');
+            $jsonIn  = json_decode($rawBody, true);
+
+            if (!is_array($jsonIn)) {
+                $jsonIn = $_POST;
+            }
+
+            $solId   = trim((string)($jsonIn['id'] ?? ''));
+            $rawNote = (string)($jsonIn['note'] ?? '');
+
+            $res = $processor->saveSolicitationNote(
+                $solId,
+                $rawNote,
+                $currentUser ?? []
+            );
+
+            if (empty($res['ok'])) {
+                http_response_code(403);
+            }
+
+            echo json_encode($res, JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+    } catch (CacheReadException $e) {
+        http_response_code(503);
+
+        echo json_encode([
+            'ok'    => false,
+            'error' => $e->getMessage(),
+        ], JSON_UNESCAPED_UNICODE);
         exit;
     }
 
@@ -108,10 +149,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($postAction === 'sync_odoo_api') {
         if (!$isManager) {
-            $uploadFeedback = ['ok' => false, 'message' => 'Acceso denegado: solo el Manager puede sincronizar Odoo.'];
+            $uploadFeedback = [
+                'ok'      => false,
+                'message' => 'Acceso denegado: solo el Manager puede sincronizar Odoo.',
+            ];
         } else {
             try {
                 $syncResult = $odooConnector->syncFromOdoo();
+
                 $uploadFeedback = [
                     'ok'      => true,
                     'message' => $syncResult['message'],
@@ -123,45 +168,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
             }
         }
-    } elseif ($postAction === 'upload_excel_files') {
-        if (!$isManager) {
-            $uploadFeedback = ['ok' => false, 'message' => 'Acceso denegado: solo el Manager puede subir respaldos Excel.'];
-        } else {
-            $uploader = new UploadHandler($dataDir);
-            $uploadFeedback = $uploader->handleUpload($_FILES);
-            if (!empty($uploadFeedback['ok'])) {
-                try {
-                    $processor->getProcessedData(true);
-                } catch (Throwable $e) {
-                    $uploadFeedback['ok'] = false;
-                    $uploadFeedback['message'] .= ' (Aviso: ' . $e->getMessage() . ')';
-                }
-            }
-        }
+
+    } elseif (in_array(
+        $postAction,
+        ['upload_excel_files', 'upload_odoo_files'],
+        true
+    )) {
+        $uploadFeedback = [
+            'ok'      => false,
+            'message' => 'La carga manual está deshabilitada. Utiliza la sincronización de Odoo.',
+        ];
+
     } elseif ($postAction === 'save_user') {
         if (!$isManager) {
-            $userAdminFeedback = ['ok' => false, 'message' => 'Acceso denegado.', 'tab' => 'users'];
+            $userAdminFeedback = [
+                'ok'      => false,
+                'message' => 'Acceso denegado.',
+                'tab'     => 'users',
+            ];
         } else {
             $userAdminFeedback = $auth->saveUser($_POST);
             $userAdminFeedback['tab'] = 'users';
         }
+
     } elseif ($postAction === 'delete_user') {
         if (!$isManager) {
-            $userAdminFeedback = ['ok' => false, 'message' => 'Acceso denegado.', 'tab' => 'users'];
+            $userAdminFeedback = [
+                'ok'      => false,
+                'message' => 'Acceso denegado.',
+                'tab'     => 'users',
+            ];
         } else {
-            $userAdminFeedback = $auth->deleteUser((string)($_POST['username'] ?? ''));
+            $userAdminFeedback = $auth->deleteUser(
+                (string)($_POST['username'] ?? '')
+            );
             $userAdminFeedback['tab'] = 'users';
         }
+
     } elseif ($postAction === 'save_sync_config') {
         if (!$isManager) {
-            $userAdminFeedback = ['ok' => false, 'message' => 'Acceso denegado.', 'tab' => 'dates'];
+            $userAdminFeedback = [
+                'ok'      => false,
+                'message' => 'Acceso denegado.',
+                'tab'     => 'dates',
+            ];
         } else {
             $userAdminFeedback = $odooConnector->saveSyncConfig($_POST);
             $userAdminFeedback['tab'] = 'dates';
         }
+
     } elseif ($postAction === 'save_status_config') {
         if (!$isManager) {
-            $userAdminFeedback = ['ok' => false, 'message' => 'Acceso denegado.', 'tab' => 'statuses'];
+            $userAdminFeedback = [
+                'ok'      => false,
+                'message' => 'Acceso denegado.',
+                'tab'     => 'statuses',
+            ];
         } else {
             $userAdminFeedback = $statusConfigMgr->saveConfig($_POST);
             $userAdminFeedback['tab'] = 'statuses';
@@ -172,16 +234,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // =========================================================================
 // SECCIÓN 4: CARGA DE DATOS, FILTRADO RBAC Y VERSIONADO DE ASSETS
 // =========================================================================
-$forceRebuild = isset($_GET['sync']) && $_GET['sync'] === '1';
 
 try {
-    $rawPayload = $processor->getProcessedData($forceRebuild);
+    // Las consultas ordinarias no solicitan reconstrucciones forzadas.
+    // La actualización de datos corresponde a la integración con Odoo.
+    $rawPayload = $processor->getProcessedData(false);
+
     $allOdooBuyers = $rawPayload['filters']['compradores'] ?? [];
-    $payload = $processor->scopePayloadForUser($rawPayload, $currentUser);
+
+    $payload = $processor->scopePayloadForUser(
+        $rawPayload,
+        $currentUser
+    );
+
 } catch (Throwable $e) {
     $payload = [
-        'cutoff_date'       => date('Y-m-d'),
-        'filters'           => ['meses' => [], 'sociedades' => [], 'compradores' => [], 'proveedores' => [], 'solicitantes' => []],
+        'cutoff_date' => date('Y-m-d'),
+        'filters' => [
+            'meses'        => [],
+            'sociedades'   => [],
+            'compradores'  => [],
+            'proveedores'  => [],
+            'solicitantes' => [],
+        ],
         'oc_stats'          => [],
         'records'           => [],
         'oc_records'        => [],
@@ -194,9 +269,14 @@ try {
             'allowed_buyers' => $allowedBuyers ?? [],
         ],
     ];
+
     $allOdooBuyers = [];
+
     if ($uploadFeedback === null) {
-        $uploadFeedback = ['ok' => false, 'message' => $e->getMessage()];
+        $uploadFeedback = [
+            'ok'      => false,
+            'message' => $e->getMessage(),
+        ];
     }
 }
 
@@ -215,7 +295,9 @@ $assetFiles = [
     __DIR__ . '/assets/js/module_spend.js',
     __DIR__ . '/assets/js/module_supplier.js',
 ];
+
 $assetVer = 1;
+
 foreach ($assetFiles as $af) {
     if (file_exists($af)) {
         $assetVer = max($assetVer, (int)filemtime($af));
@@ -236,6 +318,7 @@ foreach ($assetFiles as $af) {
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Compras">
+
     <link rel="icon" type="image/png" sizes="192x192" href="assets/pwa/icon-192.png">
     <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
 
@@ -246,13 +329,19 @@ foreach ($assetFiles as $af) {
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Verdana', 'Geneva', 'Tahoma', 'sans-serif'],
+                        sans: [
+                            'Verdana',
+                            'Geneva',
+                            'Tahoma',
+                            'sans-serif'
+                        ],
                     },
                     colors: {
                         cresta: {
@@ -274,6 +363,7 @@ foreach ($assetFiles as $af) {
 
     <link rel="stylesheet" href="assets/css/app.css?v=<?= $assetVer ?>">
 </head>
+
 <body class="bg-cresta-slate text-cresta-ink dark:bg-gray-950 dark:text-gray-100 antialiased min-h-screen flex flex-col">
 
     <?php require __DIR__ . '/views/header.php'; ?>
@@ -283,14 +373,25 @@ foreach ($assetFiles as $af) {
     <?php require __DIR__ . '/views/tab_supplier.php'; ?>
 
     <?php require __DIR__ . '/views/modals.php'; ?>
+
     <?php if ($isManager): ?>
         <?php require __DIR__ . '/views/admin_upload.php'; ?>
         <?php require __DIR__ . '/views/admin_users.php'; ?>
     <?php endif; ?>
 
     <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-6 border-t border-slate-200 dark:border-gray-800 text-xs text-slate-500 dark:text-gray-400 flex flex-col sm:flex-row justify-between gap-2 w-full">
+
         <span>Grupo Cresta · Gerencia de Compras y Suministros</span>
-        <span>Corte al <?= htmlspecialchars((string)$payload['cutoff_date']) ?> · Todos los derechos reservados · Powered by <a href="https://mksbox.com" target="_blank" rel="noopener noreferrer" class="font-semibold text-cresta-navy dark:text-indigo-400 hover:underline">mksbox.com</a></span>
+
+        <span>
+            Corte al <?= htmlspecialchars((string)$payload['cutoff_date']) ?>
+            · Todos los derechos reservados · Powered by
+            <a href="https://mksbox.com"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="font-semibold text-cresta-navy dark:text-indigo-400 hover:underline">mksbox.com</a>
+        </span>
+
     </footer>
 
     <script>
@@ -312,10 +413,12 @@ foreach ($assetFiles as $af) {
             const start = () => {
                 if (typeof initFilters === 'function') {
                     const yearSel = document.getElementById('filterYear');
+
                     if (yearSel && yearSel.options.length === 0) {
                         initFilters();
                     }
                 }
+
                 if (typeof renderDashboard === 'function') {
                     renderDashboard();
                 }
@@ -334,5 +437,6 @@ foreach ($assetFiles as $af) {
             }
         })();
     </script>
+
 </body>
 </html>

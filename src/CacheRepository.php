@@ -9,6 +9,12 @@ class CacheReadException extends RuntimeException {}
 final class CacheRepository
 {
     private ?string $snapshot = null;
+    private $readerLock = null;
+
+    public function __destruct()
+    {
+        if (is_resource($this->readerLock)) fclose($this->readerLock);
+    }
 
     public function __construct(
         private string $mainPath,
@@ -30,6 +36,7 @@ final class CacheRepository
     private function read(string $path, array $schemas, array $required): array
     {
         try {
+            $this->readerLock ??= CacheWriter::readerLock(dirname($this->mainPath));
             $this->snapshot ??= CacheWriter::snapshot(dirname($this->mainPath));
             $path = $this->snapshot . '/' . basename($path);
         } catch (Throwable $e) {

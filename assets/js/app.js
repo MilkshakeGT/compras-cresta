@@ -180,7 +180,7 @@ function toggleTheme() {
     isDark = !isDark;
     localStorage.setItem('cresta_dashboard_theme', isDark ? 'dark' : 'light');
     applyThemeUI();
-    if (CRESTA_MODULE !== 'config') renderDashboard();
+    if (['cycle','spend','supplier'].includes(CRESTA_MODULE)) renderDashboard();
 }
 
 function applyThemeUI() {

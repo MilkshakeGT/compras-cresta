@@ -17,7 +17,9 @@ let cachedSup360Products = [];
 let cachedSup360Ocs = [];
 
 if (window.location.search.includes('sync=1')) {
-    window.history.replaceState({}, document.title, window.location.pathname);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('sync');
+    window.history.replaceState({}, document.title, url);
 }
 
 const MONTH_NAMES = {
@@ -540,6 +542,8 @@ function getActivePeriodLabel() {
 // ENRUTADOR PRINCIPAL DEL DASHBOARD
 // =========================================================================
 function renderDashboard() {
+    if (!['cycle','spend','supplier'].includes(CRESTA_MODULE)) return;
+    saveModuleFilters();
     if (mainTab === 'cycle') {
         renderCycleView();
     } else if (mainTab === 'spend') {
@@ -547,4 +551,41 @@ function renderDashboard() {
     } else {
         renderSupplier360View();
     }
+}
+
+const MODULE_FILTER_IDS = ['filterYear','filterMes','filterQuarter','filterCompareQ1','filterCompareQ2','filterSociedad','filterComprador','filterSolicitante','filterProveedor','sup360Selector','chkExcludePettyCash'];
+function moduleFilterKey() {
+    return 'cresta.filters.' + JSON.stringify([RAW_DATA.user_context?.username || '', CRESTA_MODULE]);
+}
+function saveModuleFilters() {
+    try {
+        const values = {};
+        for (const id of MODULE_FILTER_IDS) {
+            const el = document.getElementById(id);
+            if (el) values[id] = el.type === 'checkbox' ? el.checked : el.value;
+        }
+        sessionStorage.setItem(moduleFilterKey(), JSON.stringify({values,periodMode,activeCurrency}));
+    } catch (_) {}
+}
+function restoreModuleFilters() {
+    try {
+        const state = JSON.parse(sessionStorage.getItem(moduleFilterKey()) || '{}');
+        const values = state.values || {};
+        const restore = id => {
+            const el = document.getElementById(id);
+            if (!el || !Object.hasOwn(values,id) || el.disabled) return;
+            if (el.type === 'checkbox') el.checked = values[id] === true;
+            else if (Array.from(el.options).some(o => o.value === values[id])) el.value = values[id];
+        };
+        restore('filterYear');
+        populateYearPeriodOptions(document.getElementById('filterYear').value);
+        MODULE_FILTER_IDS.filter(id => id !== 'filterYear').forEach(restore);
+        if (['month','quarter','compare_q','ytd'].includes(state.periodMode)) periodMode = state.periodMode;
+        if (['GTQ','USD'].includes(state.activeCurrency)) activeCurrency = state.activeCurrency;
+        if (CRESTA_MODULE === 'supplier') {
+            const provider = new URLSearchParams(location.search).get('provider');
+            const el = document.getElementById('sup360Selector');
+            if (provider && el && Array.from(el.options).some(o => o.value === provider)) el.value = provider;
+        }
+    } catch (_) {}
 }

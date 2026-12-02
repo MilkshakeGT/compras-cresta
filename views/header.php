@@ -33,7 +33,7 @@
 
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-slate-500 dark:text-gray-400">
                     <span>
-                        Corte: <strong class="text-slate-700 dark:text-gray-200"><?= htmlspecialchars((string)($payload['cutoff_date'] ?? date('Y-m-d'))) ?></strong>
+                        Corte: <strong class="text-slate-700 dark:text-gray-200"><?= htmlspecialchars((string)($payload['cutoff_date'] ?? '—')) ?></strong>
                     </span>
                     <?php if (!empty($odooSyncInfo['last_sync'])): ?>
                         <span class="text-slate-400 dark:text-gray-500" title="Última sincronización directa con Odoo">
@@ -71,7 +71,7 @@
                         <!-- Buscador Global Compacto -->
                         <form onsubmit="handleQuickDocLookup(event)" class="inline-flex items-center flex-1 sm:flex-none min-w-0">
                             <input id="quickDocInput" type="text" placeholder="PR, OC, SKU..."
-                                title="Busca por Solicitud (SV2396), OC (P17177), SKU (M017675) o descripción"
+                                title="Busca por identificador de solicitud u orden, SKU, proveedor o descripción"
                                 class="bg-slate-50 dark:bg-gray-800 border border-slate-300 dark:border-gray-700 text-slate-800 dark:text-gray-100 rounded-l-lg px-2 py-1 text-[11px] w-full sm:w-36 sm:focus:w-44 transition-all focus:border-cresta-navy min-w-0">
                             <button type="submit" title="Buscar en solicitudes, OCs y líneas de artículos"
                                 class="px-2.5 py-1 rounded-r-lg bg-slate-200 hover:bg-slate-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-cresta-navy dark:text-white text-[11px] font-bold border border-l-0 border-slate-300 dark:border-gray-700 shrink-0">

@@ -200,7 +200,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'tab'     => 'users',
             ];
         } else {
-            $userAdminFeedback = $auth->saveUser($_POST);
+            $input = $_POST;
+            if (($input['modules_present'] ?? '') === '1' && !array_key_exists('modules', $input)) $input['modules'] = [];
+            $userAdminFeedback = $auth->saveUser($input);
             $userAdminFeedback['tab'] = 'users';
         }
 
@@ -255,9 +257,7 @@ try {
 
     $allOdooBuyers = $rawPayload['filters']['compradores'] ?? [];
 
-    $payload = $activeModule === 'config'
-        ? $processor->scopePayloadForUser($rawPayload, $currentUser)
-        : $services['modulePayload']->build($rawPayload, $currentUser, $activeModule);
+    $payload = $services['modulePayload']->build($rawPayload, $currentUser, $activeModule);
 
 } catch (Throwable $e) {
     $payload = [
@@ -292,6 +292,7 @@ try {
     }
 }
 
+if ($activeModule === 'config') $payload = [];
 $allUsersList   = $isManager ? $auth->getAllUsers() : [];
 $odooConfigured = $odooConnector->isConfigured();
 $odooSyncInfo   = $odooConnector->getLastSyncInfo();
@@ -301,6 +302,7 @@ $statusConfig   = $isManager ? $statusConfigMgr->getConfig() : [];
 $assetFiles = [
     __DIR__ . '/assets/css/app.css',
     __DIR__ . '/assets/js/app.js',
+    __DIR__ . '/assets/js/config.js',
     __DIR__ . '/assets/js/export.js',
     __DIR__ . '/assets/js/modals.js',
     __DIR__ . '/assets/js/module_cycle.js',
@@ -369,7 +371,7 @@ foreach ($assetFiles as $af) {
         }
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <?php if ($activeModule !== 'config'): ?><script src="https://cdn.jsdelivr.net/npm/apexcharts"></script><?php endif; ?>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
@@ -381,8 +383,10 @@ foreach ($assetFiles as $af) {
     <?php require __DIR__ . '/views/header.php'; ?>
 
     <?php
-    $view = ['cycle'=>'tab_cycle.php','spend'=>'tab_spend.php','supplier'=>'tab_supplier.php','config'=>'tab_cycle.php'][$activeModule];
+    if ($activeModule !== 'config') {
+    $view = ['cycle'=>'tab_cycle.php','spend'=>'tab_spend.php','supplier'=>'tab_supplier.php'][$activeModule];
     require __DIR__ . '/views/' . $view;
+    }
     ?>
 
     <?php require __DIR__ . '/views/modals.php'; ?>
@@ -396,7 +400,7 @@ foreach ($assetFiles as $af) {
         <span>Grupo Cresta · Gerencia de Compras y Suministros</span>
 
         <span>
-            Corte al <?= htmlspecialchars((string)$payload['cutoff_date']) ?>
+            Corte al <?= htmlspecialchars((string)($payload['cutoff_date'] ?? '—')) ?>
             · Todos los derechos reservados · Powered by
             <a href="https://mksbox.com"
                target="_blank"
@@ -415,7 +419,7 @@ foreach ($assetFiles as $af) {
     <script src="assets/js/app.js?v=<?= $assetVer ?>"></script>
     <script src="assets/js/export.js?v=<?= $assetVer ?>"></script>
     <script src="assets/js/modals.js?v=<?= $assetVer ?>"></script>
-    <?php if ($activeModule === 'cycle' || $activeModule === 'config'): ?><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
+    <?php if ($activeModule === 'cycle'): ?><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 
@@ -433,6 +437,7 @@ foreach ($assetFiles as $af) {
                     }
                 }
 
+                if (CRESTA_MODULE === 'config') { initTheme(); return; }
                 if (typeof renderDashboard === 'function') {
                     initTheme();
                     if (['cycle', 'spend', 'supplier'].includes(CRESTA_MODULE)) {

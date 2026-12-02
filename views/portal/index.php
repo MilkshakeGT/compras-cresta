@@ -19,14 +19,17 @@ $apps = [
 <link rel="icon" href="assets/pwa/icon-192.png">
 <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
 <link rel="stylesheet" href="assets/css/portal.css?v=<?= (int)filemtime(__DIR__.'/../../assets/css/portal.css') ?>">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{cresta:{navy:'#1B2A4A',blue:'#264073',red:'#C8102E',slate:'#F4F6F9',ink:'#0F172A'}}}}};</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('cresta_dashboard_theme')==='dark')}catch(e){}</script>
 </head>
 <body>
 <header class="portal-header"><div class="brand"><img src="assets/pwa/icon-192.png" alt=""><div><strong>Grupo Cresta</strong><small>Compras y Suministros</small></div></div><div class="account"><button id="theme" type="button" aria-label="Alternar tema">◐</button><span><?= htmlspecialchars((string)$currentUser['display_name'], ENT_QUOTES, 'UTF-8') ?></span><a href="?logout=1">Salir</a></div></header>
 <main>
 <section class="intro"><p class="eyebrow">INTELIGENCIA GERENCIAL</p><h1>Portal de aplicaciones</h1><p>Selecciona una aplicación para comenzar.</p></section>
-<form id="portal-search" role="search"><label for="query">Búsqueda global</label><div class="search-row"><input id="query" name="q" type="search" minlength="2" required placeholder="Solicitud, orden, producto o proveedor"><button>Buscar</button></div></form>
-<section id="search-results" aria-live="polite" hidden></section>
+<form id="portal-search" role="search"><label for="quickDocInput">Búsqueda global</label><div class="search-row"><input id="quickDocInput" name="q" type="search" minlength="2" required placeholder="Solicitud, orden, producto o proveedor"><button>Buscar</button></div></form>
+
 <section class="apps" aria-label="Aplicaciones disponibles">
 <?php foreach ($apps as $id => [$number,$title,$description,$path]): ?>
 <?php if (!in_array($id,$allowedModules,true)) continue; ?>
@@ -36,5 +39,15 @@ $apps = [
 </section>
 </main>
 <footer>Grupo Cresta · Gerencia de Compras y Suministros</footer>
+<?php require __DIR__ . '/../components/global_search.php'; ?>
+<script>
+const CRESTA_MODULE = 'portal';
+const CRESTA_CSRF = <?= json_encode(CsrfProtection::token()) ?>;
+const CRESTA_CAN_EDIT_NOTES = <?= json_encode($auth->canAccessModule('cycle')) ?>;
+const RAW_DATA = {};
+</script>
+<?php foreach (['app.js','export.js','modals.js'] as $script): ?>
+<script src="assets/js/<?= $script ?>?v=<?= (int)filemtime(__DIR__.'/../../assets/js/'.$script) ?>"></script>
+<?php endforeach; ?>
 <script src="assets/js/portal.js?v=<?= (int)filemtime(__DIR__.'/../../assets/js/portal.js') ?>" defer></script>
 </body></html>

@@ -64,6 +64,35 @@ final class CacheWriter
         return $path;
     }
 
+    /** Readers hold this separate lock for the lifetime of their snapshot. */
+    public static function readerLock(string $directory)
+    {
+        $handle = fopen($directory . '/odoo_readers.lock', 'c');
+        if ($handle === false || !flock($handle, LOCK_SH)) {
+            if (is_resource($handle)) fclose($handle);
+            throw new RuntimeException('No se pudo proteger la lectura de caché.');
+        }
+        return $handle;
+    }
+
+    private static function collect(string $directory, string $active, string $previous): void
+    {
+        $handle = @fopen($directory . '/odoo_readers.lock', 'c');
+        if ($handle === false) return;
+        try {
+            if (!flock($handle, LOCK_EX | LOCK_NB)) return;
+            foreach (glob($directory . '/odoo_generations/*', GLOB_ONLYDIR) ?: [] as $path) {
+                if ($path === $active || $path === $previous || !preg_match('/^[a-f0-9]{32}$/D', basename($path)) || is_link($path)) continue;
+                foreach (glob($path . '/*') ?: [] as $file) {
+                    if (is_file($file)) @unlink($file);
+                }
+                @rmdir($path);
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
     /** Called under the exclusive synchronization lock. */
     public static function transaction(string $directory, array $names, callable $operation): mixed
     {
@@ -99,6 +128,7 @@ final class CacheWriter
             }
             self::write($directory . '/odoo_generation.json', ['generation' => $id]);
             $published = true;
+            self::collect($directory, $stage, $source);
             return $result;
         } finally {
             if (!$published) {

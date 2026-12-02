@@ -122,8 +122,29 @@ final class CacheWriter
             }
             foreach ($names as $name) {
                 $path = $stage . '/' . $name;
+                if (is_file($source . '/' . $name) && !is_file($path)) {
+                    throw new RuntimeException('Archivo requerido de generación ausente.');
+                }
                 if (is_file($path) && !is_array(json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR))) {
                     throw new RuntimeException('Archivo de generación inválido.');
+                }
+            }
+            $main = $stage . '/' . $names[0];
+            $details = $stage . '/' . $names[1];
+            if (is_file($main) !== is_file($details)) {
+                throw new RuntimeException('Generación de caché incompleta.');
+            }
+            if (is_file($main)) {
+                foreach ([[$main, [16, 17], ['filters', 'oc_stats', 'records', 'oc_records', 'spend_records']], [$details, [2, 3], ['sol', 'oc']]] as [$path, $schemas, $keys]) {
+                    $payload = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+                    if (($payload['source'] ?? null) !== 'odoo_api' || !in_array($payload['schema_v'] ?? null, $schemas, true)) {
+                        throw new RuntimeException('Esquema de caché inválido.');
+                    }
+                    foreach ($keys as $key) {
+                        if (!is_array($payload[$key] ?? null)) {
+                            throw new RuntimeException('Estructura de caché incompleta.');
+                        }
+                    }
                 }
             }
             self::write($directory . '/odoo_generation.json', ['generation' => $id]);

@@ -80,7 +80,7 @@ if ($action !== '') {
             $allNotes = $notesMgr->getAllNotes();
             if (!$isManager) {
                 $scoped = $processor->scopePayloadForUser($processor->getProcessedData(false), $currentUser);
-                $ids = array_column($scoped['records'] ?? [], 'id');
+                $ids = array_map(static fn($id) => mb_strtoupper(trim((string)$id), 'UTF-8'), array_column($scoped['records'] ?? [], 'id'));
                 $allNotes = array_intersect_key($allNotes, array_fill_keys($ids, true));
             }
 
@@ -271,7 +271,7 @@ try {
 
 } catch (Throwable $e) {
     $payload = [
-        'cutoff_date' => date('Y-m-d'),
+        'cutoff_date' => 'No disponible',
         'filters' => [
             'meses'        => [],
             'sociedades'   => [],
@@ -391,6 +391,9 @@ foreach ($assetFiles as $af) {
 <body class="bg-cresta-slate text-cresta-ink dark:bg-gray-950 dark:text-gray-100 antialiased min-h-screen flex flex-col">
 
     <?php require __DIR__ . '/views/header.php'; ?>
+    <?php if ($activeModule !== 'config' && !empty($uploadFeedback) && empty($uploadFeedback['ok'])): ?>
+        <p role="alert" class="p-4 text-cresta-red font-bold">No fue posible cargar o actualizar la información sincronizada. Verifica el estado de la caché.</p>
+    <?php endif; ?>
 
     <?php
     if ($activeModule !== 'config') {
@@ -421,6 +424,7 @@ foreach ($assetFiles as $af) {
     </footer>
 
     <script>
+        const CRESTA_ALLOWED_MODULES = <?= json_encode($auth->getAllowedModules()) ?>;
         const CRESTA_MODULE = <?= json_encode($activeModule) ?>;
         const CRESTA_CAN_EDIT_NOTES = <?= json_encode($auth->canAccessModule('cycle')) ?>;
         const CRESTA_CSRF = <?= json_encode(CsrfProtection::token()) ?>;
@@ -445,6 +449,7 @@ foreach ($assetFiles as $af) {
 
                     if (yearSel && yearSel.options.length === 0) {
                         initFilters();
+                        restoreModuleFilters();
                     }
                 }
 

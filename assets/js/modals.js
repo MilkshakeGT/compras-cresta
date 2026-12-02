@@ -371,10 +371,6 @@ function handleQuickDocLookup(e) {
     const raw = document.getElementById('quickDocInput').value.trim();
     if (!raw) return;
 
-    const upper = raw.toUpperCase();
-
-    if (/^P\d+$/i.test(upper)) { openDocumentDetail('oc', upper); return; }
-    if (/^SV\d+$/i.test(upper)) { openDocumentDetail('sol', upper); return; }
     openGlobalSearchModal(raw);
 }
 
@@ -399,6 +395,31 @@ async function openGlobalSearchModal(query) {
         if (!resp.ok) throw new Error('No fue posible consultar la búsqueda.');
         const data = await resp.json();
 
+        const exact = Array.isArray(data.exact_documents) ? data.exact_documents : [];
+        if (exact.length === 1) {
+            closeGlobalSearchModal();
+            await openDocumentDetail(exact[0].type, exact[0].id);
+            return;
+        }
+        if (exact.length > 1) {
+            subEl.textContent = 'Selecciona el documento exacto';
+            tbody.replaceChildren();
+            for (const doc of exact) {
+                const row = tbody.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 9;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'p-3 font-bold underline';
+                button.textContent = (doc.type === 'oc' ? 'Orden de compra: ' : 'Solicitud: ') + doc.id;
+                button.addEventListener('click', () => {
+                    closeGlobalSearchModal();
+                    openDocumentDetail(doc.type, doc.id);
+                });
+                cell.append(button);
+            }
+            return;
+        }
         globalSearchResults = data.results || [];
         updateGlobalSearchTabButtons();
         renderGlobalSearchTable();

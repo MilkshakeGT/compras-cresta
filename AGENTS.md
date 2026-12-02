@@ -1,7 +1,7 @@
 # AGENTS.md — Dashboard de Compras Cresta
 
 ## Alcance y fuente de verdad
-Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la rama, versión y archivos de la fuente más reciente del proyecto. Leer README.md y CHANGELOG.md cuando exista. No asumir vigencia de código de chats anteriores. D1.17 es la rama de trabajo autorizada para el saneamiento inicial; no incrementar su versión sin aprobación.
+Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la rama, versión y archivos de la fuente más reciente del proyecto. Leer README.md y CHANGELOG.md cuando exista. No asumir vigencia de código de chats anteriores. D1.17 corresponde al saneamiento inicial. D2.0 es la rama autorizada para la evolución modular y estabilización; no incrementar su versión ni fusionar a main sin aprobación.
 
 ## Arquitectura
 - Mantener módulos pequeños y cohesionados, separando presentación, controladores, lógica de negocio, integración, persistencia y configuración.

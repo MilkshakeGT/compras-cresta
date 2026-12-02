@@ -80,7 +80,9 @@
                         </form>
 
                         <!-- Barra de Acciones Compactas -->
-                        <div class="inline-flex items-center gap-1 shrink-0">
+                        <div class="inline-flex items-center gap-2 shrink-0">
+                            <a href="index.php" class="px-3 py-1.5 rounded-lg font-bold">Aplicaciones</a>
+                            <details class="cresta-account"><summary aria-label="Menú de usuario">Cuenta ▾</summary><div class="cresta-account-panel">
                             <!-- Modo Claro / Oscuro -->
                             <button id="btnThemeToggle" type="button" onclick="toggleTheme()" title="Alternar modo claro / oscuro"
                                 class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-gray-700 bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-200 text-[11px] font-bold transition">
@@ -89,11 +91,11 @@
                             </button>
 
                             <!-- Salir -->
-                            <a href="index.php" class="px-3 py-1.5 rounded-lg font-bold" title="Portal de aplicaciones">Aplicaciones</a>
+                            
                             <a href="?logout=1" title="Cerrar sesión"
                                 class="inline-flex items-center px-2 py-1 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/60 dark:hover:bg-red-900 text-cresta-red dark:text-red-300 text-[11px] font-bold transition">
                                 Salir
-                            </a>
+                            </a></div></details>
                         </div>
                     </div>
                 </div>

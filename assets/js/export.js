@@ -43,6 +43,7 @@ function exportToExcel(headers, rowsMatrix, filename, sheetName = 'Reporte', ext
     return ws;
     }
     const wb = XLSX.utils.book_new();
+    wb.Props = {Title:'Grupo Cresta · Compras y Suministros',Company:'Grupo Cresta',Subject:sheetName};
     const ws = makeSheet(headers, rowsMatrix);
     XLSX.utils.book_append_sheet(wb, ws, (String(sheetName).replace(/[\\/?:*\[\]]/g, '_').slice(0, 31) || 'Reporte'));
     for (const sheet of extraSheets) XLSX.utils.book_append_sheet(wb, makeSheet(sheet.headers,sheet.rows),sheet.name);
@@ -79,6 +80,10 @@ function getActiveFiltersSummaryList() {
     return items;
 }
 
+function pdfSafeText(value) {
+    return String(value ?? '').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/→/g,'->').replace(/✓/g,'OK').replace(/\uFE0F/g,'').replace(/[\u{1F300}-\u{1FAFF}]/gu,'');
+}
+
 async function exportActiveTabPDF() {
     if (!['cycle','spend','supplier'].includes(CRESTA_MODULE)) return;
     const JsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
@@ -109,6 +114,10 @@ async function exportActiveTabPDF() {
             compress: true
         });
 
+        const originalText = doc.text.bind(doc);
+        const originalSplit = doc.splitTextToSize.bind(doc);
+        doc.text = (value,...args) => originalText(Array.isArray(value)?value.map(pdfSafeText):pdfSafeText(value),...args);
+        doc.splitTextToSize = (value,...args) => originalSplit(Array.isArray(value)?value.map(pdfSafeText):pdfSafeText(value),...args);
         const pageW = doc.internal.pageSize.getWidth();
         const pageH = doc.internal.pageSize.getHeight();
         const margin = 10;
@@ -451,7 +460,8 @@ async function exportActiveTabPDF() {
             doc.setTextColor(c.color[0], c.color[1], c.color[2]);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(10.5);
-            doc.text(doc.splitTextToSize(c.val, cardW - 4)[0], cx + 2.2, y + 11.8);
+            while (doc.getTextWidth(pdfSafeText(c.val)) > cardW - 4 && doc.getFontSize() > 5) doc.setFontSize(doc.getFontSize()-0.5);
+            doc.text(c.val, cx + 2.2, y + 11.8);
 
             doc.setTextColor(71, 85, 105);
             doc.setFont('helvetica', 'bold');
@@ -499,6 +509,16 @@ async function exportActiveTabPDF() {
             drawDomTableInPdf(doc, '#viewSupplierSection table:first-of-type thead', '#sup360ProductsTableBody', 'Detalle de Productos y Precios Comprados al Proveedor', margin, contentW, pageH, () => y, (newY) => { y = newY; });
         }
 
+        if (mainTab === 'spend') {
+            ensureSpace(20);
+            doc.setFontSize(9); doc.setTextColor(27,42,74);
+            doc.text('Artículo seleccionado: '+(document.getElementById('selectProductTrack')?.selectedOptions[0]?.textContent || ''),margin,y+4,{maxWidth:contentW});
+            y+=10;
+            doc.setFontSize(7);
+            const metrics=[['Gasto','prodKpiSpend'],['Cantidad','prodKpiQty'],['Precio promedio','prodKpiAvgPu'],['Rango','prodKpiRange']];
+            doc.text(metrics.map(([label,id])=>label+': '+(document.getElementById(id)?.textContent || '')).join(' | '),margin,y,{maxWidth:contentW});
+            y+=10;
+        }
         const extraTables = {
             cycle: [['#buyerWorkloadTableBody','Carga operativa por comprador'],['#compareQTableBody','Comparación trimestral']],
             spend: [['#spendCompareQBody','Comparación trimestral']],

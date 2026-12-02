@@ -113,3 +113,6 @@ textarea {
 #viewSpendSection [id$="Value"], #viewSupplierSection [id$="Val"] { overflow:visible; white-space:normal; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 #adminUsersModal td { vertical-align:top; overflow-wrap:anywhere; }
 @media(max-width:640px){ #mainHeaderTitle { white-space:normal; } #adminUsersModal { padding:0.5rem; } }
+
+.cresta-account{position:relative;z-index:40}.cresta-account summary{cursor:pointer;list-style:none;padding:7px 10px;border:1px solid #94a3b8;border-radius:8px;font-weight:600}.cresta-account summary::-webkit-details-marker{display:none}.cresta-account-panel{position:absolute;right:0;top:calc(100% + 6px);min-width:170px;display:grid;gap:8px;padding:12px;background:#fff;color:#1b2a4a;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 8px 24px #0002}.dark .cresta-account-panel{background:#192438;color:#fff;border-color:#475569}.portal-header .cresta-account-panel a,.portal-header .cresta-account-panel button{color:inherit}.cresta-account-panel a,.cresta-account-panel button{display:block;text-align:left;width:100%}
+#viewSpendSection [id$="Value"],#viewSupplierSection [id$="Val"]{min-width:0;font-size:clamp(14px,1.25vw,23px);text-overflow:clip}

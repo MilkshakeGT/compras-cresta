@@ -29,7 +29,7 @@ $apps = [
 <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('cresta_dashboard_theme')==='dark')}catch(e){}</script>
 </head>
 <body>
-<header class="portal-header"><div class="brand"><img src="assets/pwa/icon-192.png" alt=""><div><strong>Grupo Cresta</strong><small>Compras y Suministros</small></div></div><div class="account"><button id="theme" type="button" aria-label="Alternar tema">◐</button><span><?= htmlspecialchars((string)$currentUser['display_name'], ENT_QUOTES, 'UTF-8') ?></span><a href="?logout=1">Salir</a></div></header>
+<header class="portal-header"><div class="brand"><img src="assets/pwa/icon-192.png" alt=""><div><strong>Grupo Cresta</strong><small>Compras y Suministros</small></div></div><div class="account"><details class="cresta-account"><summary><?= htmlspecialchars((string)$currentUser['display_name'], ENT_QUOTES, 'UTF-8') ?> ▾</summary><div class="cresta-account-panel"><button id="theme" type="button" aria-label="Alternar tema">◐ Cambiar tema</button><a href="?logout=1">Cerrar sesión</a></div></details></div></header>
 <main>
 <section class="intro"><p class="eyebrow">INTELIGENCIA GERENCIAL</p><h1>Portal de aplicaciones</h1><p>Selecciona una aplicación para comenzar.</p></section>
 <form id="portal-search" role="search"><label for="quickDocInput">Búsqueda global</label><div class="search-row"><input id="quickDocInput" name="q" type="search" minlength="2" required placeholder="Solicitud, orden, producto o proveedor"><button>Buscar</button></div></form>

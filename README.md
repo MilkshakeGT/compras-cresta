@@ -2,7 +2,7 @@
 
 > **URL de Producción:** `[https://compras-cresta.mksbox.com](https://compras-cresta.mksbox.com)`  
 > **App Instalable (PWA):** **Compras Cresta** (Nombre corto: **Compras**)  
-> **Versión de desarrollo:** `D1.17` (pendiente de liberación) (Arquitectura Modular · Odoo 17 API + RBAC + Justificaciones por Solicitud + PWA Móvil)  
+> **Versión de desarrollo:** `D2.0` (estabilización en staging; pendiente de liberación) (Arquitectura Modular · Odoo 17 API + RBAC + Justificaciones por Solicitud + PWA Móvil)  
 > **Autor y Arquitecto:** **Elder Juan Velásquez Vela** · Gerente de Supply Chain, Grupo Cresta  
 > **Infraestructura:** Shared Hosting 20i (StackCP · PHP 8.4 · HTTPS · Despliegue continuo vía Git/GitHub)
 
@@ -56,7 +56,7 @@ compras-cresta/
 │   ├── tab_spend.php             # Vista Módulo 2: Gestión de Gasto, Compradores y Productos
 │   ├── tab_supplier.php          # Vista Módulo 3: Portal 360° de Proveedores (OCs en Firme)
 │   ├── modals.php                # Modales de Auditoría por KPI, Ficha + Línea de Tiempo + Notas y Búsqueda Global
-│   └── admin_users.php           # Modal de Configuración General (3 pestañas, exclusivo Manager)
+│   └── admin_users.php           # Aplicación de Configuración (3 pestañas, exclusivo Manager)
 ├── assets/
 │   ├── pwa/
 │   │   ├── icon-192.png          # Icono estándar PWA 192x192 px (Android / iOS / Favicon)
@@ -174,3 +174,12 @@ Odoo es la única fuente de alimentación. No existe interfaz de importación ma
 CacheWriter publica los cuatro JSON de sincronización en data/odoo_generations/<id>/ y actualiza atómicamente data/odoo_generation.json. Se conservan la generación activa y la anterior; la limpieza puede diferirse mientras existan lectores. CacheRepository protege las lecturas. Los JSON heredados de la raíz solo sirven para compatibilidad inicial cuando no existe manifiesto. Las notas, reglas de estados y usuarios permanecen independientes. El cron y las credenciales son privados y no deben incorporarse al repositorio.
 
 Validación en devs.mksbox.com: arranque, tres sincronizaciones manuales, rotación, marcador incremental y comparación visual del módulo Ciclo SLA confirmados. Los demás módulos y exportaciones se aceptaron como supuesto por el responsable, sin pruebas exhaustivas registradas. Pendientes: regresión posterior al saneamiento, comprobación HTTP efectiva, cron y ensayo de reversión. Ver docs/rollback-cache.md. No se autoriza despliegue productivo por esta documentación.
+
+
+## D2.0 — Portal modular y estabilización
+
+El inicio de sesión conduce al portal de aplicaciones. Las rutas cycle, spend, supplier y config tienen autorización por módulo; Manager conserva acceso completo. Los compradores existentes conservan los tres módulos analíticos salvo asignación explícita. La búsqueda documental es transversal y respeta el alcance de datos del usuario. Los filtros se conservan por aplicación durante la sesión.
+
+Los informes PDF usan compresión, ajuste proporcional de imágenes, tablas con encabezados repetidos y normalización de símbolos incompatibles con Helvetica. Excel incorpora autofiltros, formatos numéricos, fechas ISO convertidas a fechas nativas y una hoja adicional de órdenes en Proveedores 360°. SheetJS Community no garantiza estilos avanzados de celda; no se añade una dependencia nueva. El objetivo de 2 MB por PDF requiere medición real.
+
+Validación: los escenarios iniciales de carga, búsqueda, filtros y sincronización manual fueron confirmados en staging antes de estas correcciones. Se requiere repetir las pruebas de exportación y navegación sobre el nuevo commit. Permisos individuales aceptados por decisión del responsable, no certificados mediante pruebas exhaustivas. Cron automático y auditoría de duplicidades pendientes. No desplegar a producción hasta cerrar la validación. Reversión: desplegar el commit previo de D2.0 conservando los archivos privados y datos del servidor.

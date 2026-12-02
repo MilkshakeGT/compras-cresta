@@ -14,6 +14,39 @@ class OdooConnector
     private string $syncMetaPath;
     private string $syncConfigPath;
 
+    private bool $inTransaction = false;
+
+    private function cacheTransaction(callable $operation): array
+    {
+        $directory = dirname($this->cachePath);
+        $properties = ['cachePath', 'detailsCachePath', 'syncConfigPath', 'syncMetaPath'];
+        $original = [];
+        foreach ($properties as $property) {
+            $original[$property] = $this->$property;
+        }
+        return CacheWriter::exclusive($directory, function () use ($directory, $original, $operation) {
+            return CacheWriter::transaction($directory, array_map('basename', array_values($original)), function ($stage) use ($original, $operation) {
+                $this->inTransaction = true;
+                try {
+                    foreach ($original as $property => $path) {
+                        $this->$property = $stage . '/' . basename($path);
+                    }
+                    return $operation();
+                } finally {
+                    foreach ($original as $property => $path) {
+                        $this->$property = $path;
+                    }
+                    $this->inTransaction = false;
+                }
+            });
+        });
+    }
+
+    private function publishedPath(string $path): string
+    {
+        return $this->inTransaction ? $path : CacheWriter::snapshot(dirname($path)) . '/' . basename($path);
+    }
+
     // Aprobadores retirados / inactivos que distorsionan el ranking operativo
     private array $excludedApprovers = [
         'maria isabel',
@@ -51,11 +84,11 @@ class OdooConnector
             'updated_at'     => null,
         ];
 
-        if (!file_exists($this->syncConfigPath)) {
+        if (!file_exists($this->publishedPath($this->syncConfigPath))) {
             return $default;
         }
 
-        $saved = json_decode((string)file_get_contents($this->syncConfigPath), true);
+        $saved = json_decode((string)file_get_contents($this->publishedPath($this->syncConfigPath)), true);
         if (!is_array($saved)) {
             return $default;
         }
@@ -72,7 +105,7 @@ class OdooConnector
 
     public function saveSyncConfig(array $input): array
     {
-        return CacheWriter::exclusive(dirname($this->cachePath), fn() => $this->saveSyncConfigLocked($input));
+        return $this->cacheTransaction(fn() => $this->saveSyncConfigLocked($input));
     }
 
     private function saveSyncConfigLocked(array $input): array
@@ -263,10 +296,10 @@ class OdooConnector
 
     public function getLastSyncInfo(): ?array
     {
-        if (!file_exists($this->syncMetaPath)) {
+        if (!file_exists($this->publishedPath($this->syncMetaPath))) {
             return null;
         }
-        $data = json_decode((string)file_get_contents($this->syncMetaPath), true);
+        $data = json_decode((string)file_get_contents($this->publishedPath($this->syncMetaPath)), true);
         return is_array($data) ? $data : null;
     }
 
@@ -467,7 +500,7 @@ class OdooConnector
     // =========================================================================
     public function syncFromOdoo(): array
     {
-        return CacheWriter::exclusive(dirname($this->cachePath), fn() => $this->syncFromOdooLocked());
+        return $this->cacheTransaction(fn() => $this->syncFromOdooLocked());
     }
 
     private function syncFromOdooLocked(): array

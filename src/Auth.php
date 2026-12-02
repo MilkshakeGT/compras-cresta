@@ -246,7 +246,7 @@ class Auth
 
         if ($this->isAuthenticated()) {
             if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_username'])) {
-                header('Location: ' . $_SERVER['REQUEST_URI']);
+                header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
                 exit;
             }
             return;

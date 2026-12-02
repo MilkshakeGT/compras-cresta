@@ -32,8 +32,8 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
 <!-- =====================================================================
      SECCIÓN 2: MODAL CONFIGURACIÓN (USUARIOS | FECHAS | ESTATUS Y CAJA CHICA)
      ===================================================================== -->
-<div id="adminUsersModal" class="fixed inset-0 z-50 <?= $autoOpenConfig ? '' : 'hidden' ?> bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-gray-900 border-2 border-cresta-navy dark:border-indigo-500 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+<div id="adminUsersModal" class="w-full max-w-7xl mx-auto p-4 sm:p-6">
+    <div class="bg-white dark:bg-gray-900 border-2 border-cresta-navy dark:border-indigo-500 rounded-2xl w-full flex flex-col shadow-sm overflow-hidden">
         <!-- Cabecera + 3 Pestañas -->
         <div class="p-5 bg-cresta-navy text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -56,13 +56,18 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                     </button>
                 </div>
             </div>
-            <button type="button" onclick="closeAdminUsersModal()"
+            <button type="button" onclick="location.href='index.php'"
                 class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition shrink-0 self-start sm:self-center">
-                Cerrar ✕
+                Volver al portal
             </button>
         </div>
 
-        <div class="p-5 overflow-y-auto space-y-5 text-xs">
+        <div class="p-5 space-y-5 text-xs">
+            <section class="rounded-xl border border-slate-200 dark:border-gray-700 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div><h4 class="font-bold text-sm">Sincronización con Odoo</h4><p>Última sincronización: <?= htmlspecialchars((string)($odooSyncInfo['last_sync'] ?? 'Sin registro')) ?></p></div>
+                <form method="POST" action="?module=config"><input type="hidden" name="action" value="sync_odoo_api"><input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>"><button class="px-4 py-2 rounded-lg bg-cresta-navy text-white font-bold">Sincronizar ahora</button></form>
+                <?php if ($uploadFeedback !== null): ?><p role="status" class="w-full"><?= htmlspecialchars((string)$uploadFeedback['message']) ?></p><?php endif; ?>
+            </section>
             <?php if ($userAdminFeedback !== null): ?>
                 <div class="p-3.5 rounded-xl border font-semibold <?= !empty($userAdminFeedback['ok'])
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/70 dark:border-emerald-800 dark:text-emerald-300'
@@ -145,6 +150,14 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                             </div>
                         </div>
 
+                        <fieldset id="ua_modules_wrapper" class="space-y-2 border rounded-lg p-3 dark:border-gray-700">
+                            <legend class="font-bold">Aplicaciones autorizadas</legend>
+                            <input type="hidden" name="modules_present" value="1">
+                            <?php foreach (ModuleRegistry::ANALYTICAL as $module): ?>
+                                <label class="flex gap-2 items-center"><input type="checkbox" class="ua-module-chk" name="modules[]" value="<?= htmlspecialchars($module) ?>"> <?= htmlspecialchars(ModuleRegistry::all()[$module]) ?></label>
+                            <?php endforeach; ?>
+                            <p class="text-slate-500">El Manager tiene acceso permanente a todas las aplicaciones. Sin selección, el comprador solo conserva la búsqueda global.</p>
+                        </fieldset>
                         <label class="inline-flex items-center gap-2 pt-1 cursor-pointer select-none">
                             <input id="ua_active" name="active" type="checkbox" value="1" checked class="rounded text-emerald-600">
                             <span class="font-semibold text-slate-700 dark:text-gray-300">Usuario activo (permitir inicio de sesión)</span>
@@ -165,7 +178,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                                     <th class="py-2.5 px-3">Usuario</th>
                                     <th class="py-2.5 px-3">Rol</th>
                                     <th class="py-2.5 px-3">Compradores Asignados</th>
-                                    <th class="py-2.5 px-3">Estado</th>
+                                    <th class="py-2.5 px-3">Aplicaciones</th><th class="py-2.5 px-3">Estado</th>
                                     <th class="py-2.5 px-3 text-right">Acciones</th>
                                 </tr>
                             </thead>
@@ -178,6 +191,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                                             'role'         => $uItem['role'],
                                             'odoo_buyers'  => $uItem['odoo_buyers'] ?? [],
                                             'active'       => !empty($uItem['active']),
+                                            'modules' => ModulePermissions::resolve(array_replace($uItem, ['active'=>true])),
                                         ], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
                                         $isMgrRow = ($uItem['role'] ?? '') === 'manager';
                                         $assigned = (array)($uItem['odoo_buyers'] ?? []);
@@ -209,6 +223,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                                                 </div>
                                             <?php endif; ?>
                                         </td>
+                                        <td class="py-2.5 px-3"><?= htmlspecialchars(implode(', ', array_map(static fn($m) => ModuleRegistry::all()[$m], ModulePermissions::resolve(array_replace($uItem, ['active'=>true])))) ?: 'Ninguna') ?></td>
                                         <td class="py-2.5 px-3">
                                             <?php if (!empty($uItem['active'])): ?>
                                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">Activo</span>
@@ -398,76 +413,4 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
 <!-- =====================================================================
      SECCIÓN 3: SCRIPTS DEL MODAL DE CONFIGURACIÓN
      ===================================================================== -->
-<script>
-function switchConfigTab(tab) {
-    const tabs = ['users', 'dates', 'statuses'];
-    const activeBtnCls   = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-cresta-navy';
-    const inactiveBtnCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white/10 text-slate-200 hover:bg-white/20';
-
-    const btnMap   = { users: 'cfgTabBtnUsers', dates: 'cfgTabBtnDates', statuses: 'cfgTabBtnStatuses' };
-    const panelMap = { users: 'cfgPanelUsers', dates: 'cfgPanelDates', statuses: 'cfgPanelStatuses' };
-
-    tabs.forEach(t => {
-        const isTarget = (t === tab);
-        const btn = document.getElementById(btnMap[t]);
-        const pnl = document.getElementById(panelMap[t]);
-        if (btn) btn.className = isTarget ? activeBtnCls : inactiveBtnCls;
-        if (pnl) pnl.classList.toggle('hidden', !isTarget);
-    });
-}
-function openAdminUsersModal() {
-    document.getElementById('adminUsersModal').classList.remove('hidden');
-}
-function closeAdminUsersModal() {
-    document.getElementById('adminUsersModal').classList.add('hidden');
-}
-function toggleBuyerCheckboxesBox() {
-    const role = document.getElementById('ua_role').value;
-    const box  = document.getElementById('ua_buyers_wrapper');
-    if (role === 'manager') {
-        box.classList.add('opacity-40', 'pointer-events-none');
-    } else {
-        box.classList.remove('opacity-40', 'pointer-events-none');
-    }
-}
-function updateSelectedBuyersCounter() {
-    const chks = document.querySelectorAll('.ua-buyer-chk:checked');
-    document.getElementById('ua_selected_count').textContent = `${chks.length} seleccionado(s)`;
-}
-function resetUserAdminForm() {
-    document.getElementById('ua_mode').value = 'create';
-    document.getElementById('ua_form_title').textContent = 'Nuevo Usuario';
-    const uInput = document.getElementById('ua_username');
-    uInput.value = '';
-    uInput.readOnly = false;
-    uInput.classList.remove('bg-slate-100', 'dark:bg-gray-800');
-    document.getElementById('ua_display_name').value = '';
-    document.getElementById('ua_role').value = 'buyer';
-    document.getElementById('ua_password').value = '';
-    document.getElementById('ua_pass_hint').textContent = '(mín. 6 car.)';
-    document.getElementById('ua_active').checked = true;
-    document.querySelectorAll('.ua-buyer-chk').forEach(c => c.checked = false);
-    toggleBuyerCheckboxesBox();
-    updateSelectedBuyersCounter();
-}
-function editAdminUser(userObj) {
-    document.getElementById('ua_mode').value = 'edit';
-    document.getElementById('ua_form_title').textContent = `Editando: @${userObj.username}`;
-    const uInput = document.getElementById('ua_username');
-    uInput.value = userObj.username;
-    uInput.readOnly = true;
-    uInput.classList.add('bg-slate-100', 'dark:bg-gray-800');
-    document.getElementById('ua_display_name').value = userObj.display_name || '';
-    document.getElementById('ua_role').value = userObj.role || 'buyer';
-    document.getElementById('ua_password').value = '';
-    document.getElementById('ua_pass_hint').textContent = '(dejar vacío para no cambiar)';
-    document.getElementById('ua_active').checked = !!userObj.active;
-
-    const assignedSet = new Set(userObj.odoo_buyers || []);
-    document.querySelectorAll('.ua-buyer-chk').forEach(c => {
-        c.checked = assignedSet.has(c.value);
-    });
-    toggleBuyerCheckboxesBox();
-    updateSelectedBuyersCounter();
-}
-</script>
+<script src="assets/js/config.js?v=<?= $assetVer ?>"></script>

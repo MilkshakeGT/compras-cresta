@@ -9,7 +9,7 @@ final class ActionRouter
     private const RULES = [
         'search' => ['GET', null],
         'detail' => ['GET', null],
-        'firm_lines' => ['GET', 'cycle'],
+        'firm_lines' => ['GET', ['spend', 'supplier']],
         'get_sol_notes' => ['GET', 'cycle'],
         'save_sol_note' => ['POST', 'cycle'],
         'sync_odoo_api' => ['POST', 'config'],
@@ -32,7 +32,7 @@ final class ActionRouter
         if ($method !== $requiredMethod) {
             return 405;
         }
-        if ($module !== null && !ModulePermissions::allows($user, $module)) {
+        if ($module !== null && !array_intersect((array)$module, ModulePermissions::resolve($user))) {
             return 403;
         }
         if ($method === 'POST' && !CsrfProtection::validate($token)) {

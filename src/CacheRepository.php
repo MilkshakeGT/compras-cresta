@@ -1,0 +1,53 @@
+
+<?php
+declare(strict_types=1);
+
+class CacheReadException extends RuntimeException {}
+
+/** Acceso de solo lectura a las cachés oficiales generadas por Odoo. */
+final class CacheRepository
+{
+    public function __construct(
+        private string $mainPath,
+        private string $detailsPath
+    ) {}
+
+    public function readMain(): array
+    {
+        return $this->read($this->mainPath, [16, 17], [
+            'filters', 'oc_stats', 'records', 'oc_records', 'spend_records',
+        ]);
+    }
+
+    public function readDetails(): array
+    {
+        return $this->read($this->detailsPath, [2, 3], ['sol', 'oc']);
+    }
+
+    private function read(string $path, array $schemas, array $required): array
+    {
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) {
+            throw new CacheReadException('Datos de Odoo no disponibles. Solicita una sincronización de Odoo.');
+        }
+        try {
+            if (!flock($handle, LOCK_SH)) {
+                throw new CacheReadException('No fue posible leer los datos de Odoo. Intenta nuevamente.');
+            }
+            $raw = stream_get_contents($handle);
+        } finally {
+            fclose($handle);
+        }
+        $data = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($data) || ($data['source'] ?? null) !== 'odoo_api'
+            || !in_array($data['schema_v'] ?? null, $schemas, true)) {
+            throw new CacheReadException('Los datos de Odoo no son válidos. Solicita una sincronización de Odoo.');
+        }
+        foreach ($required as $key) {
+            if (!isset($data[$key]) || !is_array($data[$key])) {
+                throw new CacheReadException('Los datos de Odoo están incompletos. Solicita una sincronización de Odoo.');
+            }
+        }
+        return $data;
+    }
+}

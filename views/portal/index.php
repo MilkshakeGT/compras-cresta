@@ -14,11 +14,15 @@ $apps = [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1B2A4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compras">
 <title>Aplicaciones · Compras Cresta</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/pwa/icon-192.png">
 <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
 <link rel="stylesheet" href="assets/css/portal.css?v=<?= (int)filemtime(__DIR__.'/../../assets/css/portal.css') ?>">
+<link rel="stylesheet" href="assets/css/app.css?v=<?= (int)filemtime(__DIR__.'/../../assets/css/app.css') ?>">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{cresta:{navy:'#1B2A4A',blue:'#264073',red:'#C8102E',slate:'#F4F6F9',ink:'#0F172A'}}}}};</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>

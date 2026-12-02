@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/Security/ModulePermissions.php';
+
 class Auth
 {
     private string $legacyConfigPath;
@@ -72,7 +74,7 @@ class Auth
     private function writeUsersStore(array $users): bool
     {
         $json = json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        return file_put_contents($this->usersFilePath, $json, LOCK_EX) !== false;
+        return $json !== false && file_put_contents($this->usersFilePath, $json, LOCK_EX) === strlen($json);
     }
 
     public function normalizeUsername(string $username): string
@@ -127,6 +129,7 @@ class Auth
             'display_name' => $users[$uname]['display_name'],
             'role'         => $users[$uname]['role'],
             'odoo_buyers'  => array_values((array)($users[$uname]['odoo_buyers'] ?? [])),
+            'modules'      => ModulePermissions::resolve($users[$uname]),
         ];
         $_SESSION['cresta_last_activity'] = time();
 
@@ -145,6 +148,16 @@ class Auth
     {
         $u = $this->currentUser();
         return $u !== null && ($u['role'] ?? '') === 'manager';
+    }
+
+    public function getAllowedModules(): array
+    {
+        return ModulePermissions::resolve($this->currentUser());
+    }
+
+    public function canAccessModule(string $module): bool
+    {
+        return ModulePermissions::allows($this->currentUser(), $module);
     }
 
     public function getAllowedBuyers(): array
@@ -192,6 +205,7 @@ class Auth
             'display_name' => $user['display_name'],
             'role'         => $user['role'],
             'odoo_buyers'  => array_values((array)($user['odoo_buyers'] ?? [])),
+            'modules'      => ModulePermissions::resolve($user),
         ];
 
         // Registrar último acceso
@@ -276,6 +290,16 @@ class Auth
 
         $users = $this->getAllUsers();
 
+        $hasModules = array_key_exists('modules', $input);
+        $modules = $hasModules ? $input['modules'] : [];
+        if (!is_array($modules) || array_filter($modules, static fn($m) => !is_string($m) || !in_array($m, ModuleRegistry::ANALYTICAL, true))) {
+            return ['ok' => false, 'message' => 'Módulos inválidos.'];
+        }
+        if ($role === 'buyer' && ($mode === 'create' || ($users[$username]['role'] ?? '') === 'manager') && !$hasModules) {
+            return ['ok' => false, 'message' => 'Debes asignar explícitamente los módulos.'];
+        }
+        $modules = array_values(array_unique($modules));
+
         if ($mode === 'create') {
             if (isset($users[$username])) {
                 return ['ok' => false, 'message' => "El usuario '{$username}' ya existe."];
@@ -291,11 +315,14 @@ class Auth
                 'role'          => $role,
                 'odoo_buyers'   => $role === 'manager' ? [] : $odooBuyers,
                 'active'        => $active,
+                'modules'       => $role === 'manager' ? ModuleRegistry::ANALYTICAL : $modules,
                 'created_at'    => date('Y-m-d H:i:s'),
                 'last_login'    => null,
             ];
 
-            $this->writeUsersStore($users);
+            if (!$this->writeUsersStore($users)) {
+                return ['ok' => false, 'message' => 'No se pudo guardar el archivo de usuarios.'];
+            }
             return ['ok' => true, 'message' => "Usuario '{$username}' creado correctamente."];
         }
 
@@ -318,6 +345,9 @@ class Auth
         $users[$username]['role']         = $role;
         $users[$username]['odoo_buyers']  = $role === 'manager' ? [] : $odooBuyers;
         $users[$username]['active']       = $active;
+        if ($role === 'manager' || $hasModules) {
+            $users[$username]['modules'] = $role === 'manager' ? ModuleRegistry::ANALYTICAL : $modules;
+        }
 
         if ($password !== '') {
             if (strlen($password) < 6) {
@@ -326,7 +356,9 @@ class Auth
             $users[$username]['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
         }
 
-        $this->writeUsersStore($users);
+        if (!$this->writeUsersStore($users)) {
+            return ['ok' => false, 'message' => 'No se pudo guardar el archivo de usuarios.'];
+        }
         return ['ok' => true, 'message' => "Permisos y datos de '{$username}' actualizados."];
     }
 
@@ -348,7 +380,9 @@ class Auth
         }
 
         unset($users[$username]);
-        $this->writeUsersStore($users);
+        if (!$this->writeUsersStore($users)) {
+            return ['ok' => false, 'message' => 'No se pudo guardar el archivo de usuarios.'];
+        }
         return ['ok' => true, 'message' => "Usuario '{$username}' eliminado."];
     }
 }

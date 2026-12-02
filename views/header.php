@@ -132,6 +132,7 @@
                             </button>
 
                             <!-- Salir -->
+                            <a href="index.php" class="px-3 py-1.5 rounded-lg font-bold" title="Portal de aplicaciones">Aplicaciones</a>
                             <a href="?logout=1" title="Cerrar sesión"
                                 class="inline-flex items-center px-2 py-1 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/60 dark:hover:bg-red-900 text-cresta-red dark:text-red-300 text-[11px] font-bold transition">
                                 Salir

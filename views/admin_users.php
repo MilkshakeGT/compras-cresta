@@ -78,6 +78,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <form method="POST" id="userAdminForm" class="lg:col-span-5 p-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50/70 dark:bg-gray-800/40 space-y-3">
                         <input type="hidden" name="action" value="save_user">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" id="ua_mode" name="user_mode" value="create">
 
                         <div class="flex items-center justify-between">
@@ -223,6 +224,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                                             <?php if (($currentUser['username'] ?? '') !== $uItem['username']): ?>
                                                 <form method="POST" class="inline" onsubmit="return confirm('¿Eliminar definitivamente al usuario <?= htmlspecialchars($uItem['username']) ?>?')">
                                                     <input type="hidden" name="action" value="delete_user">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>">
                                                     <input type="hidden" name="username" value="<?= htmlspecialchars($uItem['username']) ?>">
                                                     <button type="submit" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 dark:bg-red-950 text-cresta-red dark:text-red-300 font-bold text-[11px]">
                                                         ✕
@@ -244,6 +246,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
             <div id="cfgPanelDates" class="<?= $defaultTab === 'dates' ? '' : 'hidden' ?>">
                 <form method="POST" class="max-w-2xl p-5 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50/70 dark:bg-gray-800/40 space-y-4">
                     <input type="hidden" name="action" value="save_sync_config">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>">
 
                     <div>
                         <h4 class="font-bold text-cresta-navy dark:text-white text-sm">Ventana de Importación y Reglas Incrementales</h4>
@@ -307,6 +310,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
             <div id="cfgPanelStatuses" class="<?= $defaultTab === 'statuses' ? '' : 'hidden' ?>">
                 <form method="POST" class="p-5 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50/70 dark:bg-gray-800/40 space-y-5">
                     <input type="hidden" name="action" value="save_status_config">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>">
 
                     <div>
                         <h4 class="font-bold text-cresta-navy dark:text-white text-sm">Inclusión / Exclusión de Estatus en el Análisis</h4>

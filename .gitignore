@@ -17,3 +17,9 @@ data/onedrive.config.php
 
 #Seguridad
 data/auth.config.php
+
+# Generaciones y bloqueos de Odoo
+data/odoo_generations/
+data/odoo_sync.lock
+data/.cache-*
+data/odoo.config.php

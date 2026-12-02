@@ -108,6 +108,7 @@
                                 <!-- Sincronizar Odoo -->
                                 <form method="POST" class="inline" onsubmit="const b=this.querySelector('button'); b.disabled=true; b.innerHTML='<span>⏳</span><span class=\'hidden xl:inline\'>Sinc...</span>';">
                                     <input type="hidden" name="action" value="sync_odoo_api">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>">
                                     <button type="submit" title="Sincronizar directamente con Odoo 17"
                                         class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">
                                         <span>🔄</span>

@@ -2,7 +2,7 @@
 
 > **URL de Producción:** `[https://compras-cresta.mksbox.com](https://compras-cresta.mksbox.com)`  
 > **App Instalable (PWA):** **Compras Cresta** (Nombre corto: **Compras**)  
-> **Versión:** `1.16` (Arquitectura Modular · Odoo 17 API + RBAC + Justificaciones por Solicitud + PWA Móvil)  
+> **Versión de desarrollo:** `D1.17` (pendiente de liberación) (Arquitectura Modular · Odoo 17 API + RBAC + Justificaciones por Solicitud + PWA Móvil)  
 > **Autor y Arquitecto:** **Elder Juan Velásquez Vela** · Gerente de Supply Chain, Grupo Cresta  
 > **Infraestructura:** Shared Hosting 20i (StackCP · PHP 8.4 · HTTPS · Despliegue continuo vía Git/GitHub)
 
@@ -12,7 +12,7 @@
 
 El **Portal Ejecutivo de Control de Compras y Proveedores (**Compras Cresta**)** es una plataforma web y **Progressive Web App (PWA)** de inteligencia de negocios (*Procurement Analytics*) diseñada para auditar, medir y gestionar el desempeño integral del departamento de Compras y Suministros de **Grupo Cresta** (incluyendo sus distintas sociedades operativas) tanto desde escritorio como instalada en teléfonos móviles (Android e iOS).
 
-El sistema se conecta directamente mediante **JSON-RPC API a Odoo 17** (con soporte de sincronización incremental por ventana de fechas y respaldo opcional de carga manual de archivos `.xlsx` exportados de Odoo), consolidando solicitudes de compra (`purchase.request`), órdenes de compra (`purchase.order`), líneas de detalle e integración con **SAP Business One (HANA)** en indicadores clave de desempeño (KPIs), análisis de tiempos de ciclo (SLA), seguimiento de gasto, control de precios unitarios por SKU, trazabilidad documental y registro operativo de justificaciones por solicitud.
+El sistema se conecta directamente mediante **JSON-RPC API a Odoo 17** (única fuente de alimentación, con sincronización incremental por ventana de fechas), consolidando solicitudes de compra (`purchase.request`), órdenes de compra (`purchase.order`), líneas de detalle e integración con **SAP Business One (HANA)** en indicadores clave de desempeño (KPIs), análisis de tiempos de ciclo (SLA), seguimiento de gasto, control de precios unitarios por SKU, trazabilidad documental y registro operativo de justificaciones por solicitud.
 
 ---
 
@@ -22,7 +22,6 @@ El sistema se conecta directamente mediante **JSON-RPC API a Odoo 17** (con sopo
 * **Integración Odoo 17:** `OdooConnector.php` vía JSON-RPC (`/jsonrpc`) con autenticación por API Key, paginación por lotes, sincronización incremental mediante marca de agua (`last_watermark`) y purga automática fuera de ventana.
 * **Progressive Web App (PWA):** `manifest.json` + `sw.js` (estrategia *Network-Only* para garantizar seguridad de sesiones PHP, filtros RBAC y datos en tiempo real sin caché obsoleta) + iconos estandarizados en `assets/pwa/`.
 * **Persistencia Operativa Independiente:** `StatusConfig.php` (`data/status_config.json`) y `SolNotesManager.php` (`data/sol_notes.json`) desacoplados de la caché de sincronización para que las reglas y justificaciones sobrevivan intactas a cualquier reimportación de Odoo.
-* **Parser Excel de Respaldo:** `SimpleXLSX.php` (lectura directa de archivos `.xlsx` vía `ZipArchive` + `SimpleXML` en memoria).
 * **Frontend & UI:** HTML5, **Tailwind CSS** (vía CDN con soporte nativo para modo claro y modo oscuro `darkMode: 'class'`), encabezado ejecutivo compacto responsivo y tipografía corporativa `Verdana`.
 * **Motor de Visualización:** **ApexCharts** (gráficas interactivas de líneas, barras apiladas, barras horizontales, donas y gráficos combinados).
 * **Motor de Exportación:**
@@ -47,9 +46,9 @@ compras-cresta/
 │   ├── OdooConnector.php         # Cliente JSON-RPC Odoo 17, ventana de fechas, purga y sync incremental
 │   ├── StatusConfig.php          # Persistencia de estatus PR/OC incluidos y aliases de ex compradores (Caja Chica)
 │   ├── SolNotesManager.php       # Gestor de estatus/justificaciones por solicitud (máx. 280 car.) con RBAC
-│   ├── DataProcessor.php         # Motor analítico, limpieza de dualidad ERP, aislamiento RBAC y caché JSON
-│   ├── UploadHandler.php         # Manejador de carga manual de reportes Excel de respaldo (Odoo)
-│   └── SimpleXLSX.php            # Lector nativo de hojas de cálculo .xlsx y conversión de fechas Excel
+│   ├── CacheWriter.php           # Publicación transaccional y retención de generaciones
+│   ├── CacheRepository.php       # Lectura protegida de generaciones
+│   └── DataProcessor.php         # Motor analítico, limpieza de dualidad ERP, aislamiento RBAC y caché JSON
 ├── views/
 │   ├── login.php                 # Pantalla de inicio de sesión con soporte de instalación PWA
 │   ├── header.php                # Encabezado ejecutivo compacto (2 filas): estado, módulos, búsqueda y filtros
@@ -57,7 +56,6 @@ compras-cresta/
 │   ├── tab_spend.php             # Vista Módulo 2: Gestión de Gasto, Compradores y Productos
 │   ├── tab_supplier.php          # Vista Módulo 3: Portal 360° de Proveedores (OCs en Firme)
 │   ├── modals.php                # Modales de Auditoría por KPI, Ficha + Línea de Tiempo + Notas y Búsqueda Global
-│   ├── admin_upload.php          # Modal de respaldo para carga manual de archivos .xlsx (solo Manager)
 │   └── admin_users.php           # Modal de Configuración General (3 pestañas, exclusivo Manager)
 ├── assets/
 │   ├── pwa/
@@ -160,7 +158,7 @@ Cualquier comprador o manager puede instalar el portal directamente en su teléf
 1. Realizar cambios en el módulo correspondiente (`src/`, `views/`, `assets/` o raíz).
 2. Hacer `git commit` y `git push` hacia la branch activa configurada en **20i Git Version Control**.
 3. Ejecutar **Deploy / Pull** desde StackCP en 20i. El versionado automático `$assetVer` en `index.php` invalida la caché de CSS/JS en los navegadores de todos los usuarios al recargar.
-4. *(Opcional)* Configurar en **StackCP → Scheduled Tasks** la ejecución periódica de `/usr/bin/php /ruta/al/sitio/cron_sync.php` para sincronización automática con Odoo 17.
+4. Configurar en **StackCP → Scheduled Tasks** la ejecución periódica de `/usr/bin/php /ruta/al/sitio/cron_sync.php` cada 30 minutos para sincronización automática con Odoo 17.
 
 ---
 
@@ -168,3 +166,11 @@ Cualquier comprador o manager puede instalar el portal directamente en su teléf
 
 * **Diseño, Arquitectura Funcional, Reglas de Negocio y Desarrollo:** **Elder Juan Velásquez Vela** (Gerente de Supply Chain · Grupo Cresta).
 * **Soporte de Desarrollo Web:** [mksbox.com](https://mksbox.com).
+
+## 9. Persistencia D1.17 y estado de validación
+
+Odoo es la única fuente de alimentación. No existe interfaz de importación manual. SheetJS y jsPDF se conservan para exportaciones.
+
+CacheWriter publica los cuatro JSON de sincronización en data/odoo_generations/<id>/ y actualiza atómicamente data/odoo_generation.json. Se conservan la generación activa y la anterior; la limpieza puede diferirse mientras existan lectores. CacheRepository protege las lecturas. Los JSON heredados de la raíz solo sirven para compatibilidad inicial cuando no existe manifiesto. Las notas, reglas de estados y usuarios permanecen independientes. El cron y las credenciales son privados y no deben incorporarse al repositorio.
+
+Validación en devs.mksbox.com: arranque, tres sincronizaciones manuales, rotación, marcador incremental y comparación visual del módulo Ciclo SLA confirmados. Los demás módulos y exportaciones se aceptaron como supuesto por el responsable, sin pruebas exhaustivas registradas. Pendientes: regresión posterior al saneamiento, comprobación HTTP efectiva, cron y ensayo de reversión. Ver docs/rollback-cache.md. No se autoriza despliegue productivo por esta documentación.

@@ -180,7 +180,7 @@ function toggleTheme() {
     isDark = !isDark;
     localStorage.setItem('cresta_dashboard_theme', isDark ? 'dark' : 'light');
     applyThemeUI();
-    renderDashboard();
+    if (CRESTA_MODULE !== 'config') renderDashboard();
 }
 
 function applyThemeUI() {
@@ -197,9 +197,11 @@ function applyThemeUI() {
         iconEl.textContent = '🌙';
         labelEl.textContent = 'Oscuro';
     }
-    updateMainTabButtons();
-    updatePeriodButtons();
-    updateCurrencyButtons();
+    if (CRESTA_MODULE !== 'config') {
+        updateMainTabButtons();
+        updatePeriodButtons();
+        updateCurrencyButtons();
+    }
 }
 
 function setMainTab(tab) {

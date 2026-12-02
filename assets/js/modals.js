@@ -488,13 +488,15 @@ function getSortedFilteredGlobalSearchRows() {
 }
 
 function highlightMatchText(text, query) {
-    const safeText = escapeHtml(text);
+    const safeText = String(text ?? '');
     const tokens = String(query || '').trim().split(/\s+/).filter(t => t.length >= 2);
-    if (!tokens.length) return safeText;
+    if (!tokens.length) return escapeHtml(safeText);
 
     const escapedTokens = tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const regex = new RegExp(`(${escapedTokens.join('|')})`, 'gi');
-    return safeText.replace(regex, '<mark class="bg-amber-200/80 dark:bg-amber-700/60 text-slate-900 dark:text-white px-0.5 rounded">$1</mark>');
+    return safeText.split(regex).map((part, i) => i % 2
+        ? '<mark class="bg-amber-200/80 dark:bg-amber-700/60 text-slate-900 dark:text-white px-0.5 rounded">' + escapeHtml(part) + '</mark>'
+        : escapeHtml(part)).join('');
 }
 
 function renderGlobalSearchTable() {

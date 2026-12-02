@@ -1,11 +1,15 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/CacheWriter.php';
+
 class CacheReadException extends RuntimeException {}
 
 /** Acceso de solo lectura a las cachés oficiales generadas por Odoo. */
 final class CacheRepository
 {
+    private ?string $snapshot = null;
+
     public function __construct(
         private string $mainPath,
         private string $detailsPath
@@ -25,6 +29,12 @@ final class CacheRepository
 
     private function read(string $path, array $schemas, array $required): array
     {
+        try {
+            $this->snapshot ??= CacheWriter::snapshot(dirname($this->mainPath));
+            $path = $this->snapshot . '/' . basename($path);
+        } catch (Throwable $e) {
+            throw new CacheReadException('No se pudo acceder a la generación de Odoo.', 0, $e);
+        }
         $handle = @fopen($path, 'rb');
         if ($handle === false) {
             throw new CacheReadException('Datos de Odoo no disponibles. Solicita una sincronización de Odoo.');

@@ -2,7 +2,7 @@
  * MOTOR CENTRAL DE EXPORTACIÓN A EXCEL (.XLSX) Y PDF NATIVO VECTORIAL (export.js)
  * ========================================================================= */
 
-function exportToExcel(headers, rowsMatrix, filename, sheetName = 'Reporte') {
+function exportToExcel(headers, rowsMatrix, filename, sheetName = 'Reporte', extraSheets = []) {
     const cleanFilename = filename.replace(/\.csv$/i, '.xlsx');
     const finalName = cleanFilename.endsWith('.xlsx') ? cleanFilename : `${cleanFilename}.xlsx`;
 
@@ -11,6 +11,7 @@ function exportToExcel(headers, rowsMatrix, filename, sheetName = 'Reporte') {
         return;
     }
 
+    function makeSheet(headers, rowsMatrix) {
     const aoa = [headers, ...rowsMatrix];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
 
@@ -26,9 +27,26 @@ function exportToExcel(headers, rowsMatrix, filename, sheetName = 'Reporte') {
     });
     ws['!cols'] = colWidths;
 
+    if (ws['!ref']) ws['!autofilter'] = {ref: ws['!ref']};
+    headers.forEach((header, c) => {
+        const h = String(header).toLowerCase();
+        for (let r = 1; r <= rowsMatrix.length; r++) {
+            const cell = ws[XLSX.utils.encode_cell({r,c})];
+            if (!cell) continue;
+            if (cell.t === 'n') cell.z = /precio|unitario/.test(h) ? '#,##0.0000' : /monto|total|cantidad|dias|días|participaci/.test(h) ? '#,##0.00' : '#,##0.##';
+            if (/^fecha/.test(h) && cell.t === 's' && /^\d{4}-\d{2}-\d{2}$/.test(cell.v)) {
+                const d = new Date(cell.v+'T00:00:00Z');
+                if (!Number.isNaN(d.getTime()) && d.toISOString().slice(0,10) === cell.v) { cell.t='n'; cell.v=d.getTime()/86400000+25569; cell.z='yyyy-mm-dd'; }
+            }
+        }
+    });
+    return ws;
+    }
     const wb = XLSX.utils.book_new();
+    const ws = makeSheet(headers, rowsMatrix);
     XLSX.utils.book_append_sheet(wb, ws, (String(sheetName).replace(/[\\/?:*\[\]]/g, '_').slice(0, 31) || 'Reporte'));
-    XLSX.writeFile(wb, finalName);
+    for (const sheet of extraSheets) XLSX.utils.book_append_sheet(wb, makeSheet(sheet.headers,sheet.rows),sheet.name);
+    XLSX.writeFile(wb, finalName, {compression:true});
 }
 
 function getActiveFiltersSummaryList() {
@@ -87,7 +105,8 @@ async function exportActiveTabPDF() {
         const doc = new JsPDFCtor({
             orientation: 'portrait',
             unit: 'mm',
-            format: 'letter'
+            format: 'letter',
+            compress: true
         });
 
         const pageW = doc.internal.pageSize.getWidth();
@@ -480,6 +499,14 @@ async function exportActiveTabPDF() {
             drawDomTableInPdf(doc, '#viewSupplierSection table:first-of-type thead', '#sup360ProductsTableBody', 'Detalle de Productos y Precios Comprados al Proveedor', margin, contentW, pageH, () => y, (newY) => { y = newY; });
         }
 
+        const extraTables = {
+            cycle: [['#buyerWorkloadTableBody','Carga operativa por comprador'],['#compareQTableBody','Comparación trimestral']],
+            spend: [['#spendCompareQBody','Comparación trimestral']],
+            supplier: [['#sup360OcsTableBody','Historial de órdenes de compra'],['#sup360CompareQBody','Comparación trimestral']]
+        };
+        for (const [selector,title] of extraTables[mainTab] || []) {
+            drawDomTableInPdf(doc, 'thead', selector, title, margin, contentW, pageH, () => y, v => { y=v; });
+        }
         const totalPages = doc.internal.getNumberOfPages();
         for (let p = 1; p <= totalPages; p++) {
             doc.setPage(p);
@@ -522,9 +549,12 @@ async function drawSingleChartCard(doc, block, x, y, width, imgHeight) {
 
     if (block.instance && typeof block.instance.dataURI === 'function') {
         try {
-            const uriRes = await block.instance.dataURI({ scale: 2 });
+            const uriRes = await block.instance.dataURI({ scale: 1.5 });
             if (uriRes && uriRes.imgURI) {
-                doc.addImage(uriRes.imgURI, 'PNG', x + 2, y + 10.5, width - 4, imgHeight);
+                const size = doc.getImageProperties(uriRes.imgURI);
+                const ratio = Math.min((width-4)/size.width, imgHeight/size.height);
+                const w=size.width*ratio, h=size.height*ratio;
+                doc.addImage(uriRes.imgURI, 'PNG', x+(width-w)/2, y+10.5+(imgHeight-h)/2, w,h,undefined,'FAST');
             }
         } catch (e) {
             doc.setTextColor(148, 163, 184);
@@ -534,8 +564,9 @@ async function drawSingleChartCard(doc, block, x, y, width, imgHeight) {
 }
 
 function drawDomTableInPdf(doc, headSelector, bodySelector, tableTitle, margin, contentW, pageH, getY, setY) {
-    const headEl = document.querySelector(headSelector);
     const bodyEl = document.querySelector(bodySelector);
+    const headEl = bodyEl?.closest('table')?.querySelector('thead') || document.querySelector(headSelector);
+    if (bodyEl?.closest('.hidden')) return;
     if (!headEl || !bodyEl) return;
 
     const headers = [...headEl.querySelectorAll('th')].map(th => th.textContent.trim());
@@ -579,7 +610,7 @@ function drawDomTableInPdf(doc, headSelector, bodySelector, tableTitle, margin, 
 
     y = drawHeaderRow(y);
 
-    rows.slice(0, 35).forEach((row, rIdx) => {
+    rows.forEach((row, rIdx) => {
         if (y + 5.8 > pageH - margin - 4) {
             doc.addPage();
             y = margin;

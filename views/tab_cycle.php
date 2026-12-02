@@ -178,7 +178,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-navy dark:bg-cresta-red text-white">CARGA OPERATIVA · SOLICITUDES.XLSX</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-navy dark:bg-cresta-red text-white">CARGA OPERATIVA · ODOO</span>
                     <h2 class="text-sm font-bold text-cresta-navy dark:text-white">Carga Operativa por Comprador: Líneas de Solicitud y SKUs Individuales Atendidos</h2>
                 </div>
                 <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Contrasta el volumen real de ítems procesados y la diversidad de artículos distintos gestionados por cada comprador</p>

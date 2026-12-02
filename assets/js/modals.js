@@ -482,7 +482,7 @@ function getSortedFilteredGlobalSearchRows() {
 
 function highlightMatchText(text, query) {
     const safeText = String(text ?? '');
-    const tokens = String(query || '').trim().split(/\s+/).filter(t => t.length >= 2);
+    const tokens = String(query || '').trim().split(/\s+/).filter(t => t.length >= 2 && !/^(de|del|la|las|el|los|y|en|sa)$/i.test(t)).sort((a,b) => b.length-a.length);
     if (!tokens.length) return escapeHtml(safeText);
 
     const escapedTokens = tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -544,7 +544,7 @@ function renderGlobalSearchTable() {
             : `<span class="text-slate-400">—</span>`;
 
         const provHtml = r.proveedor
-            ? `<span class="font-medium text-slate-700 dark:text-gray-200">${escapeHtml(r.proveedor)}</span>`
+            ? `<span class="font-medium text-slate-700 dark:text-gray-200">${highlightMatchText(r.proveedor, globalSearchQuery)}</span>`
             : `<span class="text-slate-400 italic text-[11px]">Por cotizar</span>`;
 
         return `<tr class="hover:bg-slate-50 dark:hover:bg-gray-800/50">
@@ -1428,7 +1428,7 @@ async function openDocumentDetail(type, id) {
             </tr>`;
 
             if (!lines.length) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Esta OC no tiene líneas detalladas en OC.xlsx</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Esta OC no tiene líneas detalladas disponibles en Odoo</td></tr>`;
                 tfoot.innerHTML = '';
             } else {
                 const totalMonto = lines.reduce((s, l) => s + (Number(l.total) || 0), 0);

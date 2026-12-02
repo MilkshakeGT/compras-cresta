@@ -1,5 +1,10 @@
 # Changelog
 
+## D2.0 — Estabilización en desarrollo
+
+- Ajustes de navegación y persistencia del proveedor, resaltado de búsqueda, exportación Excel con autofiltros y formatos, hoja adicional de órdenes en Proveedores 360°, compresión PDF y tablas adicionales, legibilidad y referencias Odoo.
+- Pendientes: validación funcional en staging, refinamiento visual y auditoría de integridad (bloque 1).
+
 ## D1.17 — En desarrollo
 
 - Odoo como única fuente de alimentación; retirada de interfaz y componentes de importación manual y configuración OneDrive del árbol actual.

@@ -429,7 +429,7 @@ function initFilters() {
         const opt = document.createElement('option');
         opt.value = p;
         opt.textContent = p;
-        selProv.appendChild(opt);
+        selProv?.appendChild(opt);
 
         const opt360 = document.createElement('option');
         opt360.value = p;
@@ -582,10 +582,15 @@ function restoreModuleFilters() {
         MODULE_FILTER_IDS.filter(id => id !== 'filterYear').forEach(restore);
         if (['month','quarter','compare_q','ytd'].includes(state.periodMode)) periodMode = state.periodMode;
         if (['GTQ','USD'].includes(state.activeCurrency)) activeCurrency = state.activeCurrency;
-        if (CRESTA_MODULE === 'supplier') {
-            const provider = new URLSearchParams(location.search).get('provider');
-            const el = document.getElementById('sup360Selector');
-            if (provider && el && Array.from(el.options).some(o => o.value === provider)) el.value = provider;
-        }
     } catch (_) {}
+    if (CRESTA_MODULE === 'supplier') {
+        const url = new URL(location.href);
+        const provider = url.searchParams.get('provider');
+        const el = document.getElementById('sup360Selector');
+        if (provider && el && Array.from(el.options).some(o => o.value === provider)) {
+            el.value = provider;
+            url.searchParams.delete('provider');
+            history.replaceState(history.state, '', url);
+        }
+    }
 }

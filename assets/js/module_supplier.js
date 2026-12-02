@@ -3,7 +3,7 @@
  * ========================================================================= */
 
 function onSupplier360SelectChange() {
-    renderSupplier360View();
+    renderDashboard();
 }
 
 async function renderSupplier360View() {
@@ -322,6 +322,7 @@ function exportSupplier360Excel() {
         headers,
         dataRows,
         `portal360_${provLabel}_${activeCurrency}_${RAW_DATA.cutoff_date}.xlsx`,
-        'Portal 360 Proveedor'
+        'Portal 360 Proveedor',
+        [{name:'Órdenes de compra',headers:['OC Odoo','Solicitud','Fecha OC','Sociedad','Proveedor','Comprador','Divisa','Monto Total','En SAP'],rows:cachedSup360Ocs.map(r=>[r.oc_odoo,r.solicitud,r.fecha,r.sociedad,r.proveedor,r.comprador,r.divisa,r.monto,r.en_sap?'Sí':'No'])}]
     );
 }

@@ -167,7 +167,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-100 dark:border-gray-800 pb-4">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-navy dark:bg-cresta-red text-white">ANÁLISIS DE INSUMOS · OC.XLSX</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-navy dark:bg-cresta-red text-white">ANÁLISIS DE INSUMOS · ODOO</span>
                     <h2 class="text-sm font-bold text-cresta-navy dark:text-white">Productos Más Comprados y Evolución de Precios Unitarios</h2>
                 </div>
                 <p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Calculado estrictamente sobre líneas de órdenes de compra en firme</p>

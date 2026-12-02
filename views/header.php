@@ -19,7 +19,7 @@
                             GRUPO CRESTA
                         </span>
                         <h1 id="mainHeaderTitle" class="text-xs sm:text-base font-bold text-cresta-navy dark:text-white leading-tight truncate">
-                            Evolución del Ciclo de Compras · Grupo Cresta
+                            <?= htmlspecialchars(ModuleRegistry::all()[$activeModule] ?? 'Configuración') ?>
                         </h1>
                     </div>
 
@@ -66,22 +66,6 @@
                 <!-- Subfila Inferior: Módulos + Buscador + Herramientas -->
                 <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 text-xs w-full lg:w-auto">
 
-                    <!-- Selector Principal de 3 Módulos (ancho completo en móvil con scroll suave) -->
-                    <div class="inline-flex rounded-lg bg-slate-100 dark:bg-gray-800 p-0.5 border border-slate-200 dark:border-gray-700 overflow-x-auto no-scrollbar max-w-full">
-                        <button id="btnTabCycle" type="button" onclick="setMainTab('cycle')"
-                            class="flex-1 sm:flex-none px-2.5 py-1 rounded-md text-[11px] font-bold text-white bg-cresta-navy dark:bg-cresta-red transition whitespace-nowrap">
-                            Ciclo SLA
-                        </button>
-                        <button id="btnTabSpend" type="button" onclick="setMainTab('spend')"
-                            class="flex-1 sm:flex-none px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
-                            Gasto y Productos
-                        </button>
-                        <button id="btnTabSupplier" type="button" onclick="setMainTab('supplier')"
-                            class="flex-1 sm:flex-none px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
-                            Proveedor 360°
-                        </button>
-                    </div>
-
                     <!-- Buscador Global + Botones de Acción en una fila fluida -->
                     <div class="flex items-center gap-1.5 w-full sm:w-auto">
                         <!-- Buscador Global Compacto -->
@@ -97,14 +81,7 @@
 
                         <!-- Barra de Acciones Compactas -->
                         <div class="inline-flex items-center gap-1 shrink-0">
-                            <!-- Descargar PDF -->
-                            <button id="btnExportTabPDF" type="button" onclick="exportActiveTabPDF()" title="Descargar informe gráfico en PDF"
-                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-cresta-red hover:opacity-90 text-white text-[11px] font-bold transition">
-                                <span>📄</span>
-                                <span class="hidden xl:inline">PDF</span>
-                            </button>
-
-                            <?php if (!empty($isManager)): ?>
+                            <?php if ($activeModule === 'config' && $isManager): ?>
                                 <!-- Sincronizar Odoo -->
                                 <form method="POST" class="inline" onsubmit="const b=this.querySelector('button'); b.disabled=true; b.innerHTML='<span>⏳</span><span class=\'hidden xl:inline\'>Sinc...</span>';">
                                     <input type="hidden" name="action" value="sync_odoo_api">
@@ -147,6 +124,14 @@
              SECCIÓN 2: BARRA DE FILTROS COMPACTA Y RESPONSIVA (MÓVIL + DESKTOP)
              ================================================================= -->
         <div class="pt-1.5 border-t border-slate-100 dark:border-gray-800 flex flex-nowrap sm:flex-wrap items-center gap-1.5 text-[11px] overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+            <?php if ($activeModule !== 'config'): ?>                            <!-- Descargar PDF -->
+                            <button id="btnExportTabPDF" type="button" onclick="exportActiveTabPDF()" title="Descargar informe gráfico en PDF"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-cresta-red hover:opacity-90 text-white text-[11px] font-bold transition">
+                                <span>📄</span>
+                                <span class="hidden xl:inline">PDF</span>
+                            </button>
+
+<?php endif; ?>
             <select id="filterYear" onchange="onYearChange()" title="Seleccionar Año"
                 class="bg-white dark:bg-gray-800 border border-slate-300 dark:border-gray-700 text-cresta-navy dark:text-white rounded-md px-2 py-1 font-bold shrink-0">
             </select>

@@ -592,52 +592,29 @@ function drawDomTableInPdf(doc, headSelector, bodySelector, tableTitle, margin, 
     const firstColW = Math.min(62, contentW * 0.34);
     const otherColW = (contentW - firstColW) / Math.max(1, colCount - 1);
 
-    const drawHeaderRow = (currY) => {
-        doc.setFillColor(27, 42, 74);
-        doc.rect(margin, currY, contentW, 6.5, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(6.2);
-
-        headers.forEach((h, idx) => {
-            const cx = idx === 0 ? margin + 2 : margin + firstColW + (idx - 1) * otherColW + otherColW - 1.5;
-            const align = idx === 0 ? 'left' : 'right';
-            const maxW = idx === 0 ? firstColW - 3 : otherColW - 2;
-            doc.text(doc.splitTextToSize(h, maxW)[0], cx, currY + 4.4, { align });
-        });
-        return currY + 6.5;
-    };
-
-    y = drawHeaderRow(y);
-
-    rows.forEach((row, rIdx) => {
-        if (y + 5.8 > pageH - margin - 4) {
+    const widths = headers.map((_,i)=>i===0?firstColW:otherColW);
+    const clean = v => String(v ?? '').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/→/g,'->').replace(/\uFE0F/g,'');
+    const drawRow = (cells, currY, header, striped) => {
+        doc.setFont('helvetica', header?'bold':'normal');
+        doc.setFontSize(6.5);
+        const lines = cells.map((v,i)=>doc.splitTextToSize(clean(v), widths[i]-3));
+        const h=Math.max(6.5,Math.max(...lines.map(v=>v.length))*3.1+3);
+        if (!header && currY+h>pageH-margin-4) {
             doc.addPage();
-            y = margin;
-            y = drawHeaderRow(y);
+            currY=drawRow(headers,margin,true,false);
+            doc.setFont('helvetica','normal');
+            doc.setFontSize(6.5);
         }
-
-        if (rIdx % 2 === 1) {
-            doc.setFillColor(248, 250, 252);
-            doc.rect(margin, y, contentW, 5.6, 'F');
-        }
-
-        doc.setDrawColor(226, 232, 240);
-        doc.line(margin, y + 5.6, margin + contentW, y + 5.6);
-
-        doc.setTextColor(30, 41, 59);
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(6.2);
-
-        row.forEach((cell, idx) => {
-            const cx = idx === 0 ? margin + 2 : margin + firstColW + (idx - 1) * otherColW + otherColW - 1.5;
-            const align = idx === 0 ? 'left' : 'right';
-            const maxW = idx === 0 ? firstColW - 3 : otherColW - 2;
-            doc.text(doc.splitTextToSize(cell, maxW)[0], cx, y + 3.9, { align });
-        });
-
-        y += 5.6;
-    });
+        if(header || striped){doc.setFillColor(...(header?[27,42,74]:[248,250,252]));doc.rect(margin,currY,contentW,h,'F');}
+        doc.setTextColor(...(header?[255,255,255]:[30,41,59]));
+        let x=margin;
+        lines.forEach((v,i)=>{doc.text(v,x+1.5,currY+3.5,{lineHeightFactor:1.35});x+=widths[i];});
+        doc.setDrawColor(226,232,240);
+        doc.line(margin,currY+h,margin+contentW,currY+h);
+        return currY+h;
+    };
+    y=drawRow(headers,y,true,false);
+    rows.forEach((row,i)=>{y=drawRow(row,y,false,i%2===1);});
 
     setY(y + 4);
 }

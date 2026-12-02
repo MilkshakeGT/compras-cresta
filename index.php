@@ -6,6 +6,7 @@ require_once __DIR__ . '/src/bootstrap.php';
 $services = DashboardBootstrap::initialize(__DIR__ . '/data');
 $auth = $services['auth'];
 $auth->requireAuthOrRenderLogin(__DIR__ . '/views/login.php');
+header('Cache-Control: no-store, private, max-age=0');
 $currentUser = $auth->currentUser();
 $isManager = $auth->isManager();
 $allowedBuyers = $isManager ? null : $auth->getAllowedBuyers();
@@ -302,12 +303,12 @@ try {
     }
 }
 
-if ($activeModule === 'config') $payload = [];
-$allUsersList   = $isManager ? $auth->getAllUsers() : [];
+if ($activeModule === 'config') $payload = ['user_context'=>['role'=>$currentUser['role'], 'username'=>$currentUser['username'], 'display_name'=>$currentUser['display_name'], 'allowed_buyers'=>[]]];
+$allUsersList   = $isManager && $activeModule === 'config' ? $auth->getAllUsers() : [];
 $odooConfigured = $odooConnector->isConfigured();
 $odooSyncInfo   = $odooConnector->getLastSyncInfo();
-$syncConfig     = $isManager ? $odooConnector->getSyncConfig() : [];
-$statusConfig   = $isManager ? $statusConfigMgr->getConfig() : [];
+$syncConfig     = $isManager && $activeModule === 'config' ? $odooConnector->getSyncConfig() : [];
+$statusConfig   = $isManager && $activeModule === 'config' ? $statusConfigMgr->getConfig() : [];
 
 $assetFiles = [
     __DIR__ . '/assets/css/app.css',

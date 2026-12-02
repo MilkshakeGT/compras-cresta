@@ -27,3 +27,4 @@ jobs:
           php tests/module_permissions.php
           php tests/router.php
           php tests/document_actions.php
+          php tests/module_payload.php

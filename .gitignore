@@ -23,3 +23,4 @@ data/odoo_generations/
 data/odoo_sync.lock
 data/.cache-*
 data/odoo.config.php
+data/odoo_readers.lock

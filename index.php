@@ -1,36 +1,19 @@
 <?php
 declare(strict_types=1);
 
-date_default_timezone_set('America/Guatemala');
+require_once __DIR__ . '/src/bootstrap.php';
 
-require_once __DIR__ . '/src/Auth.php';
-require_once __DIR__ . '/src/CacheRepository.php';
-require_once __DIR__ . '/src/DataProcessor.php';
-require_once __DIR__ . '/src/OdooConnector.php';
-require_once __DIR__ . '/src/StatusConfig.php';
-require_once __DIR__ . '/src/SolNotesManager.php';
-
-// =========================================================================
-// SECCIÓN 1: INICIALIZACIÓN DE SERVICIOS Y CONTROL DE ACCESO (RBAC)
-// =========================================================================
-$dataDir          = __DIR__ . '/data';
-$excelPath        = $dataDir . '/DB.xlsx';
-$cachePath        = $dataDir . '/cache.json';
-$detailsCachePath = $dataDir . '/details_cache.json';
-$authConfigPath   = $dataDir . '/auth.config.php';
-$odooConfigPath   = $dataDir . '/odoo.config.php';
-
-$auth = new Auth($authConfigPath);
+$services = DashboardBootstrap::initialize(__DIR__ . '/data');
+$auth = $services['auth'];
 $auth->requireAuthOrRenderLogin(__DIR__ . '/views/login.php');
-
-$currentUser   = $auth->currentUser();
-$isManager     = $auth->isManager();
+$currentUser = $auth->currentUser();
+$isManager = $auth->isManager();
 $allowedBuyers = $isManager ? null : $auth->getAllowedBuyers();
-
-$processor       = new DataProcessor($excelPath, $cachePath);
-$odooConnector   = new OdooConnector($odooConfigPath, $cachePath, $detailsCachePath);
-$statusConfigMgr = new StatusConfig($dataDir);
-$notesMgr        = new SolNotesManager($dataDir);
+$processor = $services['processor'];
+$odooConnector = $services['odooConnector'];
+$statusConfigMgr = $services['statusConfigMgr'];
+$notesMgr = $services['notesMgr'];
+$route = $services['router']->resolve($_GET);
 
 // =========================================================================
 // SECCIÓN 2: ENDPOINTS AJAX PROTEGIDOS (JSON SIN CACHÉ)
@@ -42,6 +25,12 @@ if ($action !== '') {
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
 
+    $status = ActionRouter::authorize($currentUser, $action, $_SERVER['REQUEST_METHOD'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
+    if ($status !== 200) {
+        http_response_code($status);
+        echo json_encode(['ok' => false, 'error' => 'Solicitud no autorizada.']);
+        exit;
+    }
     try {
         if ($action === 'detail') {
             $type = $_GET['type'] ?? '';
@@ -79,6 +68,11 @@ if ($action !== '') {
 
         if ($action === 'get_sol_notes') {
             $allNotes = $notesMgr->getAllNotes();
+            if (!$isManager) {
+                $scoped = $processor->scopePayloadForUser($processor->getProcessedData(false), $currentUser);
+                $ids = array_column($scoped['records'] ?? [], 'id');
+                $allNotes = array_intersect_key($allNotes, array_fill_keys($ids, true));
+            }
 
             echo json_encode([
                 'ok'    => true,
@@ -140,11 +134,22 @@ if ($action !== '') {
 // =========================================================================
 // SECCIÓN 3: ACCIONES ADMINISTRATIVAS (POST · EXCLUSIVAS PARA MANAGER)
 // =========================================================================
+if ($route['status'] !== 200) {
+    http_response_code($route['status']);
+    exit('Acceso no autorizado o módulo inexistente.');
+}
 $uploadFeedback    = null;
 $userAdminFeedback = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postAction = $_POST['action'] ?? '';
+    if ($postAction !== '' && !in_array($postAction, ['upload_excel_files', 'upload_odoo_files'], true)) {
+        $status = ActionRouter::authorize($currentUser, $postAction, 'POST', $_POST['_csrf'] ?? null);
+        if ($status !== 200) {
+            http_response_code($status);
+            exit('Solicitud no autorizada.');
+        }
+    }
 
     if ($postAction === 'sync_odoo_api') {
         if (!$isManager) {
@@ -393,7 +398,8 @@ foreach ($assetFiles as $af) {
     </footer>
 
     <script>
-        const RAW_DATA = <?= json_encode($payload, JSON_UNESCAPED_UNICODE) ?>;
+        const CRESTA_CSRF = <?= json_encode(CsrfProtection::token()) ?>;
+        const RAW_DATA = <?= json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
 
     <script src="assets/js/app.js?v=<?= $assetVer ?>"></script>

@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../Security/ModulePermissions.php';
+require_once __DIR__ . '/../Security/CsrfProtection.php';
+
+final class ActionRouter
+{
+    private const RULES = [
+        'search' => ['GET', null],
+        'detail' => ['GET', null],
+        'firm_lines' => ['GET', 'cycle'],
+        'get_sol_notes' => ['GET', 'cycle'],
+        'save_sol_note' => ['POST', 'cycle'],
+        'sync_odoo_api' => ['POST', 'config'],
+        'save_user' => ['POST', 'config'],
+        'delete_user' => ['POST', 'config'],
+        'save_sync_config' => ['POST', 'config'],
+        'save_status_config' => ['POST', 'config'],
+    ];
+
+    public static function authorize(?array $user, mixed $action, string $method, mixed $token = null): int
+    {
+        if ($user === null || !in_array($user['role'] ?? '', ['manager', 'buyer'], true)
+            || (array_key_exists('active', $user) && !$user['active'])) {
+            return 401;
+        }
+        if (!is_string($action) || !isset(self::RULES[$action])) {
+            return 404;
+        }
+        [$requiredMethod, $module] = self::RULES[$action];
+        if ($method !== $requiredMethod) {
+            return 405;
+        }
+        if ($module !== null && !ModulePermissions::allows($user, $module)) {
+            return 403;
+        }
+        if ($method === 'POST' && !CsrfProtection::validate($token)) {
+            return 403;
+        }
+        return 200;
+    }
+}

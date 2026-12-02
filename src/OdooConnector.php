@@ -42,9 +42,25 @@ class OdooConnector
         });
     }
 
-    private function publishedPath(string $path): string
+    private function readPublishedJson(string $path): ?array
     {
-        return $this->inTransaction ? $path : CacheWriter::snapshot(dirname($path)) . '/' . basename($path);
+        $lock = null;
+        try {
+            if (!$this->inTransaction) {
+                $lock = CacheWriter::readerLock(dirname($path));
+                $path = CacheWriter::snapshot(dirname($path)) . '/' . basename($path);
+            }
+            if (!is_file($path)) {
+                return null;
+            }
+            $raw = file_get_contents($path);
+            $data = is_string($raw) ? json_decode($raw, true) : null;
+            return is_array($data) ? $data : null;
+        } finally {
+            if (is_resource($lock)) {
+                fclose($lock);
+            }
+        }
     }
 
     // Aprobadores retirados / inactivos que distorsionan el ranking operativo
@@ -84,11 +100,7 @@ class OdooConnector
             'updated_at'     => null,
         ];
 
-        if (!file_exists($this->publishedPath($this->syncConfigPath))) {
-            return $default;
-        }
-
-        $saved = json_decode((string)file_get_contents($this->publishedPath($this->syncConfigPath)), true);
+        $saved = $this->readPublishedJson($this->syncConfigPath);
         if (!is_array($saved)) {
             return $default;
         }
@@ -296,11 +308,7 @@ class OdooConnector
 
     public function getLastSyncInfo(): ?array
     {
-        if (!file_exists($this->publishedPath($this->syncMetaPath))) {
-            return null;
-        }
-        $data = json_decode((string)file_get_contents($this->publishedPath($this->syncMetaPath)), true);
-        return is_array($data) ? $data : null;
+        return $this->readPublishedJson($this->syncMetaPath);
     }
 
     private function rpc(string $url, string $service, string $method, array $args): mixed

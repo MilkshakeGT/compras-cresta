@@ -2,7 +2,7 @@
  * NÚCLEO GLOBAL · ESTADO, UTILIDADES, FILTROS Y NAVEGACIÓN (app.js)
  * ========================================================================= */
 
-let mainTab = 'cycle'; // 'cycle' | 'spend' | 'supplier'
+let mainTab = CRESTA_MODULE === 'config' ? 'cycle' : CRESTA_MODULE; // 'cycle' | 'spend' | 'supplier'
 let periodMode = 'month'; // 'month' | 'quarter' | 'compare_q' | 'ytd'
 let activeCurrency = 'GTQ'; // 'GTQ' | 'USD'
 let charts = {};
@@ -203,50 +203,19 @@ function applyThemeUI() {
 }
 
 function setMainTab(tab) {
+    if (tab !== CRESTA_MODULE && CRESTA_MODULE !== 'config') return;
     mainTab = tab;
     updateMainTabButtons();
     renderDashboard();
 }
 
 function updateMainTabButtons() {
-    const btnCycle = document.getElementById('btnTabCycle');
-    const btnSpend = document.getElementById('btnTabSpend');
-    const btnSup   = document.getElementById('btnTabSupplier');
-
-    const secCycle = document.getElementById('viewCycleSection');
-    const secSpend = document.getElementById('viewSpendSection');
-    const secSup   = document.getElementById('viewSupplierSection');
-
-    const spendFilters = document.getElementById('spendOnlyFilters');
-    const filterProvEl = document.getElementById('filterProveedor');
-    const titleEl = document.getElementById('mainHeaderTitle');
-
-    const activeCls = 'px-3 py-1.5 rounded-lg font-bold text-white bg-cresta-navy dark:bg-cresta-red transition';
-    const inactiveCls = 'px-3 py-1.5 rounded-lg font-bold text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-white transition';
-
-    btnCycle.className = mainTab === 'cycle' ? activeCls : inactiveCls;
-    btnSpend.className = mainTab === 'spend' ? activeCls : inactiveCls;
-    btnSup.className   = mainTab === 'supplier' ? activeCls : inactiveCls;
-
-    secCycle.classList.add('hidden');
-    secSpend.classList.add('hidden');
-    secSup.classList.add('hidden');
-    spendFilters.classList.add('hidden');
-    filterProvEl.classList.remove('hidden');
-
-    if (mainTab === 'cycle') {
-        secCycle.classList.remove('hidden');
-        titleEl.textContent = 'Evolución del Ciclo de Compras · Grupo Cresta';
-    } else if (mainTab === 'spend') {
-        secSpend.classList.remove('hidden');
-        spendFilters.classList.remove('hidden');
-        titleEl.textContent = 'Gestión de Gasto, Productos y Proveedores · Grupo Cresta';
-    } else {
-        secSup.classList.remove('hidden');
-        spendFilters.classList.remove('hidden');
-        filterProvEl.classList.add('hidden');
-        titleEl.textContent = 'Portal 360° de Proveedores (OCs en Firme) · Grupo Cresta';
+    const sections = {cycle:'viewCycleSection',spend:'viewSpendSection',supplier:'viewSupplierSection'};
+    for (const [module,id] of Object.entries(sections)) {
+        document.getElementById(id)?.classList.toggle('hidden', module !== mainTab);
     }
+    document.getElementById('spendOnlyFilters')?.classList.toggle('hidden', mainTab === 'cycle');
+    document.getElementById('filterProveedor')?.classList.toggle('hidden', mainTab === 'supplier');
 }
 
 function setCurrency(curr) {
@@ -297,15 +266,15 @@ function updatePeriodButtons() {
     selMes.classList.add('hidden');
     selQ.classList.add('hidden');
     compQBox.classList.add('hidden');
-    compQSec.classList.add('hidden');
-    spendCompQSec.classList.add('hidden');
-    supCompQSec.classList.add('hidden');
+    compQSec?.classList.add('hidden');
+    spendCompQSec?.classList.add('hidden');
+    supCompQSec?.classList.add('hidden');
 
     if (periodMode === 'compare_q') {
         compQBox.classList.remove('hidden');
-        compQSec.classList.remove('hidden');
-        spendCompQSec.classList.remove('hidden');
-        supCompQSec.classList.remove('hidden');
+        compQSec?.classList.remove('hidden');
+        spendCompQSec?.classList.remove('hidden');
+        supCompQSec?.classList.remove('hidden');
     } else if (periodMode === 'quarter') {
         selYear.classList.remove('hidden');
         selQ.classList.remove('hidden');
@@ -461,7 +430,7 @@ function initFilters() {
         const opt360 = document.createElement('option');
         opt360.value = p;
         opt360.textContent = p;
-        selSup360.appendChild(opt360);
+        selSup360?.appendChild(opt360);
     });
 }
 

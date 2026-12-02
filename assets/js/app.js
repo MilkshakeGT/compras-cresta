@@ -10,7 +10,7 @@ let isDark = false;
 let currentTop5ProvidersSet = new Set();
 let activeDocDetail = null;
 
-// Caché bajo demanda de líneas de OCs firmes (OC.xlsx + DB.xlsx)
+// Caché bajo demanda de líneas de OCs firmes (Odoo API)
 let firmLinesCache = null;
 let firmLinesPromise = null;
 let cachedSup360Products = [];

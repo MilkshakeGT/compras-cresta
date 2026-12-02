@@ -35,6 +35,11 @@ if ($action !== '') {
         if ($action === 'detail') {
             $type = $_GET['type'] ?? '';
             $id   = $_GET['id'] ?? '';
+            if (!in_array($type, ['sol','oc'], true) || !is_string($id) || strlen($id) > 128) {
+                http_response_code(400);
+                echo json_encode(['ok'=>false,'error'=>'Documento inválido.']);
+                exit;
+            }
 
             echo json_encode(
                 $processor->getDocumentDetail(
@@ -58,6 +63,11 @@ if ($action !== '') {
 
         if ($action === 'search') {
             $q = $_GET['q'] ?? '';
+            if (!is_string($q) || strlen($q) > 512) {
+                http_response_code(400);
+                echo json_encode(['ok'=>false,'error'=>'Consulta inválida.']);
+                exit;
+            }
 
             echo json_encode(
                 $processor->searchLines($q, $allowedBuyers),
@@ -412,6 +422,7 @@ foreach ($assetFiles as $af) {
 
     <script>
         const CRESTA_MODULE = <?= json_encode($activeModule) ?>;
+        const CRESTA_CAN_EDIT_NOTES = <?= json_encode($auth->canAccessModule('cycle')) ?>;
         const CRESTA_CSRF = <?= json_encode(CsrfProtection::token()) ?>;
         const RAW_DATA = <?= json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>

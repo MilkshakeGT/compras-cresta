@@ -81,26 +81,6 @@
 
                         <!-- Barra de Acciones Compactas -->
                         <div class="inline-flex items-center gap-1 shrink-0">
-                            <?php if ($activeModule === 'config' && $isManager): ?>
-                                <!-- Sincronizar Odoo -->
-                                <form method="POST" class="inline" onsubmit="const b=this.querySelector('button'); b.disabled=true; b.innerHTML='<span>⏳</span><span class=\'hidden xl:inline\'>Sinc...</span>';">
-                                    <input type="hidden" name="action" value="sync_odoo_api">
-                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>">
-                                    <button type="submit" title="Sincronizar directamente con Odoo 17"
-                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition">
-                                        <span>🔄</span>
-                                        <span class="hidden xl:inline">Sincronizar</span>
-                                    </button>
-                                </form>
-
-                                <!-- Configuración -->
-                                <button type="button" onclick="openAdminUsersModal()" title="Configuración de usuarios, fechas y estatus"
-                                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-gray-700 bg-white hover:bg-slate-100 dark:bg-gray-800 dark:hover:bg-gray-700 text-cresta-navy dark:text-gray-200 text-[11px] font-bold transition">
-                                    <span>⚙️</span>
-                                    <span class="hidden xl:inline">Config</span>
-                                </button>
-                            <?php endif; ?>
-
                             <!-- Modo Claro / Oscuro -->
                             <button id="btnThemeToggle" type="button" onclick="toggleTheme()" title="Alternar modo claro / oscuro"
                                 class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-gray-700 bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-200 text-[11px] font-bold transition">
@@ -123,6 +103,7 @@
         <!-- =================================================================
              SECCIÓN 2: BARRA DE FILTROS COMPACTA Y RESPONSIVA (MÓVIL + DESKTOP)
              ================================================================= -->
+        <?php if ($activeModule !== 'config'): ?>
         <div class="pt-1.5 border-t border-slate-100 dark:border-gray-800 flex flex-nowrap sm:flex-wrap items-center gap-1.5 text-[11px] overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
             <?php if ($activeModule !== 'config'): ?>                            <!-- Descargar PDF -->
                             <button id="btnExportTabPDF" type="button" onclick="exportActiveTabPDF()" title="Descargar informe gráfico en PDF"
@@ -214,5 +195,6 @@
                 </div>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </header>

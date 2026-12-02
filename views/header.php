@@ -4,104 +4,27 @@
 // =========================================================================
 ?>
 <header class="border-b border-slate-200 dark:border-gray-800 bg-white/95 dark:bg-gray-900/95 sticky top-0 z-30 backdrop-blur shadow-xs">
+    <?php $isPortalHeader = false; require __DIR__ . '/components/corporate_header.php'; ?>
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 space-y-2">
-
-        <!-- =================================================================
-             FILA 1: IDENTIDAD, MÓDULOS, BUSCADOR Y ACCIONES EN ALTURA REDUCIDA
-             ================================================================= -->
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-
-            <!-- Bloque Izquierdo: Marca + Título Completo + Fechas de Corte y Odoo -->
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between lg:justify-start gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-navy dark:bg-cresta-red text-white tracking-wide shrink-0">
-                            GRUPO CRESTA
-                        </span>
-                        <h1 id="mainHeaderTitle" class="text-xs sm:text-base font-bold text-cresta-navy dark:text-white leading-tight truncate">
-                            <?= htmlspecialchars(ModuleRegistry::all()[$activeModule] ?? 'Configuración') ?>
-                        </h1>
-                    </div>
-
-                    <!-- Badge de Usuario visible arriba en móvil para ahorrar espacio vertical -->
-                    <span class="lg:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 <?= !empty($isManager)
-                        ? 'bg-indigo-50 text-cresta-navy border border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800'
-                        : 'bg-sky-50 text-cresta-blue border border-sky-200 dark:bg-sky-950/80 dark:text-sky-300 dark:border-sky-800' ?>">
-                        👤 <?= htmlspecialchars((string)($currentUser['display_name'] ?? '')) ?>
-                    </span>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-slate-500 dark:text-gray-400">
-                    <span>
-                        Corte: <strong class="text-slate-700 dark:text-gray-200"><?= htmlspecialchars((string)($payload['cutoff_date'] ?? '—')) ?></strong>
-                    </span>
-                    <?php if (!empty($odooSyncInfo['last_sync'])): ?>
-                        <span class="text-slate-400 dark:text-gray-500" title="Última sincronización directa con Odoo">
-                            · Odoo: <?= htmlspecialchars((string)$odooSyncInfo['last_sync']) ?>
-                        </span>
-                    <?php endif; ?>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="min-w-0">
+                <h1 id="mainHeaderTitle" class="text-base sm:text-lg font-bold text-cresta-navy dark:text-white"><?= htmlspecialchars(ModuleRegistry::all()[$activeModule] ?? 'Configuración') ?></h1>
+                <div class="flex flex-wrap gap-x-2 text-[11px] text-slate-500 dark:text-gray-400">
+                    <?php if (!empty($payload['cutoff_date'])): ?><span>Corte: <?= htmlspecialchars((string)$payload['cutoff_date']) ?></span><?php endif; ?>
+                    <?php if (!empty($odooSyncInfo['last_sync'])): ?><span>Odoo: <?= htmlspecialchars((string)$odooSyncInfo['last_sync']) ?></span><?php endif; ?>
                 </div>
             </div>
-
-            <!-- Bloque Derecho: Notificación + Usuario (Desktop) + Módulos + Buscador + Acciones -->
-            <div class="flex flex-col lg:items-end gap-1.5 min-w-0">
-
-                <!-- Subfila Superior: Notificación Verde + Badge de Usuario (Desktop) -->
-                <div class="flex flex-wrap items-center justify-between lg:justify-end gap-1.5 w-full">
-                    <?php if (!empty($uploadFeedback) && !empty($uploadFeedback['ok'])): ?>
-                        <div id="headerSyncBanner" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800 text-[10px] font-semibold max-w-full">
-                            <span class="truncate">✓ <?= htmlspecialchars((string)$uploadFeedback['message']) ?></span>
-                            <button type="button" onclick="document.getElementById('headerSyncBanner').remove()" class="ml-1 opacity-70 hover:opacity-100 font-bold shrink-0" title="Ocultar aviso">✕</button>
-                        </div>
-                    <?php endif; ?>
-
-                    <span class="hidden lg:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap <?= !empty($isManager)
-                        ? 'bg-indigo-50 text-cresta-navy border border-indigo-200 dark:bg-indigo-950/80 dark:text-indigo-300 dark:border-indigo-800'
-                        : 'bg-sky-50 text-cresta-blue border border-sky-200 dark:bg-sky-950/80 dark:text-sky-300 dark:border-sky-800' ?>">
-                        👤 <?= htmlspecialchars((string)($currentUser['display_name'] ?? '')) ?>
-                        <span class="opacity-75">(<?= !empty($isManager) ? 'Manager' : 'Comprador' ?>)</span>
-                    </span>
-                </div>
-
-                <!-- Subfila Inferior: Módulos + Buscador + Herramientas -->
-                <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 text-xs w-full lg:w-auto">
-
-                    <!-- Buscador Global + Botones de Acción en una fila fluida -->
-                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
-                        <!-- Buscador Global Compacto -->
-                        <form onsubmit="handleQuickDocLookup(event)" class="inline-flex items-center flex-1 sm:flex-none min-w-0">
-                            <input id="quickDocInput" type="text" placeholder="PR, OC, SKU..."
-                                title="Busca por identificador de solicitud u orden, SKU, proveedor o descripción"
-                                class="bg-slate-50 dark:bg-gray-800 border border-slate-300 dark:border-gray-700 text-slate-800 dark:text-gray-100 rounded-l-lg px-2 py-1 text-[11px] w-full sm:w-36 sm:focus:w-44 transition-all focus:border-cresta-navy min-w-0">
-                            <button type="submit" title="Buscar en solicitudes, OCs y líneas de artículos"
-                                class="px-2.5 py-1 rounded-r-lg bg-slate-200 hover:bg-slate-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-cresta-navy dark:text-white text-[11px] font-bold border border-l-0 border-slate-300 dark:border-gray-700 shrink-0">
-                                🔍
-                            </button>
-                        </form>
-
-                        <!-- Barra de Acciones Compactas -->
-                        <div class="inline-flex items-center gap-2 shrink-0">
-                            <a href="index.php" class="px-3 py-1.5 rounded-lg font-bold">Aplicaciones</a>
-                            <details class="cresta-account"><summary aria-label="Menú de usuario">Cuenta ▾</summary><div class="cresta-account-panel">
-                            <!-- Modo Claro / Oscuro -->
-                            <button id="btnThemeToggle" type="button" onclick="toggleTheme()" title="Alternar modo claro / oscuro"
-                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-300 dark:border-gray-700 bg-slate-100 hover:bg-slate-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-slate-700 dark:text-gray-200 text-[11px] font-bold transition">
-                                <span id="themeIcon">🌙</span>
-                                <span id="themeLabel" class="hidden">Oscuro</span>
-                            </button>
-
-                            <!-- Salir -->
-                            
-                            <a href="?logout=1" title="Cerrar sesión"
-                                class="inline-flex items-center px-2 py-1 rounded-lg border border-red-200 dark:border-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/60 dark:hover:bg-red-900 text-cresta-red dark:text-red-300 text-[11px] font-bold transition">
-                                Salir
-                            </a></div></details>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <form role="search" onsubmit="handleQuickDocLookup(event)" class="flex items-center min-w-0 w-full sm:w-auto">
+                <input id="quickDocInput" type="text" aria-label="Búsqueda global" placeholder="Solicitud, OC, SKU, proveedor..." class="min-w-0 flex-1 sm:w-64 bg-slate-50 dark:bg-gray-800 border border-slate-300 dark:border-gray-700 rounded-l-lg px-3 py-2 text-xs text-slate-800 dark:text-white">
+                <button type="submit" class="px-3 py-2 rounded-r-lg bg-cresta-navy text-white text-xs font-bold">Buscar</button>
+            </form>
         </div>
-
+        <?php if (!empty($uploadFeedback) && !empty($uploadFeedback['ok'])): ?>
+            <div id="headerSyncBanner" class="flex items-center justify-between gap-2 text-xs text-emerald-700 dark:text-emerald-300">
+                <span>✓ <?= htmlspecialchars((string)$uploadFeedback['message']) ?></span>
+                <button type="button" onclick="document.getElementById('headerSyncBanner').remove()" aria-label="Ocultar aviso">✕</button>
+            </div>
+        <?php endif; ?>
         <!-- =================================================================
              SECCIÓN 2: BARRA DE FILTROS COMPACTA Y RESPONSIVA (MÓVIL + DESKTOP)
              ================================================================= -->

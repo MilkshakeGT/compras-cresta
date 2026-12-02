@@ -374,7 +374,6 @@ foreach ($assetFiles as $af) {
     <?php require __DIR__ . '/views/modals.php'; ?>
 
     <?php if ($isManager): ?>
-        <?php require __DIR__ . '/views/admin_upload.php'; ?>
         <?php require __DIR__ . '/views/admin_users.php'; ?>
     <?php endif; ?>
 

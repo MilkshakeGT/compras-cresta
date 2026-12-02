@@ -497,6 +497,14 @@ class DataProcessor
 
         $details = $this->cacheRepository->readDetails();
         $mainCache = $this->cacheRepository->readMain();
+        require_once __DIR__ . '/Core/DocumentResolver.php';
+        $exact = DocumentResolver::resolve($qTrim, $mainCache, $details,
+            fn(?array $record): bool => $allowedLookup === null ||
+                ($record !== null && $this->isBuyerAllowed($allowedLookup, (string)($record['comprador'] ?? '')))
+        );
+        if ($exact !== []) {
+            return ['query'=>$qTrim, 'total'=>0, 'results'=>[], 'exact_documents'=>$exact];
+        }
         $allNotes = $this->notesMgr->getAllNotes();
 
         $solMetaMap = [];

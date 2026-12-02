@@ -1,7 +1,7 @@
 'use strict';
 document.getElementById('theme').addEventListener('click',()=>{
     const dark=document.documentElement.classList.toggle('dark');
-    try{localStorage.setItem('cresta_theme',dark?'dark':'light')}catch(e){}
+    try{localStorage.setItem('cresta_dashboard_theme',dark?'dark':'light')}catch(e){}
 });
 document.getElementById('portal-search').addEventListener('submit',async event=>{
     event.preventDefault();

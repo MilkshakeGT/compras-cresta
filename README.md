@@ -239,3 +239,6 @@ Servicio de proyección analítica reversible por nombre exacto de proveedor, co
 
 ### Exclusiones intercompany: configuración (etapa 2)
 Pestaña Manager con catálogo de proveedores de caché y exclusiones previas, búsqueda local, casillas de inclusión y guardado POST con CSRF. Configuración privada JSON, escritura atómica, validación de nombres y nuevos proveedores incluidos por defecto. Activación analítica y pruebas de staging pendientes; no desplegar todavía.
+
+### Exclusiones intercompany: integración analítica (etapa 3)
+Activación en carga de ciclo, gasto y proveedores antes de RBAC; endpoint firm_lines aplica la misma proyección. Búsqueda, detalle, notas y chatter mantienen universo documental original. PR mixtas recalculadas con fechas de caché y caja chica de OC restantes. Pruebas reales y selector pendientes. No se altera la sincronización.

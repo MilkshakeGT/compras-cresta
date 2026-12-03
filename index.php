@@ -162,12 +162,12 @@ if ($action !== '') {
             exit;
         }
 
-    } catch (CacheReadException $e) {
+    } catch (Throwable $e) {
         http_response_code(503);
 
         echo json_encode([
             'ok'    => false,
-            'error' => $e->getMessage(),
+            'error' => 'No se pudo completar la consulta.',
         ], JSON_UNESCAPED_UNICODE);
         exit;
     }
@@ -315,7 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 try {
     // Las consultas ordinarias no solicitan reconstrucciones forzadas.
     // La actualización de datos corresponde a la integración con Odoo.
-    $rawPayload = $processor->getProcessedData(false);
+    $rawPayload = $processor->getProcessedData(false, in_array($activeModule, ['cycle','spend','supplier'], true));
 
     $allOdooBuyers = $rawPayload['filters']['compradores'] ?? [];
 

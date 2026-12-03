@@ -110,6 +110,7 @@ final class IntercompanyExclusions
         $state = mb_strtolower(trim((string)($pr['estado_sol'] ?? '')));
         $excluded = !empty($pr['is_rechazada']) || !empty($pr['is_borrador']) || !$valid
             || (in_array($state, ['hecho','done'], true) && !$oc && !$sap);
+        $pr['is_caja_chica'] = !empty($valid) && count(array_filter($valid, fn($oc) => !empty($oc['is_caja_chica']))) === count($valid);
         $pr['excluida'] = $excluded;
         $pr['aprobada'] = !$excluded && $approval !== null;
         $pr['f_creacion_oc'] = $oc; $pr['f_creacion_sap'] = $sap;

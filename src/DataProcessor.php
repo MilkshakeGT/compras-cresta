@@ -647,7 +647,7 @@ class DataProcessor
     {
         $allowedLookup = $this->buildAllowedBuyersLookup($allowedBuyers);
         $details = $this->cacheRepository->readDetails();
-        $mainCache = $this->cacheRepository->readMain();
+        $mainCache = IntercompanyExclusions::apply($this->cacheRepository->readMain(), $this->intercompany->names());
 
         $ocDetailMap = $details['oc'] ?? [];
         $firmLines = [];

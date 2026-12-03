@@ -1159,7 +1159,7 @@ function renderChartApproverRejections(currentRecords) {
         series:[{name:'Rechazo',data:summary.map(g=>Number(g.pct.toFixed(1)))}],
         xaxis:{min:0,max:Math.min(100,Math.max(1,Math.ceil(Math.max(0,...summary.map(g=>g.pct))*1.2))),categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(1)+'%',style:{colors:themeCfg.labelColor}}},
         yaxis:{labels:{style:{colors:themeCfg.labelColor,fontSize:'10px'}}},
-        dataLabels:{enabled:true,formatter:(v,o)=>v>0?Number(v).toFixed(1)+'% · '+summary[o.dataPointIndex].rejected+' rech.':'',style:{fontSize:'10px'}},
+        dataLabels:{enabled:true,formatter:v=>v>0?Number(v).toFixed(1)+'%':'',style:{fontSize:'10px'}},
         tooltip:{custom:({dataPointIndex})=>{const g=summary[dataPointIndex];return g?'<div style="padding:10px">'+escapeHtml(g.name)+'<br>Aprobadas: '+g.approved+'<br>Rechazadas: '+g.rejected+'<br>Total: '+g.total+'<br>Rechazo: '+g.pct.toFixed(1)+'%</div>':'';}},
         noData:{text:'Sin autorizadores con al menos 5 decisiones'},
         legend:{show:false},grid:{borderColor:themeCfg.gridColor,strokeDashArray:4}
@@ -1181,7 +1181,7 @@ function renderChartOcRejections(){
         series:[{name:'OC rechazadas',data:summary.map(g=>Number(g.pct.toFixed(1)))}],
         xaxis:{min:0,max:Math.min(100,Math.max(1,Math.ceil(Math.max(0,...summary.map(g=>g.pct))*1.2))),categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(1)+'%',style:{colors:themeCfg.labelColor}}},
         yaxis:{labels:{style:{colors:themeCfg.labelColor,fontSize:'10px'}}},
-        dataLabels:{enabled:true,formatter:(v,o)=>v>0?Number(v).toFixed(1)+'% · '+summary[o.dataPointIndex].rejected+' rech.':'',style:{fontSize:'10px'}},
+        dataLabels:{enabled:true,formatter:v=>v>0?Number(v).toFixed(1)+'%':'',style:{fontSize:'10px'}},
         tooltip:{custom:({dataPointIndex})=>{const g=summary[dataPointIndex];return g?'<div style="padding:10px">'+escapeHtml(g.name)+'<br>Aprobadas: '+g.approved+'<br>Rechazadas: '+g.rejected+'<br>Total: '+g.total+'<br>Rechazo: '+g.pct.toFixed(1)+'%</div>':'';}},
         noData:{text:'Sin autorizadores con al menos 5 decisiones'},legend:{show:false},grid:{borderColor:themeCfg.gridColor,strokeDashArray:4}
     });charts.ocReject.render();

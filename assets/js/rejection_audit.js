@@ -28,11 +28,11 @@ function openRejectionAudit(type,group){
     renderRejectionAudit();
 }
 function rejectionHeaders(){
-    if(rejectionAudit.exceptions)return [rejectionAudit.type==='oc'?'OC Odoo':'Solicitud','Sociedad','Comprador','Autorizador esperado','Autor efectivo','Fecha decisión','Estado anterior','Estado posterior','Tipo de incidencia'];
+    if(rejectionAudit.exceptions)return [rejectionAudit.type==='oc'?'OC Odoo':'Solicitud','Sociedad','Comprador','Nivel de autorización','Autorizador esperado','Autor efectivo','Fecha decisión','Estado anterior','Estado posterior','Tipo de incidencia'];
     return [rejectionAudit.type==='oc'?'OC Odoo':'Solicitud','Fecha creación','Sociedad','Comprador','Solicitante','Autorizador','Decisión'];
 }
 function rejectionValues(r){
-    if(rejectionAudit.exceptions){const e=r.auditIssue;return [rejectionAudit.type==='oc'?r.oc_odoo:r.id,r.sociedad||'',r.comprador||'',e.expected_name||(e.expected_id?'ID '+e.expected_id:'No identificado'),e.actor||'No identificado',e.date||'',e.old||'',e.new||'',exceptionReason(e.reason)];}
+    if(rejectionAudit.exceptions){const e=r.auditIssue;return [rejectionAudit.type==='oc'?r.oc_odoo:r.id,r.sociedad||'',r.comprador||'',e.level===1?'1':e.level===2?'2':'No determinado',e.expected_name||(e.expected_id?'ID '+e.expected_id:'No identificado'),e.actor||'No identificado',e.date||'',e.old||'',e.new||'',exceptionReason(e.reason)];}
     return [rejectionAudit.type==='oc'?r.oc_odoo:r.id,r.fecha||r.ym||'',r.sociedad||'',r.comprador||'',r.solicitado_por||'',rejectionAudit.name,'Rechazado'];
 }
 function rejectionFilteredRows(){

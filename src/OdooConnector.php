@@ -877,7 +877,7 @@ class OdooConnector
 
         $read = fn($model,$domain,$fields) => $this->searchReadAll($url,$db,$uid,$apiKey,$model,$domain,$fields);
         $prHistory = OdooDecisionHistory::collect($read,'purchase.request',$changedPrList);
-        $poHistory = OdooDecisionHistory::collect($read,'purchase.order',$changedPoList,(int)($syncCfg['level2_user_id']??0));
+        $poHistory = OdooDecisionHistory::collect($read,'purchase.order',$changedPoList,(int)($syncCfg['level2_user_id']??0),$syncCfg['level2_user_name']??null);
         $newBatch = $this->buildNormalizedStructures($mergedRawRows, $solDetails, $maxDateTs);
         foreach ($newBatch['records'] as &$record) {
             if (isset($prHistory[$record['id']])) $record['decision_history']=$prHistory[$record['id']];

@@ -8,7 +8,7 @@ final class OdooDecisionHistory
         return mb_strtolower(trim((string)$value), 'UTF-8');
     }
 
-    public static function collect(callable $read, string $model, array $documents, int $level2=0): array
+    public static function collect(callable $read, string $model, array $documents, int $level2=0, ?string $level2Name=null): array
     {
         if (!$documents) return [];
         $fields = $read('ir.model.fields', [['model','=',$model],['name','=','state']], ['id']);
@@ -35,19 +35,19 @@ final class OdooDecisionHistory
                 $actor=count($candidates)===1?$candidates[0]:null;
                 $events[(int)$m['res_id']][]=['id'=>(int)$m['id'],'date'=>$m['date'],'actor'=>$actor,'old'=>$t['old_value_char']??'','new'=>$t['new_value_char']??''];
             }
-            foreach($chunk as $doc) $result[(string)$doc['name']]=self::classify($model,$doc,$events[(int)$doc['id']]??[],$level2);
+            foreach($chunk as $doc) $result[(string)$doc['name']]=self::classify($model,$doc,$events[(int)$doc['id']]??[],$level2,$level2Name);
         }
         return $result;
     }
 
-    public static function classify(string $model,array $doc,array $events, int $level2=0): array
+    public static function classify(string $model,array $doc,array $events, int $level2=0, ?string $level2Name=null): array
     {
         usort($events,fn($a,$b)=>[$a['date'],$a['id']]<=>[$b['date'],$b['id']]);
         $pr=$model==='purchase.request';
         $decisions=[];$unknown=0;$operational=0;$exceptions=[];
         $assigned=(int)($doc['assigned_to'][0]??0);
-        $issue=function(string $reason,array $e=[],int $level=1) use ($doc,$level2): array {
-            return ['reason'=>$reason,'actor'=>$e['actor']['name']??null,'actor_id'=>$e['actor']['id']??null,'date'=>$e['date']??null,'old'=>$e['old']??null,'new'=>$e['new']??null,'level'=>$level,'expected_id'=>$level===2?$level2:(int)($doc['assigned_to'][0]??0),'expected_name'=>$level===2?null:($doc['assigned_to'][1]??null)];
+        $issue=function(string $reason,array $e=[],?int $level=null) use ($doc,$level2,$level2Name): array {
+            return ['reason'=>$reason,'actor'=>$e['actor']['name']??null,'actor_id'=>$e['actor']['id']??null,'date'=>$e['date']??null,'old'=>$e['old']??null,'new'=>$e['new']??null,'level'=>$level,'expected_id'=>$level===2?$level2:($level===1?(int)($doc['assigned_to'][0]??0):null),'expected_name'=>$level===2?($level2>0?$level2Name:null):($level===1?($doc['assigned_to'][1]??null):null)];
         };
         foreach($events as $e) {
             $old=self::norm($e['old']);$new=self::norm($e['new']);

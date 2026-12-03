@@ -33,3 +33,11 @@ if($r['exceptions'][0]['reason']!=='unknown_actor') throw new RuntimeException('
 $r=OdooDecisionHistory::classify('purchase.request',['state'=>'draft'],[],16);
 if($r['unknown']!==0||$r['exceptions']!==[]) throw new RuntimeException('Draft without events');
 echo "Exception classification tests passed\n";
+
+$first=OdooDecisionHistory::classify('purchase.order',$doc,[$event(1,217,'Para aprobar 1','Orden de compra')],16,'Configured approver');
+$second=OdooDecisionHistory::classify('purchase.order',$doc,[$a,$event(2,217,'PARA APROBAR 2','Orden de compra')],16,'Configured approver');
+if($first['exceptions'][0]['level']!==1||$first['exceptions'][0]['expected_name']!=='User 209'||$first['exceptions'][0]['expected_id']!==209) throw new RuntimeException('First level metadata');
+if($second['exceptions'][0]['level']!==2||$second['exceptions'][0]['expected_name']!=='Configured approver'||$second['exceptions'][0]['expected_id']!==16||count($second['decisions'])!==1) throw new RuntimeException('Second level metadata');
+$missing=OdooDecisionHistory::classify('purchase.order',$doc,[],16,'Configured approver');
+if($missing['exceptions'][0]['level']!==null||$missing['exceptions'][0]['expected_id']!==null) throw new RuntimeException('Unknown level metadata');
+echo "Exception level metadata tests passed\n";

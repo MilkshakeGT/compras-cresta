@@ -9,6 +9,7 @@ final class ActionRouter
     private const RULES = [
         'search' => ['GET', null],
         'detail' => ['GET', null],
+        'document_history' => ['POST', null],
         'firm_lines' => ['GET', ['spend', 'supplier']],
         'get_sol_notes' => ['GET', 'cycle'],
         'save_sol_note' => ['POST', 'cycle'],

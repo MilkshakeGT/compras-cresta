@@ -334,6 +334,22 @@ class OdooConnector
         return $this->readPublishedJson($this->syncMetaPath);
     }
 
+    public function getDocumentHistory(string $type, string $name, int $before = 0): array
+    {
+        require_once __DIR__ . '/Services/OdooChatterService.php';
+        if (!$this->isConfigured()) throw new RuntimeException('Odoo no configurado');
+        $cfg = require $this->configPath;
+        $url=(string)$cfg['url']; $db=(string)$cfg['db']; $key=(string)$cfg['api_key'];
+        $uid=$this->rpc($url,'common','authenticate',[$db,(string)$cfg['username'],$key,[]]);
+        if (!is_int($uid) || $uid<=0) throw new RuntimeException('Autenticación Odoo fallida');
+        $read=function(string $model,array $domain,array $fields,int $limit,string $order) use ($url,$db,$key,$uid): array {
+            $result=$this->rpc($url,'object','execute_kw',[$db,$uid,$key,$model,'search_read',[$domain],['fields'=>$fields,'limit'=>$limit,'order'=>$order]]);
+            if (!is_array($result)) throw new RuntimeException('Respuesta Odoo inválida');
+            return $result;
+        };
+        return OdooChatterService::page($read,$type,$name,$before);
+    }
+
     private function rpc(string $url, string $service, string $method, array $args): mixed
     {
         $payload = json_encode([

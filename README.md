@@ -224,3 +224,6 @@ Se conserva la clasificación y los denominadores vigentes. Los eventos indeterm
 
 ### Presentación de excepciones
 Nombre del nivel 2 obtenido de la regla validada en Odoo, nivel 1 conserva asignación del documento. Modal y Excel incluyen nivel; ausencia de historial no presupone nivel. Barras muestran solo porcentaje, cantidades consultables debajo. Sin cambios de clasificación. Staging confirmó P17127 y cinco rechazos de nivel 2; reconstrucción del detalle y validación de esta presentación pendientes.
+
+### Historial documental bajo demanda (backend)
+Endpoint POST document_history con CSRF y autorización documental existente; exige metadatos autorizados y resolución única en Odoo. Lectura paginada por ID descendente, texto plano, fechas Guatemala y conteo de adjuntos sin descargar archivos. No escribe caché. Frontend, adjuntos y validación real pendientes. Las pruebas sintéticas no certifican acceso real ni cifras.

@@ -54,6 +54,33 @@ if ($action !== '') {
             exit;
         }
 
+        if ($action === 'document_history') {
+            require_once __DIR__ . '/src/Services/OdooChatterService.php';
+            $type = $_POST['type'] ?? '';
+            $id = $_POST['id'] ?? '';
+            $before = filter_var($_POST['before'] ?? 0,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
+            if (!in_array($type,['sol','oc'],true) || !is_string($id) || trim($id)==='' || strlen($id)>128 || $before===false) {
+                http_response_code(400);
+                echo json_encode(['ok'=>false,'error'=>'Consulta inválida.']);
+                exit;
+            }
+            $detail=$processor->getDocumentDetail($type,$id,$allowedBuyers,$currentUser);
+            $name=OdooChatterService::authorizedName($detail,$type);
+            if ($name===null) {
+                http_response_code(403);
+                echo json_encode(['ok'=>false,'error'=>'Documento no disponible.']);
+                exit;
+            }
+            if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
+            try {
+                echo json_encode($odooConnector->getDocumentHistory($type,$name,$before),JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+            } catch (Throwable $e) {
+                http_response_code(502);
+                echo json_encode(['ok'=>false,'error'=>'No fue posible consultar el historial en Odoo.']);
+            }
+            exit;
+        }
+
         if ($action === 'firm_lines') {
             echo json_encode(
                 $processor->getFirmOcLines($allowedBuyers),

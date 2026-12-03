@@ -60,3 +60,6 @@ Botón compartido en ficha PR/OC, consulta POST explícita, paginación manual, 
 
 ### Soportes del chatter bajo demanda
 POST document_attachment protegido por CSRF y ámbito documental. Verifica relación mensaje-documento y adjunto-documento antes de leer binario. Solo PNG/JPEG/GIF/WebP/PDF hasta 5 MiB, verifica MIME real, no URLs externas ni descargas automáticas. Un soporte visible a la vez, Blob temporal revocado al cerrar o cambiar consulta. PDF aislado en iframe sandbox, compatibilidad depende del navegador. Archivos vinculados indirectamente o formatos distintos no se abren. CI de interfaz confirmado por usuario; pruebas nuevas y staging pendientes.
+
+### Exclusiones intercompany: núcleo (etapa 1)
+Servicio de proyección analítica reversible por nombre exacto de proveedor, con reconstrucción de fechas de PR mixtas a partir de OC restantes. Opt-in interno aún no activado en rutas; configuración administrativa, líneas, selector y validación integral pendientes. Las fechas de caché tienen precisión de minutos; no se modifica Odoo ni la caché original.

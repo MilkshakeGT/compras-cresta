@@ -30,4 +30,5 @@ jobs:
           php tests/module_payload.php
           php tests/decision_history.php
           php tests/document_history.php
+          php tests/intercompany.php
           node tests/cycle_rejections.js

@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/CacheRepository.php';
 require_once __DIR__ . '/StatusConfig.php';
 require_once __DIR__ . '/SolNotesManager.php';
+require_once __DIR__ . '/Services/IntercompanyExclusions.php';
 
 // =========================================================================
 // SECCIÓN 1: PROCESADOR DE DATOS, REGLAS DE ESTATUS Y BLINDAJE CONTRA RECHAZADAS
@@ -13,6 +14,7 @@ class DataProcessor
     private CacheRepository $cacheRepository;
     private StatusConfig $statusConfigMgr;
     private SolNotesManager $notesMgr;
+    private IntercompanyExclusions $intercompany;
 
     // Aprobadores retirados / inactivos que distorsionan el ranking operativo
     private array $excludedApprovers = [
@@ -29,6 +31,7 @@ class DataProcessor
         $this->cacheRepository = new CacheRepository($cachePath, $dataDir . '/details_cache.json');
         $this->statusConfigMgr  = new StatusConfig($dataDir);
         $this->notesMgr         = new SolNotesManager($dataDir);
+        $this->intercompany = new IntercompanyExclusions($dataDir);
     }
 
     // =========================================================================
@@ -849,11 +852,11 @@ class DataProcessor
     // =========================================================================
     // SECCIÓN 7: CARGA PRINCIPAL DE DATOS CON REGLAS DE ESTATUS ACTIVAS
     // =========================================================================
-    public function getProcessedData(bool $forceRebuild = false): array
+    public function getProcessedData(bool $forceRebuild = false, bool $analytical = false): array
     {
         // El parámetro histórico se conserva por compatibilidad; nunca escribe cachés.
         return $this->applyStatusRulesToCache(
-            $this->cacheRepository->readMain(),
+            $analytical ? IntercompanyExclusions::apply($this->cacheRepository->readMain(), $this->intercompany->names()) : $this->cacheRepository->readMain(),
             $this->statusConfigMgr->getConfig()
         );
     }

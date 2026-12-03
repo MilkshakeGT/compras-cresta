@@ -27,3 +27,6 @@ El árbol D2.0 en 29b01513 excluye data/DB.xlsx y data/auth.config.php; conserva
 
 ## Política de ramas y liberación
 Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de validación automática del cron y autorización de liberación.
+
+### Portal compacto responsivo
+Cuadrícula de tres columnas desde 1024 px, dos entre 640 y 1023 px y una por debajo de 640 px. Ancho máximo 1400 px, títulos de tarjetas 16 px, descripción 13 px e iconos 36 px. Cambio exclusivamente visual en portal.css; pendiente comprobación visual en staging.

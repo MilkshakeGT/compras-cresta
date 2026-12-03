@@ -1146,10 +1146,10 @@ function renderMonthlyTable(entityRecords, selectedYear) {
 }
 
 function renderChartApproverRejections(currentRecords) {
-    const {summary,total,rejected,missingSecond} = summarizeApproverRejections(currentRecords, Boolean(document.getElementById('chkExcludePettyCash')?.checked));
+    const {summary,total,rejected,missingSecond,exceptionRows} = summarizeApproverRejections(currentRecords, Boolean(document.getElementById('chkExcludePettyCash')?.checked));
     const target = document.getElementById('chartApproverRejections');
     const themeCfg = getChartThemeConfig();
-    document.getElementById('badgeApproverRejections').textContent = missingSecond ? 'Parcial' : total ? (100*rejected/total).toFixed(1)+'%' : 'N/D';
+    renderExceptionBadge('badgeApproverRejections','sol',exceptionRows,total,rejected);
     if (charts.aprobReject) charts.aprobReject.destroy();
     charts.aprobReject = new ApexCharts(target, {
         chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana',events:{dataPointSelection:(_e,_c,o)=>openRejectionAudit('sol',summary[o.dataPointIndex])}},
@@ -1170,10 +1170,10 @@ function renderChartApproverRejections(currentRecords) {
 
 function renderChartOcRejections(){
     const rows=filterByActivePeriod(filterByEntity(RAW_DATA.oc_decisions||[]));
-    const {summary,total,rejected,missingSecond}=summarizeOcRejections(rows,Boolean(document.getElementById('chkExcludePettyCash')?.checked));
+    const {summary,total,rejected,missingSecond,exceptionRows}=summarizeOcRejections(rows,Boolean(document.getElementById('chkExcludePettyCash')?.checked));
     const themeCfg=getChartThemeConfig();
-    document.getElementById('badgeOcRejections').textContent=missingSecond?'Parcial':total?(100*rejected/total).toFixed(1)+'%':'N/D';
-    document.getElementById('subOcRejections').textContent=missingSecond?'Trazabilidad incompleta: revisar histórico':'Autorizadores 1 y 2 · ≥5 decisiones · Mayor a menor';
+    renderExceptionBadge('badgeOcRejections','oc',exceptionRows,total,rejected);
+    document.getElementById('subOcRejections').textContent=missingSecond?'Decisiones verificadas · Consultar excepciones':'Autorizadores 1 y 2 · ≥5 decisiones · Mayor a menor';
     if(charts.ocReject) charts.ocReject.destroy();
     charts.ocReject=new ApexCharts(document.getElementById('chartOcRejections'),{
         chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana',events:{dataPointSelection:(_e,_c,o)=>openRejectionAudit('oc',summary[o.dataPointIndex])}},

@@ -7,3 +7,10 @@ for(const fn of [summarizeApproverRejections,summarizeOcRejections]){
  assert.equal(fn([{...rows[0],is_caja_chica:true}],true).total,0);
 }
 console.log('Decision history aggregation tests passed');
+
+for(const fn of [summarizeApproverRejections,summarizeOcRejections]){
+ const row={...rows[0],decision_history:{...rows[0].decision_history,unknown:2,exceptions:[{reason:'third_party_approval'},{reason:'unknown_actor'}]}};
+ const r=fn([row,row,...rows.slice(1)]);
+ assert.equal(r.exceptionRows.length,1);assert.equal(r.exceptionRows[0].auditIssues.length,2);assert.equal(r.total,10);assert.equal(r.rejected,1);
+ assert.equal(fn([{...row,is_caja_chica:true}],true).exceptionRows.length,0);
+}

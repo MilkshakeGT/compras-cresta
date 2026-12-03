@@ -242,11 +242,11 @@
 
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm min-w-0">
-            <div class="mb-3 flex items-start justify-between gap-2"><div><h2 class="text-sm font-bold text-cresta-navy dark:text-white">Rechazo de solicitudes por autorizador (%)</h2><p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Autorizador asignado · ≥5 decisiones · Mayor a menor</p></div><span id="badgeApproverRejections" title="Porcentaje ponderado de los autorizadores mostrados" class="text-[10px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 font-bold shrink-0">N/D</span></div>
+            <div class="mb-3 flex items-start justify-between gap-2"><div><h2 class="text-sm font-bold text-cresta-navy dark:text-white">Rechazo de solicitudes por autorizador (%)</h2><p class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Autorizador asignado · ≥5 decisiones · Mayor a menor</p></div><button type="button" id="badgeApproverRejections" title="Porcentaje ponderado de los autorizadores mostrados" class="text-[10px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 font-bold shrink-0">N/D</button></div>
             <div id="chartApproverRejections" class="w-full min-h-80"></div>
         </div>
         <div class="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl p-5 shadow-sm min-w-0">
-            <div class="mb-3 flex items-start justify-between gap-2"><div><h2 class="text-sm font-bold text-cresta-navy dark:text-white">Rechazo de OC por autorizador (%)</h2><p id="subOcRejections" class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Autorizadores 1 y 2 · ≥5 decisiones · Mayor a menor</p></div><span id="badgeOcRejections" title="Porcentaje de OC únicas con autorizador asignado" class="text-[10px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 font-bold shrink-0">N/D</span></div>
+            <div class="mb-3 flex items-start justify-between gap-2"><div><h2 class="text-sm font-bold text-cresta-navy dark:text-white">Rechazo de OC por autorizador (%)</h2><p id="subOcRejections" class="text-xs text-slate-500 dark:text-gray-400 mt-0.5">Autorizadores 1 y 2 · ≥5 decisiones · Mayor a menor</p></div><button type="button" id="badgeOcRejections" title="Porcentaje de OC únicas con autorizador asignado" class="text-[10px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-300 font-bold shrink-0">N/D</button></div>
             <div id="chartOcRejections" class="w-full min-h-80"></div>
         </div>
     </section>

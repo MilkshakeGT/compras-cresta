@@ -334,7 +334,7 @@ class OdooConnector
         return $this->readPublishedJson($this->syncMetaPath);
     }
 
-    public function getDocumentHistory(string $type, string $name, int $before = 0): array
+    public function getDocumentHistory(string $type, string $name, int $before = 0, ?int $message = null, ?int $attachment = null): array
     {
         require_once __DIR__ . '/Services/OdooChatterService.php';
         if (!$this->isConfigured()) throw new RuntimeException('Odoo no configurado');
@@ -347,7 +347,7 @@ class OdooConnector
             if (!is_array($result)) throw new RuntimeException('Respuesta Odoo inválida');
             return $result;
         };
-        return OdooChatterService::page($read,$type,$name,$before);
+        return $message!==null && $attachment!==null ? OdooChatterService::attachment($read,$type,$name,$message,$attachment) : OdooChatterService::page($read,$type,$name,$before);
     }
 
     private function rpc(string $url, string $service, string $method, array $args): mixed

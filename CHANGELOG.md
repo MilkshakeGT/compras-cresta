@@ -57,3 +57,6 @@ Endpoint POST document_history con CSRF y autorización documental existente; ex
 
 ### Historial documental: interfaz
 Botón compartido en ficha PR/OC, consulta POST explícita, paginación manual, texto mediante textContent, cancelación y limpieza al cerrar historial/ficha, cambiar documento o salir de página. No persiste ni exporta chatter. Adjuntos solo conteo hasta etapa de soportes. CI backend confirmado por usuario; interfaz y acceso real pendientes de pruebas.
+
+### Soportes del chatter bajo demanda
+POST document_attachment protegido por CSRF y ámbito documental. Verifica relación mensaje-documento y adjunto-documento antes de leer binario. Solo PNG/JPEG/GIF/WebP/PDF hasta 5 MiB, verifica MIME real, no URLs externas ni descargas automáticas. Un soporte visible a la vez, Blob temporal revocado al cerrar o cambiar consulta. PDF aislado en iframe sandbox, compatibilidad depende del navegador. Archivos vinculados indirectamente o formatos distintos no se abren. CI de interfaz confirmado por usuario; pruebas nuevas y staging pendientes.

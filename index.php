@@ -54,7 +54,7 @@ if ($action !== '') {
             exit;
         }
 
-        if ($action === 'document_history') {
+        if (in_array($action,['document_history','document_attachment'],true)) {
             require_once __DIR__ . '/src/Services/OdooChatterService.php';
             $type = $_POST['type'] ?? '';
             $id = $_POST['id'] ?? '';
@@ -63,6 +63,14 @@ if ($action !== '') {
                 http_response_code(400);
                 echo json_encode(['ok'=>false,'error'=>'Consulta inválida.']);
                 exit;
+            }
+            $message=$attachment=null;
+            if ($action==='document_attachment') {
+                $message=filter_var($_POST['message']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                $attachment=filter_var($_POST['attachment']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                if ($message===false||$attachment===false) {
+                    http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Adjunto inválido.']);exit;
+                }
             }
             $detail=$processor->getDocumentDetail($type,$id,$allowedBuyers,$currentUser);
             $name=OdooChatterService::authorizedName($detail,$type);
@@ -73,7 +81,7 @@ if ($action !== '') {
             }
             if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
             try {
-                echo json_encode($odooConnector->getDocumentHistory($type,$name,$before),JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+                echo json_encode($odooConnector->getDocumentHistory($type,$name,$before,$message,$attachment),JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
             } catch (Throwable $e) {
                 http_response_code(502);
                 echo json_encode(['ok'=>false,'error'=>'No fue posible consultar el historial en Odoo.']);

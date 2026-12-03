@@ -18,6 +18,28 @@ final class OdooChatterService
         return trim(html_entity_decode(strip_tags($html ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
+    public static function attachment(callable $read,string $type,string $name,int $message,int $attachment): array
+    {
+        $model=match($type){'sol'=>'purchase.request','oc'=>'purchase.order',default=>throw new InvalidArgumentException('Tipo inválido')};
+        $docs=$read($model,[['name','=',$name]],['id','name'],2,'id asc');
+        if(count($docs)!==1||$docs[0]['name']!==$name) throw new RuntimeException('Documento ambiguo');
+        $docId=(int)$docs[0]['id'];
+        $messages=$read('mail.message',[['id','=',$message],['model','=',$model],['res_id','=',$docId]],['id','attachment_ids'],1,'id asc');
+        if(count($messages)!==1||(int)$messages[0]['id']!==$message||!in_array($attachment,array_map('intval',$messages[0]['attachment_ids']??[]),true)) throw new RuntimeException('Adjunto no autorizado');
+        $domain=[['id','=',$attachment],['type','=','binary'],['res_model','=',$model],['res_id','=',$docId],['file_size','<=',5242880]];
+        $meta=$read('ir.attachment',$domain,['id','name','mimetype','file_size'],1,'id asc');
+        if(count($meta)!==1||(int)$meta[0]['id']!==$attachment) throw new RuntimeException('Adjunto no disponible');
+        $mime=$meta[0]['mimetype']??'';
+        if(!in_array($mime,['image/png','image/jpeg','image/gif','image/webp','application/pdf'],true)) throw new RuntimeException('Formato no admitido');
+        $data=$read('ir.attachment',$domain,['id','datas'],1,'id asc');
+        if(count($data)!==1||(int)$data[0]['id']!==$attachment||!is_string($data[0]['datas']??null)||strlen($data[0]['datas'])>6990508) throw new RuntimeException('Contenido no disponible');
+        $raw=base64_decode($data[0]['datas'],true);
+        if($raw===false||strlen($raw)>5242880||$raw==='') throw new RuntimeException('Contenido inválido');
+        $actual=(new finfo(FILEINFO_MIME_TYPE))->buffer($raw);
+        if($actual!==$mime) throw new RuntimeException('Formato inconsistente');
+        return ['ok'=>true,'name'=>self::text($meta[0]['name']??'Adjunto'),'mime'=>$mime,'data'=>base64_encode($raw)];
+    }
+
     public static function page(callable $read, string $type, string $name, int $before = 0): array
     {
         $model = match ($type) {
@@ -59,7 +81,7 @@ final class OdooChatterService
         foreach ($rows as $row) {
             $id = (int)$row['id'];
             $date = new DateTimeImmutable((string)$row['date'],new DateTimeZone('UTC'));
-            $messages[] = ['id'=>$id,'date'=>$date->setTimezone(new DateTimeZone('America/Guatemala'))->format('Y-m-d H:i:s'),'author'=>self::text($row['author_id'][1] ?? ''),'subject'=>self::text($row['subject'] ?? ''),'body'=>self::text($row['body'] ?? ''),'type'=>self::text($row['message_type'] ?? ''),'changes'=>$tracking[$id] ?? [],'attachment_count'=>count((array)($row['attachment_ids'] ?? []))];
+            $messages[] = ['id'=>$id,'date'=>$date->setTimezone(new DateTimeZone('America/Guatemala'))->format('Y-m-d H:i:s'),'author'=>self::text($row['author_id'][1] ?? ''),'subject'=>self::text($row['subject'] ?? ''),'body'=>self::text($row['body'] ?? ''),'type'=>self::text($row['message_type'] ?? ''),'changes'=>$tracking[$id] ?? [],'attachment_ids'=>array_values(array_filter(array_map('intval',(array)($row['attachment_ids'] ?? [])))),'attachment_count'=>count((array)($row['attachment_ids'] ?? []))];
         }
         return ['ok'=>true,'messages'=>$messages,'next_before'=>$more && $ids ? end($ids) : null];
     }

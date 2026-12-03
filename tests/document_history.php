@@ -24,3 +24,16 @@ check($r['messages'][0]['date']==='2026-01-01 06:00:00');
 check($r['messages'][0]['changes'][0]['new']==='B');
 check($r['messages'][0]['attachment_count']===1 && $r['next_before']===null);
 echo "Document history tests passed\n";
+
+check(ActionRouter::authorize($u,'document_attachment','POST',null)===403);
+check(ActionRouter::authorize($u,'document_attachment','POST',CsrfProtection::token())===200);
+$attachmentRead=function($model,$domain,$fields,$limit,$order){
+    if($model==='purchase.order')return [['id'=>8,'name'=>'X']];
+    if($model==='mail.message'){check($domain===[['id','=',49],['model','=','purchase.order'],['res_id','=',8]]);return [['id'=>49,'attachment_ids'=>[4]]];}
+    check($model==='ir.attachment'&&in_array(['res_id','=',8],$domain,true)&&in_array(['res_model','=','purchase.order'],$domain,true));
+    if(in_array('datas',$fields,true))return [['id'=>4,'datas'=>base64_encode("%PDF-1.4\n%%EOF")]];
+    return [['id'=>4,'name'=>'support.pdf','mimetype'=>'application/pdf','file_size'=>14]];
+};
+check(OdooChatterService::attachment($attachmentRead,'oc','X',49,4)['mime']==='application/pdf');
+$denied=false;try{OdooChatterService::attachment($attachmentRead,'oc','X',49,5);}catch(RuntimeException $e){$denied=true;}check($denied);
+echo "Attachment scope tests passed\n";

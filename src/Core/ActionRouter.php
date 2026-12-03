@@ -10,6 +10,7 @@ final class ActionRouter
         'search' => ['GET', null],
         'detail' => ['GET', null],
         'document_history' => ['POST', null],
+        'document_attachment' => ['POST', null],
         'firm_lines' => ['GET', ['spend', 'supplier']],
         'get_sol_notes' => ['GET', 'cycle'],
         'save_sol_note' => ['POST', 'cycle'],

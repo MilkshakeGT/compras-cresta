@@ -24,3 +24,6 @@
 
 ### Saneamiento y preparación de entrega — 2026-12-03
 El árbol D2.0 en 29b01513 excluye data/DB.xlsx y data/auth.config.php; conserva data/.gitkeep y data/.htaccess. CI satisfactoria. Mantener la firma histórica de DataProcessor y preservar users.json y configuración privada del servidor mediante respaldo antes de desplegar. La eliminación no sanea el historial Git; rotar credenciales expuestas vigentes. El responsable confirmó ejecución manual desde Scheduled Tasks de 20i a las 08:59, con actualización correcta; tarea activa, ejecución automática aún pendiente de confirmación. Esta entrega es candidata, no liberación productiva. No se fusiona main.
+
+## Política de ramas y liberación
+Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de validación automática del cron y autorización de liberación.

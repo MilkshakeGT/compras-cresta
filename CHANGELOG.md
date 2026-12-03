@@ -42,3 +42,6 @@ Sustituye la atribución por estado/asignación de los dos rankings de rechazo. 
 
 ### Corrección de autorización asignada
 El campo purchase.order.assigned_to identifica nivel 1 por ID; nivel 2 se configura por Manager en Reglas de autorización, ID validado contra Odoo. No se fija identidad corporativa en Git. Guardar conserva fechas y reinicia watermark. Sin configuración, cancelaciones no atribuibles se marcan indeterminadas. P17026 confirmó autorizador_2 vacío al rechazar; P17030 y TM1761 son controles adicionales. Pruebas sintéticas de ocho escenarios y configuración ausente añadidas a CI. Pendiente configurar ID en staging y reconstruir histórico. La regla actual se aplica a toda la ventana; cambios históricos de responsables requieren revisión antes de modificarla.
+
+### Consulta de rechazos por autorizador
+Las barras y enlaces de cantidad abren el modal de auditoría existente con los documentos exactos del numerador, sin recalcular ni aplicar exclusiones SLA adicionales. Búsqueda, detalle habitual y Excel reutilizados; sin cambios de sincronización ni de fórmulas. Se añade fecha de creación a la proyección OC ya limitada por permisos. Pruebas de correspondencia numerador/listado añadidas; validación visual y funcional pendiente. Configuración nivel 2 y reconstrucción histórica confirmadas en staging; cobertura parcial aún pendiente de análisis.

@@ -1152,19 +1152,20 @@ function renderChartApproverRejections(currentRecords) {
     document.getElementById('badgeApproverRejections').textContent = missingSecond ? 'Parcial' : total ? (100*rejected/total).toFixed(1)+'%' : 'N/D';
     if (charts.aprobReject) charts.aprobReject.destroy();
     charts.aprobReject = new ApexCharts(target, {
-        chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana'},
+        chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana',events:{dataPointSelection:(_e,_c,o)=>openRejectionAudit('sol',summary[o.dataPointIndex])}},
         theme:{mode:themeCfg.mode},
         plotOptions:{bar:{horizontal:true,borderRadius:4,barHeight:'60%'}},
         colors:['#C8102E'],
         series:[{name:'Rechazo',data:summary.map(g=>Number(g.pct.toFixed(1)))}],
         xaxis:{min:0,max:Math.min(100,Math.max(1,Math.ceil(Math.max(0,...summary.map(g=>g.pct))*1.2))),categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(1)+'%',style:{colors:themeCfg.labelColor}}},
         yaxis:{labels:{style:{colors:themeCfg.labelColor,fontSize:'10px'}}},
-        dataLabels:{enabled:true,formatter:v=>Number(v).toFixed(1)+'%',style:{fontSize:'10px'}},
+        dataLabels:{enabled:true,formatter:(v,o)=>v>0?Number(v).toFixed(1)+'% · '+summary[o.dataPointIndex].rejected+' rech.':'',style:{fontSize:'10px'}},
         tooltip:{custom:({dataPointIndex})=>{const g=summary[dataPointIndex];return g?'<div style="padding:10px">'+escapeHtml(g.name)+'<br>Aprobadas: '+g.approved+'<br>Rechazadas: '+g.rejected+'<br>Total: '+g.total+'<br>Rechazo: '+g.pct.toFixed(1)+'%</div>':'';}},
         noData:{text:'Sin autorizadores con al menos 5 decisiones'},
         legend:{show:false},grid:{borderColor:themeCfg.gridColor,strokeDashArray:4}
     });
     charts.aprobReject.render();
+    renderRejectionLinks(target, 'sol', summary);
 }
 
 function renderChartOcRejections(){
@@ -1175,13 +1176,14 @@ function renderChartOcRejections(){
     document.getElementById('subOcRejections').textContent=missingSecond?'Trazabilidad incompleta: revisar histórico':'Autorizadores 1 y 2 · ≥5 decisiones · Mayor a menor';
     if(charts.ocReject) charts.ocReject.destroy();
     charts.ocReject=new ApexCharts(document.getElementById('chartOcRejections'),{
-        chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana'},
+        chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana',events:{dataPointSelection:(_e,_c,o)=>openRejectionAudit('oc',summary[o.dataPointIndex])}},
         theme:{mode:themeCfg.mode},plotOptions:{bar:{horizontal:true,borderRadius:4,barHeight:'60%'}},colors:['#C8102E'],
         series:[{name:'OC rechazadas',data:summary.map(g=>Number(g.pct.toFixed(1)))}],
         xaxis:{min:0,max:Math.min(100,Math.max(1,Math.ceil(Math.max(0,...summary.map(g=>g.pct))*1.2))),categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(1)+'%',style:{colors:themeCfg.labelColor}}},
         yaxis:{labels:{style:{colors:themeCfg.labelColor,fontSize:'10px'}}},
-        dataLabels:{enabled:true,formatter:v=>Number(v).toFixed(1)+'%',style:{fontSize:'10px'}},
+        dataLabels:{enabled:true,formatter:(v,o)=>v>0?Number(v).toFixed(1)+'% · '+summary[o.dataPointIndex].rejected+' rech.':'',style:{fontSize:'10px'}},
         tooltip:{custom:({dataPointIndex})=>{const g=summary[dataPointIndex];return g?'<div style="padding:10px">'+escapeHtml(g.name)+'<br>Aprobadas: '+g.approved+'<br>Rechazadas: '+g.rejected+'<br>Total: '+g.total+'<br>Rechazo: '+g.pct.toFixed(1)+'%</div>':'';}},
         noData:{text:'Sin autorizadores con al menos 5 decisiones'},legend:{show:false},grid:{borderColor:themeCfg.gridColor,strokeDashArray:4}
     });charts.ocReject.render();
+    renderRejectionLinks(document.getElementById('chartOcRejections'), 'oc', summary);
 }

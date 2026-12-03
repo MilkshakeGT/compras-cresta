@@ -603,6 +603,7 @@ function exportGlobalSearchExcel() {
 // MODAL 1: AUDITORÍA DE LISTADOS Y EDICIÓN RÁPIDA DE JUSTIFICACIONES
 // =========================================================================
 function openAuditModal(category, defaultSubFilter) {
+    if(typeof rejectionAudit!=='undefined') rejectionAudit=null;
     activeModalCategory = category || 'REZAGO';
     activeModalSubFilter = defaultSubFilter || 'ALL';
     document.getElementById('modalSearch').value = '';
@@ -646,6 +647,7 @@ function openAuditModal(category, defaultSubFilter) {
 }
 
 function closeAuditModal() {
+    if(typeof rejectionAudit!=='undefined') rejectionAudit=null;
     closeQuickAuditNote();
     document.getElementById('auditModal').classList.add('hidden');
 }
@@ -841,6 +843,7 @@ function renderAuditNoteCell(r) {
 }
 
 function renderModalTable() {
+    if(typeof rejectionAudit!=='undefined'&&rejectionAudit){renderRejectionAudit();return;}
     const cfg = MODAL_CONFIG[activeModalCategory];
     const rows = getFilteredModalRows();
     const tbody = document.getElementById('modalTableBody');
@@ -911,6 +914,7 @@ function renderModalTable() {
 }
 
 function exportAuditExcel() {
+    if(typeof rejectionAudit!=='undefined'&&rejectionAudit){exportRejectionAudit();return;}
     const cfg = MODAL_CONFIG[activeModalCategory];
     const rows = getFilteredModalRows();
 

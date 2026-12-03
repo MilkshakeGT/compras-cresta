@@ -15,8 +15,8 @@ function summarizeDecisionHistory(records, key, excludePettyCash=false) {
         for(const d of h.decisions){
             if(!d.user_id||!d.name||users.has(d.user_id)||!['approved','rejected'].includes(d.outcome)) continue;
             users.add(d.user_id);
-            const g=groups.get(d.user_id)||{name:d.name,approved:0,rejected:0};
-            g[d.outcome]++;groups.set(d.user_id,g);total++;if(d.outcome==='rejected')rejected++;
+            const g=groups.get(d.user_id)||{name:d.name,approved:0,rejected:0,rejectedRows:[]};
+            g[d.outcome]++;groups.set(d.user_id,g);total++;if(d.outcome==='rejected'){rejected++;g.rejectedRows.push(r);}
         }
     }
     const summary=[...groups.values()].map(g=>({...g,total:g.approved+g.rejected,pct:100*g.rejected/(g.approved+g.rejected)})).filter(g=>g.total>=5).sort((a,b)=>b.pct-a.pct||b.total-a.total||a.name.localeCompare(b.name));

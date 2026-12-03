@@ -21,3 +21,6 @@
 - Otros módulos, filtros, permisos y exportaciones: funcionamiento asumido por decisión del responsable, no certificado mediante pruebas exhaustivas.
 - Pendientes: pruebas posteriores a los últimos commits, protección HTTP efectiva, cron, ensayo de reversión, revisión de archivos privados rastreados e historial, consolidación y actualización de fuentes.
 - Sin fusión a main ni despliegue productivo autorizado.
+
+### Saneamiento y preparación de entrega — 2026-12-03
+El árbol D2.0 en 29b01513 excluye data/DB.xlsx y data/auth.config.php; conserva data/.gitkeep y data/.htaccess. CI satisfactoria. Mantener la firma histórica de DataProcessor y preservar users.json y configuración privada del servidor mediante respaldo antes de desplegar. La eliminación no sanea el historial Git; rotar credenciales expuestas vigentes. El responsable confirmó ejecución manual desde Scheduled Tasks de 20i a las 08:59, con actualización correcta; tarea activa, ejecución automática aún pendiente de confirmación. Esta entrega es candidata, no liberación productiva. No se fusiona main.

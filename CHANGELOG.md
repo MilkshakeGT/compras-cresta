@@ -2,11 +2,11 @@
 
 ## D2.0 — Estabilización en desarrollo
 
-- Encabezado corporativo compartido por portal y cuatro aplicaciones, con segundo nivel de controles específicos y búsqueda global. Validación funcional de bloques 2–5 sobre 402438f confirmada por el responsable; pendiente comprobar el nuevo encabezado.
+- Encabezado corporativo compartido por portal y cuatro aplicaciones, con segundo nivel de controles específicos y búsqueda global. Validación funcional de bloques 2–5 sobre 402438f confirmada por el responsable; encabezado confirmado en staging sobre 21b97ad, CI satisfactoria.
 
 - Ajustes de navegación y persistencia del proveedor, resaltado de búsqueda, exportación Excel con autofiltros y formatos, hoja adicional de órdenes en Proveedores 360°, compresión PDF y tablas adicionales, legibilidad y referencias Odoo.
 - Menú de cuenta, jerarquía visual del portal, ajuste de importes KPI, normalización de símbolos PDF, métricas del artículo seleccionado y metadatos corporativos Excel.
-- Pendientes: validación funcional posterior a los commits, medición del peso PDF, cron y auditoría de integridad (bloque 1). SheetJS Community limita estilos avanzados de celda.
+- Auditoría de integridad: CYE002, P14657 y P14655 contrastados con Odoo; seis líneas legítimas por documento. Sin cambios de lógica. Pendientes: medición del peso PDF, verificación del cron automático y cierre de liberación. SheetJS Community limita estilos avanzados de celda.
 
 ## D1.17 — En desarrollo
 

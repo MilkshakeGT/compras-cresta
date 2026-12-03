@@ -39,9 +39,12 @@ compras-cresta/
 ├── index.php                     # Controlador frontal: RBAC, endpoints AJAX, arranque UI y registro PWA
 ├── manifest.json                 # Manifiesto estándar PWA ("Compras Cresta" / "Compras")
 ├── sw.js                         # Service Worker ligero (Network-Only seguro para sesiones PHP)
-├── cron_sync.php                 # Script CLI para sincronización programada (Cron / Scheduled Tasks 20i)
+├── cron_sync.php                 # Solo servidor: script privado, no incluido en Git
 ├── README.md                     # Documentación técnica y manual de operación
 ├── src/
+│   ├── bootstrap.php             # Arranque compartido
+│   ├── Core/                     # Rutas, registro de módulos, acciones y payloads
+│   ├── Security/                 # Permisos por módulo y CSRF
 │   ├── Auth.php                  # Autenticación multiusuario, roles (manager/buyer), CRUD de usuarios y aislamiento
 │   ├── OdooConnector.php         # Cliente JSON-RPC Odoo 17, ventana de fechas, purga y sync incremental
 │   ├── StatusConfig.php          # Persistencia de estatus PR/OC incluidos y aliases de ex compradores (Caja Chica)
@@ -50,6 +53,8 @@ compras-cresta/
 │   ├── CacheRepository.php       # Lectura protegida de generaciones
 │   └── DataProcessor.php         # Motor analítico, limpieza de dualidad ERP, aislamiento RBAC y caché JSON
 ├── views/
+│   ├── portal/index.php          # Lanzador de aplicaciones
+│   ├── components/              # Encabezado corporativo y búsqueda global
 │   ├── login.php                 # Pantalla de inicio de sesión con soporte de instalación PWA
 │   ├── header.php                # Encabezado ejecutivo compacto (2 filas): estado, módulos, búsqueda y filtros
 │   ├── tab_cycle.php             # Vista Módulo 1: Ciclo Operativo (SLA) y Carga Operativa
@@ -182,7 +187,10 @@ El inicio de sesión conduce al portal de aplicaciones. Las rutas cycle, spend, 
 
 Los informes PDF usan compresión, ajuste proporcional de imágenes, tablas con encabezados repetidos y normalización de símbolos incompatibles con Helvetica. Excel incorpora autofiltros, formatos numéricos, fechas ISO convertidas a fechas nativas y una hoja adicional de órdenes en Proveedores 360°. SheetJS Community no garantiza estilos avanzados de celda; no se añade una dependencia nueva. El objetivo de 2 MB por PDF requiere medición real.
 
-Validación: los escenarios iniciales de carga, búsqueda, filtros y sincronización manual fueron confirmados en staging antes de estas correcciones. Se requiere repetir las pruebas de exportación y navegación sobre el nuevo commit. Permisos individuales aceptados por decisión del responsable, no certificados mediante pruebas exhaustivas. Cron automático y auditoría de duplicidades pendientes. No desplegar a producción hasta cerrar la validación. Reversión: desplegar el commit previo de D2.0 conservando los archivos privados y datos del servidor.
+Validación: los escenarios iniciales de carga, búsqueda, filtros y sincronización manual fueron confirmados en staging antes de estas correcciones. El responsable confirmó navegación y exportaciones de los bloques 2–5 sobre 402438f. Permisos individuales aceptados por decisión del responsable, no certificados mediante pruebas exhaustivas. Cron automático pendiente; auditoría de las tres duplicidades observadas concluida sin anomalías. No desplegar a producción hasta cerrar la validación. Reversión: desplegar el commit previo de D2.0 conservando los archivos privados y datos del servidor.
 
 ### Encabezado corporativo compartido
-El portal y las cuatro aplicaciones reutilizan `views/components/corporate_header.php`: azul corporativo, línea roja, identidad y menú de cuenta. Las aplicaciones añaden un segundo nivel neutro con título, búsqueda global, estado de Odoo y filtros propios. El responsable confirmó el funcionamiento de los bloques 2–5, incluidas las exportaciones, en staging sobre 402438f; el peso exacto de los PDF no se ha documentado. La homologación posterior requiere comprobación visual y funcional.
+El portal y las cuatro aplicaciones reutilizan `views/components/corporate_header.php`: azul corporativo, línea roja, identidad y menú de cuenta. Las aplicaciones añaden un segundo nivel neutro con título, búsqueda global, estado de Odoo y filtros propios. El responsable confirmó el funcionamiento de los bloques 2–5, incluidas las exportaciones, en staging sobre 402438f; el peso exacto de los PDF no se ha documentado. La homologación sobre 21b97ad fue confirmada por el responsable y su CI terminó satisfactoriamente.
+
+### Validación de integridad y cierre (2026-12-03)
+Se contrastaron CYE002, P14657 y P14655 con Odoo: seis líneas legítimas por documento, 600 unidades por línea. P14655 está cancelada y tiene precio cero. La revisión estática confirma que los indicadores de gasto firme y proveedores utilizan is_firm y que getFirmOcLines excluye registros no firmes. No se aplicó deduplicación ni se alteraron fórmulas. Alcance limitado a los casos observados, no auditoría histórica exhaustiva. El cron de staging fue configurado el 3 de diciembre; ejecución automática aún pendiente de evidencia. Ver docs/staging-d20.md. No se autoriza producción.

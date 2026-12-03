@@ -30,3 +30,6 @@ Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras valida
 
 ### Portal compacto responsivo
 Cuadrícula de tres columnas desde 1024 px, dos entre 640 y 1023 px y una por debajo de 640 px. Ancho máximo 1400 px, títulos de tarjetas 16 px, descripción 13 px e iconos 36 px. Cambio exclusivamente visual en portal.css; pendiente comprobación visual en staging.
+
+### Rechazo por autorizador
+Indicador independiente de exclusiones SLA: rechazadas / (aprobadas + rechazadas), mínimo cinco decisiones por autorizador asignado, solicitudes únicas, filtros existentes y Caja Chica. Fecha de aprobación preservada permite contar decisiones aunque estén excluidas del SLA. Sin cambios de Odoo ni de fórmulas existentes. Incluido en PDF. Cron automático confirmado por el responsable; portal compacto validado en escritorio. Pendiente validación real del nuevo indicador y exportación.

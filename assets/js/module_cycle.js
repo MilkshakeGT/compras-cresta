@@ -244,6 +244,7 @@ function renderCycleView() {
     renderChartCompradores(currentRecords);
     renderChartRezago(rezagoList);
     renderBuyerWorkloadSection(currentRecords);
+    renderChartApproverRejections(currentRecords);
     renderChartAprobadoresSol(currentRecords);
     renderChartAprobadoresOc();
     renderChartCompradorTrend(maxYm, selectedComp, tableYear);
@@ -1141,4 +1142,28 @@ function renderMonthlyTable(entityRecords, selectedYear) {
     ];
 
     tbody.innerHTML = rowsHtml.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-gray-800/40"><td class="py-2.5 px-4 text-slate-800 dark:text-gray-200 font-medium">${r.label}</td>${r.vals.join('')}</tr>`).join('');
+}
+
+function renderChartApproverRejections(currentRecords) {
+    const summary = summarizeApproverRejections(currentRecords, Boolean(document.getElementById('chkExcludePettyCash')?.checked));
+    const target = document.getElementById('chartApproverRejections');
+    const themeCfg = getChartThemeConfig();
+    const total = summary.reduce((n,g) => n+g.total,0);
+    const rejected = summary.reduce((n,g) => n+g.rejected,0);
+    document.getElementById('badgeApproverRejections').textContent = total ? (100*rejected/total).toFixed(1)+'%' : 'N/D';
+    if (charts.aprobReject) charts.aprobReject.destroy();
+    charts.aprobReject = new ApexCharts(target, {
+        chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana'},
+        theme:{mode:themeCfg.mode},
+        plotOptions:{bar:{horizontal:true,borderRadius:4,barHeight:'60%'}},
+        colors:['#C8102E'],
+        series:[{name:'Rechazo',data:summary.map(g=>Number(g.pct.toFixed(1)))}],
+        xaxis:{min:0,max:100,categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(0)+'%',style:{colors:themeCfg.labelColor}}},
+        yaxis:{labels:{style:{colors:themeCfg.labelColor,fontSize:'10px'}}},
+        dataLabels:{enabled:true,formatter:v=>Number(v).toFixed(1)+'%',style:{fontSize:'10px'}},
+        tooltip:{custom:({dataPointIndex})=>{const g=summary[dataPointIndex];return g?'<div style="padding:10px">'+escapeHtml(g.name)+'<br>Aprobadas: '+g.approved+'<br>Rechazadas: '+g.rejected+'<br>Total: '+g.total+'<br>Rechazo: '+g.pct.toFixed(1)+'%</div>':'';}},
+        noData:{text:'Sin autorizadores con al menos 5 decisiones'},
+        legend:{show:false},grid:{borderColor:themeCfg.gridColor,strokeDashArray:4}
+    });
+    charts.aprobReject.render();
 }

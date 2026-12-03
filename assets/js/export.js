@@ -217,6 +217,13 @@ async function exportActiveTabPDF() {
                     heightMm: 64
                 },
                 {
+                    instance: charts.aprobReject,
+                    title: 'Rechazo de solicitudes por autorizador (%)',
+                    sub: 'Rechazadas / decisiones · mínimo 5',
+                    cols: 1,
+                    heightMm: 76
+                },
+                {
                     instance: charts.aprobSol,
                     title: 'Ranking Aprobadores de Solicitud (Días Promedio)',
                     sub: 'Creación Solicitud → Aprobación',

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/CacheWriter.php';
+require_once __DIR__ . '/Services/OdooDecisionHistory.php';
 
 // =========================================================================
 // SECCIÓN 1: CONECTOR ODOO 17 (VENTANA DE FECHAS, PURGA E INCREMENTAL)
@@ -852,7 +853,18 @@ class OdooConnector
             ];
         }
 
+        $read = fn($model,$domain,$fields) => $this->searchReadAll($url,$db,$uid,$apiKey,$model,$domain,$fields);
+        $prHistory = OdooDecisionHistory::collect($read,'purchase.request',$changedPrList);
+        $poHistory = OdooDecisionHistory::collect($read,'purchase.order',$changedPoList);
         $newBatch = $this->buildNormalizedStructures($mergedRawRows, $solDetails, $maxDateTs);
+        foreach ($newBatch['records'] as &$record) {
+            if (isset($prHistory[$record['id']])) $record['decision_history']=$prHistory[$record['id']];
+        }
+        unset($record);
+        foreach ($newBatch['spend_records'] as &$record) {
+            if (isset($poHistory[$record['oc_odoo']])) $record['decision_history']=$poHistory[$record['oc_odoo']];
+        }
+        unset($record);
 
         $finalRecords = [];
         foreach (($existingCache['records'] ?? []) as $oldR) {

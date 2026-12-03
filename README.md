@@ -209,3 +209,6 @@ Indicador independiente de exclusiones SLA: rechazadas / (aprobadas + rechazadas
 
 ### Comparación de rechazos PR y OC
 Dos filas de dos gráficos. OC cancelada por estado real (no exclusión configurable) se considera rechazo por regla autorizada; ambos autorizadores asignados, deduplicación por OC y persona. Aprobadas con fecha y estado final, mínimo cinco decisiones; porcentaje general por OC única con autorizador. Proyección mínima de datos con alcance de comprador. Requiere reconstrucción histórica de caché para autorizador 2; se advierte cobertura parcial. Rankings de tiempos intactos. Pendiente validación staging y PDF.
+
+### Trazabilidad de decisiones (D2.0)
+Sustituye la atribución por estado/asignación de los dos rankings de rechazo. Consulta por lotes de chatter y metadatos state; identifica autor por partner y usuario. Solicitudes por ID asignado, OC por coincidencia exacta normalizada del nombre asignado. Cancelación por tercero no cuenta como rechazo; conserva aprobación previa. Última decisión verificable por documento y usuario; porcentaje general por decisiones individuales, no por OC única. Historial faltante o ambiguo se marca parcial, sin inferir rechazos. Requiere reconstrucción histórica; rendimiento y cobertura pendientes de staging. No altera indicadores SLA/gasto.

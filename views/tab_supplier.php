@@ -19,20 +19,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-            <div id="supplierPicker" class="relative w-full sm:w-80">
-                <select id="sup360Selector" onchange="onSupplier360SelectChange()" class="w-full rounded-xl border-2 border-cresta-navy dark:border-indigo-500 bg-slate-50 dark:bg-gray-800 px-3 py-2.5 font-bold">
-                    <option value="ALL">Todos los Proveedores (Vista Global)</option>
-                </select>
-                <div id="supplierPickerUI" hidden>
-                    <label for="supplierPickerInput" class="sr-only">Buscar proveedor</label>
-                    <div class="flex gap-1">
-                        <input id="supplierPickerInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="supplierPickerList" autocomplete="off" class="min-w-0 flex-1 rounded-xl border-2 border-cresta-navy dark:border-indigo-500 bg-slate-50 dark:bg-gray-800 px-3 py-2.5 font-bold" placeholder="Buscar proveedor...">
-                        <button id="supplierPickerAll" type="button" class="px-2 rounded-lg border dark:border-gray-600" title="Todos los proveedores">Todos</button>
-                    </div>
-                    <div id="supplierPickerList" role="listbox" hidden class="absolute z-40 top-full mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-slate-300 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-lg"></div>
-                    <p id="supplierPickerStatus" class="sr-only" aria-live="polite"></p>
-                </div>
-            </div>
+            <select id="sup360Selector" onchange="onSupplier360SelectChange()" class="w-full sm:w-80 rounded-xl border-2 border-cresta-navy dark:border-indigo-500 bg-slate-50 dark:bg-gray-800 px-3 py-2.5 font-bold"><option value="ALL">Todos los Proveedores (Vista Global)</option></select>
             <button type="button" onclick="exportSupplier360Excel()"
                 class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition shrink-0">
                 Exportar a Excel

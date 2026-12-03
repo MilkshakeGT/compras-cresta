@@ -72,3 +72,6 @@ Activación en carga de ciclo, gasto y proveedores antes de RBAC; endpoint firm_
 
 ### Proveedores 360°: selector con búsqueda en vivo
 Selector accesible con búsqueda parcial sin distinción de acentos ni mayúsculas, teclado, retorno a Todos y select nativo como fuente de estado. Conserva restauración de filtros y navegación por proveedor elegible. Pruebas unitarias de coincidencias incorporadas; interacción real pendiente de staging.
+
+### Filtros analíticos con búsqueda compartida
+Controlador único para sociedad, comprador, solicitante y proveedor en los módulos aplicables. Selectores nativos conservan IDs, eventos, opciones y valores; fechas y moneda sin cambios. Lista flotante fuera del contenedor desplazable del encabezado. Sin dependencias nuevas. Validación preliminar intercompany en staging y exportaciones confirmadas por usuario; comparación cuantitativa SLA omitida por autorización. Validación visual y funcional del nuevo controlador pendiente.

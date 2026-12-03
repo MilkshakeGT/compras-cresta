@@ -542,6 +542,7 @@ function getActivePeriodLabel() {
 // ENRUTADOR PRINCIPAL DEL DASHBOARD
 // =========================================================================
 function renderDashboard() {
+    if (typeof syncSearchableFilters === 'function') syncSearchableFilters();
     if (!['cycle','spend','supplier'].includes(CRESTA_MODULE)) return;
     saveModuleFilters();
     if (mainTab === 'cycle') {

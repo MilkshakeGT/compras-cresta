@@ -11,6 +11,7 @@ function verify(bool $ok,string $label):void {if(!$ok) throw new RuntimeExceptio
 $cycle=$builder->build($main,$buyer,'cycle');
 verify(array_column($cycle['records'],'id')===['A'],'cycle scope');
 verify(!isset($cycle['spend_records']),'cycle isolation');
+verify(array_column($cycle['oc_decisions'],'comprador')===['Buyer A'],'OC decision scope');
 $spend=$builder->build($main,$buyer,'spend');
 verify(array_column($spend['spend_records'],'comprador')===['Buyer A'],'spend scope');
 verify(!isset($spend['records']),'spend isolation');

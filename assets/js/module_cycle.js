@@ -245,6 +245,7 @@ function renderCycleView() {
     renderChartRezago(rezagoList);
     renderBuyerWorkloadSection(currentRecords);
     renderChartApproverRejections(currentRecords);
+    renderChartOcRejections();
     renderChartAprobadoresSol(currentRecords);
     renderChartAprobadoresOc();
     renderChartCompradorTrend(maxYm, selectedComp, tableYear);
@@ -1158,7 +1159,7 @@ function renderChartApproverRejections(currentRecords) {
         plotOptions:{bar:{horizontal:true,borderRadius:4,barHeight:'60%'}},
         colors:['#C8102E'],
         series:[{name:'Rechazo',data:summary.map(g=>Number(g.pct.toFixed(1)))}],
-        xaxis:{min:0,max:100,categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(0)+'%',style:{colors:themeCfg.labelColor}}},
+        xaxis:{min:0,max:Math.min(100,Math.max(1,Math.ceil(Math.max(0,...summary.map(g=>g.pct))*1.2))),categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(1)+'%',style:{colors:themeCfg.labelColor}}},
         yaxis:{labels:{style:{colors:themeCfg.labelColor,fontSize:'10px'}}},
         dataLabels:{enabled:true,formatter:v=>Number(v).toFixed(1)+'%',style:{fontSize:'10px'}},
         tooltip:{custom:({dataPointIndex})=>{const g=summary[dataPointIndex];return g?'<div style="padding:10px">'+escapeHtml(g.name)+'<br>Aprobadas: '+g.approved+'<br>Rechazadas: '+g.rejected+'<br>Total: '+g.total+'<br>Rechazo: '+g.pct.toFixed(1)+'%</div>':'';}},
@@ -1166,4 +1167,23 @@ function renderChartApproverRejections(currentRecords) {
         legend:{show:false},grid:{borderColor:themeCfg.gridColor,strokeDashArray:4}
     });
     charts.aprobReject.render();
+}
+
+function renderChartOcRejections(){
+    const rows=filterByActivePeriod(filterByEntity(RAW_DATA.oc_decisions||[]));
+    const {summary,total,rejected,missingSecond}=summarizeOcRejections(rows,Boolean(document.getElementById('chkExcludePettyCash')?.checked));
+    const themeCfg=getChartThemeConfig();
+    document.getElementById('badgeOcRejections').textContent=missingSecond?'Parcial':total?(100*rejected/total).toFixed(1)+'%':'N/D';
+    document.getElementById('subOcRejections').textContent=missingSecond?'Histórico incompleto: requiere sincronización completa':'Autorizadores 1 y 2 · ≥5 decisiones · Mayor a menor';
+    if(charts.ocReject) charts.ocReject.destroy();
+    charts.ocReject=new ApexCharts(document.getElementById('chartOcRejections'),{
+        chart:{type:'bar',height:Math.max(310,summary.length*32+55),toolbar:{show:false},background:'transparent',fontFamily:'Verdana'},
+        theme:{mode:themeCfg.mode},plotOptions:{bar:{horizontal:true,borderRadius:4,barHeight:'60%'}},colors:['#C8102E'],
+        series:[{name:'OC canceladas',data:summary.map(g=>Number(g.pct.toFixed(1)))}],
+        xaxis:{min:0,max:Math.min(100,Math.max(1,Math.ceil(Math.max(0,...summary.map(g=>g.pct))*1.2))),categories:summary.map(g=>shortName(g.name)+' ('+g.total+')'),labels:{formatter:v=>Number(v).toFixed(1)+'%',style:{colors:themeCfg.labelColor}}},
+        yaxis:{labels:{style:{colors:themeCfg.labelColor,fontSize:'10px'}}},
+        dataLabels:{enabled:true,formatter:v=>Number(v).toFixed(1)+'%',style:{fontSize:'10px'}},
+        tooltip:{custom:({dataPointIndex})=>{const g=summary[dataPointIndex];return g?'<div style="padding:10px">'+escapeHtml(g.name)+'<br>Aprobadas: '+g.approved+'<br>Canceladas: '+g.rejected+'<br>Total: '+g.total+'<br>Rechazo: '+g.pct.toFixed(1)+'%</div>':'';}},
+        noData:{text:'Sin autorizadores con al menos 5 decisiones'},legend:{show:false},grid:{borderColor:themeCfg.gridColor,strokeDashArray:4}
+    });charts.ocReject.render();
 }

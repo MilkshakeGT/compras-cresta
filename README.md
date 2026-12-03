@@ -206,3 +206,6 @@ Cuadrícula de tres columnas desde 1024 px, dos entre 640 y 1023 px y una por de
 
 ### Rechazo por autorizador
 Indicador independiente de exclusiones SLA: rechazadas / (aprobadas + rechazadas), mínimo cinco decisiones por autorizador asignado, solicitudes únicas, filtros existentes y Caja Chica. Fecha de aprobación preservada permite contar decisiones aunque estén excluidas del SLA. Sin cambios de Odoo ni de fórmulas existentes. Incluido en PDF. Cron automático confirmado por el responsable; portal compacto validado en escritorio. Pendiente validación real del nuevo indicador y exportación.
+
+### Comparación de rechazos PR y OC
+Dos filas de dos gráficos. OC cancelada por estado real (no exclusión configurable) se considera rechazo por regla autorizada; ambos autorizadores asignados, deduplicación por OC y persona. Aprobadas con fecha y estado final, mínimo cinco decisiones; porcentaje general por OC única con autorizador. Proyección mínima de datos con alcance de comprador. Requiere reconstrucción histórica de caché para autorizador 2; se advierte cobertura parcial. Rankings de tiempos intactos. Pendiente validación staging y PDF.

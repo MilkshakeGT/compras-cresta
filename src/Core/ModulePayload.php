@@ -31,6 +31,11 @@ final class ModulePayload
             return [];
         }
         $scoped = $this->processor->scopePayloadForUser($payload, $user);
-        return array_intersect_key($scoped, array_flip(self::FIELDS[$module]));
+        $result = array_intersect_key($scoped, array_flip(self::FIELDS[$module]));
+        if ($module === 'cycle') {
+            $fields = array_flip(['oc_odoo','ym','sociedad','comprador','solicitado_por','estado_oc','f_aprobacion_oc','autorizador_oc_1','autorizador_oc_2','is_caja_chica']);
+            $result['oc_decisions'] = array_map(fn($r) => array_intersect_key($r, $fields), $scoped['spend_records'] ?? []);
+        }
+        return $result;
     }
 }

@@ -217,13 +217,6 @@ async function exportActiveTabPDF() {
                     heightMm: 64
                 },
                 {
-                    instance: charts.aprobReject,
-                    title: 'Rechazo de solicitudes por autorizador (%)',
-                    sub: 'Rechazadas / decisiones · mínimo 5',
-                    cols: 1,
-                    heightMm: 76
-                },
-                {
                     instance: charts.aprobSol,
                     title: 'Ranking Aprobadores de Solicitud (Días Promedio)',
                     sub: 'Creación Solicitud → Aprobación',
@@ -236,6 +229,20 @@ async function exportActiveTabPDF() {
                     sub: 'Creación OC → Aprobación OC (Autorizador 1)',
                     cols: 2,
                     heightMm: 62
+                },
+                {
+                    instance: charts.aprobReject,
+                    title: 'Rechazo de solicitudes por autorizador (%)',
+                    sub: 'Rechazadas / decisiones · mínimo 5',
+                    cols: 2,
+                    heightMm: 76
+                },
+                {
+                    instance: charts.ocReject,
+                    title: 'Rechazo de OC por autorizador (%)',
+                    sub: 'Canceladas / decisiones · autorizadores 1 y 2',
+                    cols: 2,
+                    heightMm: 76
                 },
                 {
                     instance: charts.compTrend,

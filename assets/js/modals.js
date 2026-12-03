@@ -1323,6 +1323,7 @@ async function saveDocDetailNote(solId) {
 // MODAL 2: FICHA DETALLADA DE SOLICITUD U ORDEN DE COMPRA
 // =========================================================================
 async function openDocumentDetail(type, id) {
+    DocumentHistory.reset();
     const version = ++detailRequestVersion;
     const modal = document.getElementById('docDetailModal');
     const titleEl = document.getElementById('docModalTitle');
@@ -1363,6 +1364,7 @@ async function openDocumentDetail(type, id) {
         }
 
         activeDocDetail = data;
+        DocumentHistory.bind(type,data.id);
 
         if (type === 'sol') {
             const m = data.meta || {};
@@ -1459,6 +1461,7 @@ async function openDocumentDetail(type, id) {
 }
 
 function closeDocDetailModal() {
+    DocumentHistory.reset();
     ++detailRequestVersion;
     activeDocDetail = null;
     document.getElementById('docDetailModal').classList.add('hidden');

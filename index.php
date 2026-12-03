@@ -350,6 +350,7 @@ $assetFiles = [
     __DIR__ . '/assets/js/config.js',
     __DIR__ . '/assets/js/export.js',
     __DIR__ . '/assets/js/modals.js',
+    __DIR__ . '/assets/js/document_history.js',
     __DIR__ . '/assets/js/cycle_rejections.js',
     __DIR__ . '/assets/js/rejection_audit.js',
     __DIR__ . '/assets/js/module_cycle.js',
@@ -470,6 +471,7 @@ foreach ($assetFiles as $af) {
 
     <script src="assets/js/app.js?v=<?= $assetVer ?>"></script>
     <script src="assets/js/export.js?v=<?= $assetVer ?>"></script>
+    <script src="assets/js/document_history.js?v=<?= $assetVer ?>"></script>
     <script src="assets/js/modals.js?v=<?= $assetVer ?>"></script>
     <?php if ($activeModule === 'cycle'): ?><script src="assets/js/cycle_rejections.js?v=<?= $assetVer ?>"></script><script src="assets/js/rejection_audit.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>

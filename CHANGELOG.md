@@ -54,3 +54,6 @@ Nombre del nivel 2 obtenido de la regla validada en Odoo, nivel 1 conserva asign
 
 ### Historial documental bajo demanda (backend)
 Endpoint POST document_history con CSRF y autorización documental existente; exige metadatos autorizados y resolución única en Odoo. Lectura paginada por ID descendente, texto plano, fechas Guatemala y conteo de adjuntos sin descargar archivos. No escribe caché. Frontend, adjuntos y validación real pendientes. Las pruebas sintéticas no certifican acceso real ni cifras.
+
+### Historial documental: interfaz
+Botón compartido en ficha PR/OC, consulta POST explícita, paginación manual, texto mediante textContent, cancelación y limpieza al cerrar historial/ficha, cambiar documento o salir de página. No persiste ni exporta chatter. Adjuntos solo conteo hasta etapa de soportes. CI backend confirmado por usuario; interfaz y acceso real pendientes de pruebas.

@@ -28,6 +28,14 @@
         <div id="docModalTimelineBox" class="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 overflow-x-auto"></div>
 
         <div class="overflow-auto flex-1 p-3 sm:p-5">
+            <div class="mb-3 text-xs text-slate-700 dark:text-gray-200">
+                <button id="docHistoryToggle" type="button" disabled aria-expanded="false" aria-controls="docHistoryPanel" onclick="DocumentHistory.toggle()" class="px-3 py-2 rounded-lg border border-cresta-blue text-cresta-blue dark:border-sky-400 dark:text-sky-300 font-bold disabled:opacity-50">Consultar historial</button>
+                <section id="docHistoryPanel" class="hidden mt-3 border border-slate-200 dark:border-gray-700 rounded-lg p-3">
+                    <div id="docHistoryStatus" role="status" class="mb-2 text-slate-500 dark:text-gray-400"></div>
+                    <div id="docHistoryList" class="space-y-3"></div>
+                    <button id="docHistoryMore" type="button" onclick="DocumentHistory.load()" class="hidden mt-3 underline font-semibold text-cresta-blue dark:text-sky-300">Cargar mensajes anteriores</button>
+                </section>
+            </div>
             <table class="w-full text-xs text-left border-collapse">
                 <thead id="docModalTableHead" class="bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 sticky top-0 z-10"></thead>
                 <tbody id="docModalTableBody" class="divide-y divide-slate-200 dark:divide-gray-800"></tbody>

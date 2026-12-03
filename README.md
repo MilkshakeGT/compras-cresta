@@ -1,5 +1,23 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## Estado consolidado D2.0 — 2026-12-03
+
+Base funcional validada en staging: `0fa09cb`, GitHub Actions #38 y confirmación del responsable. La rama productiva 2.0 requiere autorización expresa; no se fusiona main.
+
+- Portal modular, permisos por módulo, búsqueda documental global y filtros independientes por sesión.
+- Odoo único origen; cron automático cada 30 minutos confirmado por el responsable. Cachés por generaciones y conservación de última generación válida.
+- Rechazos PR/OC: decisiones verificables del chatter, atribución al actor autorizado, cancelaciones operativas separadas, mínimo cinco decisiones. Nivel 1 por asignación, nivel 2 configurable. Excepciones auditables sin inferir incumplimiento.
+- Historial PR/OC bajo demanda, paginado, soportes directos permitidos hasta 5 MiB, sin persistencia local. Consulta real de OC y soportes confirmada.
+- Exclusiones intercompany privadas por nombre exacto, reversibles y transversales a los tres módulos y líneas firmes. PR exclusivamente intercompany fuera del análisis; PR mixtas conservan OC externas y recalculan tiempos derivados. Búsqueda documental conserva universo original.
+- Filtros buscables compartidos de sociedad, comprador, solicitante y proveedor donde aplica; fechas y moneda intactas. Validación funcional conjunta confirmada por responsable.
+- Exportaciones Excel/PDF confirmadas por responsable. Dos exclusiones persistentes; gasto y 360° coincidieron en 78 OC y Q1,350,368.68 para el corte probado.
+
+### Límites y pendientes de liberación
+Comparación cuantitativa SLA antes/después omitida por autorización; PR mixtas probadas sintéticamente, no auditadas exhaustivamente con datos reales. Pruebas manuales de permisos de comprador dispensadas previamente; no se certifican pruebas negativas independientes del chatter. Historial parcial y asignación actual no equivalen a prueba histórica completa. Exclusiones por nombre pueden requerir revisión ante renombrados; fechas de caché con precisión de minutos. Peso PDF posterior no medido. Se detectó posible defecto preexistente de mutación por referencia sobre expresiones temporales en DataProcessor::applyStatusRulesToCache; no corregido fuera de alcance. No se certifica limpieza del árbol del servidor ni saneamiento del historial Git. Retirar diagnósticos temporales del servidor si aún existen. Preservar configuraciones privadas. Pendientes: CI del cierre documental, ZIP exacto y actualización/verificación de fuentes; autorización productiva independiente.
+
+Las notas de etapas anteriores son históricas; este estado prevalece sobre sus pendientes ya resueltos.
+
+
 > **URL de Producción:** `[https://compras-cresta.mksbox.com](https://compras-cresta.mksbox.com)`  
 > **App Instalable (PWA):** **Compras Cresta** (Nombre corto: **Compras**)  
 > **Versión de desarrollo:** `D2.0` (estabilización en staging; pendiente de liberación) (Arquitectura Modular · Odoo 17 API + RBAC + Justificaciones por Solicitud + PWA Móvil)  
@@ -44,6 +62,7 @@ compras-cresta/
 ├── src/
 │   ├── bootstrap.php             # Arranque compartido
 │   ├── Core/                     # Rutas, registro de módulos, acciones y payloads
+│   ├── Services/                 # Trazabilidad, chatter y exclusiones intercompany
 │   ├── Security/                 # Permisos por módulo y CSRF
 │   ├── Auth.php                  # Autenticación multiusuario, roles (manager/buyer), CRUD de usuarios y aislamiento
 │   ├── OdooConnector.php         # Cliente JSON-RPC Odoo 17, ventana de fechas, purga y sync incremental
@@ -61,7 +80,7 @@ compras-cresta/
 │   ├── tab_spend.php             # Vista Módulo 2: Gestión de Gasto, Compradores y Productos
 │   ├── tab_supplier.php          # Vista Módulo 3: Portal 360° de Proveedores (OCs en Firme)
 │   ├── modals.php                # Modales de Auditoría por KPI, Ficha + Línea de Tiempo + Notas y Búsqueda Global
-│   └── admin_users.php           # Aplicación de Configuración (3 pestañas, exclusivo Manager)
+│   └── admin_users.php           # Aplicación de Configuración (exclusivo Manager)
 ├── assets/
 │   ├── pwa/
 │   │   ├── icon-192.png          # Icono estándar PWA 192x192 px (Android / iOS / Favicon)
@@ -72,12 +91,17 @@ compras-cresta/
 │       ├── app.js                # Estado global, formateadores, shortName(), tema oscuro y filtros
 │       ├── export.js             # Motor de exportación a Excel (.xlsx) y PDF vectorial Carta Vertical
 │       ├── modals.js             # Lógica de modales de auditoría, edición de notas (280 car.) y línea de tiempo
+│       ├── supplier_picker.js    # Búsqueda compartida en filtros analíticos
+│       ├── document_history.js   # Historial y soportes temporales
+│       ├── cycle_rejections.js   # Agregación de decisiones verificadas
+│       ├── rejection_audit.js    # Auditoría de rechazos y excepciones
 │       ├── module_cycle.js       # Renderizado de KPIs, gráficas y tablas del Módulo 1 (Ciclo y SLA)
 │       ├── module_spend.js       # Renderizado de KPIs, gráficas y rastreador de precios del Módulo 2 (Gasto)
 │       └── module_supplier.js    # Renderizado de KPIs, catálogo de artículos e historial del Módulo 3 (360°)
 └── data/                         # Directorio de datos y configuración (excluido de Git público)
     ├── odoo.config.php           # URL de Odoo 17, base de datos, usuario y API Key
     ├── auth.config.php           # Catálogo de usuarios, contraseñas hasheadas, roles y compradores asignados
+    ├── intercompany_exclusions.json # Exclusiones privadas por proveedor
     ├── sync_config.json          # Rango de fechas de importación, modo día en curso y last_watermark
     ├── status_config.json        # Reglas activas de estatus PR/OC y aliases de ex compradores de Caja Chica
     ├── sol_notes.json            # Base persistente de justificaciones/estatus por solicitud (280 caracteres)
@@ -199,7 +223,7 @@ Se contrastaron CYE002, P14657 y P14655 con Odoo: seis líneas legítimas por do
 El árbol D2.0 en 29b01513 excluye data/DB.xlsx y data/auth.config.php; conserva data/.gitkeep y data/.htaccess. CI satisfactoria. Mantener la firma histórica de DataProcessor y preservar users.json y configuración privada del servidor mediante respaldo antes de desplegar. La eliminación no sanea el historial Git; rotar credenciales expuestas vigentes. El responsable confirmó ejecución manual desde Scheduled Tasks de 20i a las 08:59, con actualización correcta; tarea activa, ejecución automática aún pendiente de confirmación. Esta entrega es candidata, no liberación productiva. No se fusiona main.
 
 ## Política de ramas y liberación
-Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de validación automática del cron y autorización de liberación.
+Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de autorización expresa de liberación; cron automático confirmado por el responsable.
 
 ### Portal compacto responsivo
 Cuadrícula de tres columnas desde 1024 px, dos entre 640 y 1023 px y una por debajo de 640 px. Ancho máximo 1400 px, títulos de tarjetas 16 px, descripción 13 px e iconos 36 px. Cambio exclusivamente visual en portal.css; pendiente comprobación visual en staging.

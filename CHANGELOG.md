@@ -1,5 +1,23 @@
 # Changelog
 
+## Estado consolidado D2.0 — 2026-12-03
+
+Base funcional validada en staging: `0fa09cb`, GitHub Actions #38 y confirmación del responsable. La rama productiva 2.0 requiere autorización expresa; no se fusiona main.
+
+- Portal modular, permisos por módulo, búsqueda documental global y filtros independientes por sesión.
+- Odoo único origen; cron automático cada 30 minutos confirmado por el responsable. Cachés por generaciones y conservación de última generación válida.
+- Rechazos PR/OC: decisiones verificables del chatter, atribución al actor autorizado, cancelaciones operativas separadas, mínimo cinco decisiones. Nivel 1 por asignación, nivel 2 configurable. Excepciones auditables sin inferir incumplimiento.
+- Historial PR/OC bajo demanda, paginado, soportes directos permitidos hasta 5 MiB, sin persistencia local. Consulta real de OC y soportes confirmada.
+- Exclusiones intercompany privadas por nombre exacto, reversibles y transversales a los tres módulos y líneas firmes. PR exclusivamente intercompany fuera del análisis; PR mixtas conservan OC externas y recalculan tiempos derivados. Búsqueda documental conserva universo original.
+- Filtros buscables compartidos de sociedad, comprador, solicitante y proveedor donde aplica; fechas y moneda intactas. Validación funcional conjunta confirmada por responsable.
+- Exportaciones Excel/PDF confirmadas por responsable. Dos exclusiones persistentes; gasto y 360° coincidieron en 78 OC y Q1,350,368.68 para el corte probado.
+
+### Límites y pendientes de liberación
+Comparación cuantitativa SLA antes/después omitida por autorización; PR mixtas probadas sintéticamente, no auditadas exhaustivamente con datos reales. Pruebas manuales de permisos de comprador dispensadas previamente; no se certifican pruebas negativas independientes del chatter. Historial parcial y asignación actual no equivalen a prueba histórica completa. Exclusiones por nombre pueden requerir revisión ante renombrados; fechas de caché con precisión de minutos. Peso PDF posterior no medido. Se detectó posible defecto preexistente de mutación por referencia sobre expresiones temporales en DataProcessor::applyStatusRulesToCache; no corregido fuera de alcance. No se certifica limpieza del árbol del servidor ni saneamiento del historial Git. Retirar diagnósticos temporales del servidor si aún existen. Preservar configuraciones privadas. Pendientes: CI del cierre documental, ZIP exacto y actualización/verificación de fuentes; autorización productiva independiente.
+
+Las notas de etapas anteriores son históricas; este estado prevalece sobre sus pendientes ya resueltos.
+
+
 ## D2.0 — Estabilización en desarrollo
 
 - Encabezado corporativo compartido por portal y cuatro aplicaciones, con segundo nivel de controles específicos y búsqueda global. Validación funcional de bloques 2–5 sobre 402438f confirmada por el responsable; encabezado confirmado en staging sobre 21b97ad, CI satisfactoria.
@@ -26,7 +44,7 @@
 El árbol D2.0 en 29b01513 excluye data/DB.xlsx y data/auth.config.php; conserva data/.gitkeep y data/.htaccess. CI satisfactoria. Mantener la firma histórica de DataProcessor y preservar users.json y configuración privada del servidor mediante respaldo antes de desplegar. La eliminación no sanea el historial Git; rotar credenciales expuestas vigentes. El responsable confirmó ejecución manual desde Scheduled Tasks de 20i a las 08:59, con actualización correcta; tarea activa, ejecución automática aún pendiente de confirmación. Esta entrega es candidata, no liberación productiva. No se fusiona main.
 
 ## Política de ramas y liberación
-Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de validación automática del cron y autorización de liberación.
+Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de autorización expresa de liberación; cron automático confirmado por el responsable.
 
 ### Portal compacto responsivo
 Cuadrícula de tres columnas desde 1024 px, dos entre 640 y 1023 px y una por debajo de 640 px. Ancho máximo 1400 px, títulos de tarjetas 16 px, descripción 13 px e iconos 36 px. Cambio exclusivamente visual en portal.css; pendiente comprobación visual en staging.

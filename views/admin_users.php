@@ -20,6 +20,8 @@ if ($userAdminFeedback !== null && !empty($userAdminFeedback['tab'])) {
         $defaultTab = 'dates';
     } elseif ($userAdminFeedback['tab'] === 'authorization') {
         $defaultTab = 'authorization';
+    } elseif ($userAdminFeedback['tab'] === 'intercompany') {
+        $defaultTab = 'intercompany';
     } elseif ($userAdminFeedback['tab'] === 'statuses') {
         $defaultTab = 'statuses';
     }
@@ -57,6 +59,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                         🏷️ Estatus y Caja Chica
                     </button>
                     <button type="button" id="cfgTabBtnAuthorization" onclick="switchConfigTab('authorization')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $defaultTab === 'authorization' ? 'bg-white text-cresta-navy' : 'bg-white/10 text-slate-200 hover:bg-white/20' ?>">Reglas de autorización</button>
+                    <button type="button" id="cfgTabBtnIntercompany" onclick="switchConfigTab('intercompany')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $defaultTab === 'intercompany' ? 'bg-white text-cresta-navy' : 'bg-white/10 text-slate-200 hover:bg-white/20' ?>">Exclusiones intercompany</button>
                 </div>
             </div>
             <button type="button" onclick="location.href='index.php'"
@@ -82,6 +85,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
             <!-- =============================================================
                  PESTAÑA 1: USUARIOS Y COMPRADORES
                  ============================================================= -->
+            <?php require __DIR__.'/components/intercompany_exclusions.php'; ?>
             <div id="cfgPanelUsers" class="<?= $defaultTab === 'users' ? '' : 'hidden' ?>">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <form method="POST" id="userAdminForm" class="lg:col-span-5 p-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50/70 dark:bg-gray-800/40 space-y-3">

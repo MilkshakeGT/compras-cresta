@@ -16,6 +16,40 @@ final class IntercompanyExclusions
         return array_values(array_filter($data['excluded'], 'is_string'));
     }
 
+    public function catalog(array $cache): array
+    {
+        $names = $this->names();
+        foreach ($cache['spend_records'] ?? [] as $oc) {
+            $name = $oc['proveedor'] ?? '';
+            if (is_string($name) && $name !== '' && $name !== 'Sin proveedor') $names[] = $name;
+        }
+        $names = array_values(array_unique($names));
+        sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+        return $names;
+    }
+
+    public function save(mixed $input, array $cache): void
+    {
+        if (!is_string($input)) throw new InvalidArgumentException('Invalid exclusions');
+        $names = json_decode($input, true, 512, JSON_THROW_ON_ERROR);
+        if (!is_array($names) || !array_is_list($names)) throw new InvalidArgumentException('Invalid exclusions');
+        $allowed = array_fill_keys($this->catalog($cache), true);
+        foreach ($names as $name) {
+            if (!is_string($name) || !isset($allowed[$name])) throw new InvalidArgumentException('Unknown supplier');
+        }
+        $json = json_encode(['excluded'=>array_values(array_unique($names)), 'updated_at'=>date(DATE_ATOM)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $tmp = tempnam($this->dataDir, '.cache-intercompany-');
+        if ($tmp === false) throw new RuntimeException('Cannot create configuration');
+        try {
+            if (file_put_contents($tmp, $json, LOCK_EX) !== strlen($json) || !chmod($tmp, 0600)
+                || !rename($tmp, $this->dataDir.'/intercompany_exclusions.json')) {
+                throw new RuntimeException('Cannot save configuration');
+            }
+        } finally {
+            if (is_file($tmp)) unlink($tmp);
+        }
+    }
+
     public static function apply(array $cache, array $names): array
     {
         if (!$names) return $cache;

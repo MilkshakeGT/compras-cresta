@@ -1,10 +1,10 @@
 function switchConfigTab(tab) {
-    const tabs = ['users', 'dates', 'statuses', 'authorization'];
+    const tabs = ['users', 'dates', 'statuses', 'authorization', 'intercompany'];
     const activeBtnCls   = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-cresta-navy';
     const inactiveBtnCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white/10 text-slate-200 hover:bg-white/20';
 
-    const btnMap   = { users: 'cfgTabBtnUsers', dates: 'cfgTabBtnDates', statuses: 'cfgTabBtnStatuses', authorization: 'cfgTabBtnAuthorization' };
-    const panelMap = { users: 'cfgPanelUsers', dates: 'cfgPanelDates', statuses: 'cfgPanelStatuses', authorization: 'cfgPanelAuthorization' };
+    const btnMap   = { users: 'cfgTabBtnUsers', dates: 'cfgTabBtnDates', statuses: 'cfgTabBtnStatuses', authorization: 'cfgTabBtnAuthorization', intercompany: 'cfgTabBtnIntercompany' };
+    const panelMap = { users: 'cfgPanelUsers', dates: 'cfgPanelDates', statuses: 'cfgPanelStatuses', authorization: 'cfgPanelAuthorization', intercompany: 'cfgPanelIntercompany' };
 
     tabs.forEach(t => {
         const isTarget = (t === tab);
@@ -72,3 +72,22 @@ function editAdminUser(userObj) {
     toggleBuyerCheckboxesBox();
     updateSelectedBuyersCounter();
 }
+
+(function initIntercompany(){
+    const form = document.getElementById('intercompanyForm');
+    if (!form) return;
+    const checks = Array.from(form.querySelectorAll('.intercompany-check'));
+    const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const excluded = () => checks.filter(c=>!c.checked).map(c=>c.value);
+    const update = () => {
+        const n = excluded().length;
+        document.getElementById('intercompanyCount').textContent = checks.length + ' detectados · ' + (checks.length-n) + ' incluidos · ' + n + ' excluidos';
+    };
+    form.addEventListener('change',update);
+    document.getElementById('intercompanySearch').addEventListener('input', e=>{
+        const q=normalize(e.target.value.trim());
+        checks.forEach(c=>c.closest('.intercompany-row').classList.toggle('hidden',!normalize(c.value).includes(q)));
+    });
+    form.addEventListener('submit',()=>{document.getElementById('intercompanyJson').value=JSON.stringify(excluded());});
+    update();
+})();

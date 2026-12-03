@@ -17,3 +17,17 @@ check($r['filters']['proveedores']===['External']);
 check(count($r['oc_records'])===1);
 check($r['oc_stats']['2026-01']['total']===1);
 echo "Intercompany tests passed\n";
+
+$dir=sys_get_temp_dir().'/cresta-intercompany-'.bin2hex(random_bytes(8));
+mkdir($dir);
+try {
+    $service=new IntercompanyExclusions($dir);
+    check($service->names()===[]);
+    $service->save('["Internal"]',$base);
+    check($service->names()===['Internal']);
+    check($service->catalog(['spend_records'=>[]])===['Internal']);
+    try { $service->save('["Unknown"]',$base); throw new RuntimeException('Accepted unknown'); } catch (InvalidArgumentException $e) {}
+    check($service->names()===['Internal']);
+    $service->save('[]',$base);
+    check($service->names()===[]);
+} finally { if(is_file($dir.'/intercompany_exclusions.json')) unlink($dir.'/intercompany_exclusions.json'); rmdir($dir); }

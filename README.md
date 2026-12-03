@@ -236,3 +236,6 @@ POST document_attachment protegido por CSRF y ámbito documental. Verifica relac
 
 ### Exclusiones intercompany: núcleo (etapa 1)
 Servicio de proyección analítica reversible por nombre exacto de proveedor, con reconstrucción de fechas de PR mixtas a partir de OC restantes. Opt-in interno aún no activado en rutas; configuración administrativa, líneas, selector y validación integral pendientes. Las fechas de caché tienen precisión de minutos; no se modifica Odoo ni la caché original.
+
+### Exclusiones intercompany: configuración (etapa 2)
+Pestaña Manager con catálogo de proveedores de caché y exclusiones previas, búsqueda local, casillas de inclusión y guardado POST con CSRF. Configuración privada JSON, escritura atómica, validación de nombres y nuevos proveedores incluidos por defecto. Activación analítica y pruebas de staging pendientes; no desplegar todavía.

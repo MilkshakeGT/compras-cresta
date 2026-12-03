@@ -285,6 +285,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $userAdminFeedback = ['ok'=>false,'message'=>'No se pudo guardar la regla: '.$e->getMessage()];
         }
         $userAdminFeedback['tab']='authorization';
+    } elseif ($postAction === 'save_intercompany') {
+        try {
+            if (!$isManager) throw new RuntimeException('Acceso denegado');
+            $services['intercompany']->save($_POST['excluded_json'] ?? null, $processor->getProcessedData(false));
+            $userAdminFeedback = ['ok'=>true,'message'=>'Exclusiones guardadas.'];
+        } catch (Throwable $e) {
+            $userAdminFeedback = ['ok'=>false,'message'=>'No se pudieron guardar las exclusiones. Revisa la configuración y vuelve a intentar.'];
+        }
+        $userAdminFeedback['tab'] = 'intercompany';
     } elseif ($postAction === 'save_status_config') {
         if (!$isManager) {
             $userAdminFeedback = [
@@ -351,6 +360,14 @@ $odooConfigured = $odooConnector->isConfigured();
 $odooSyncInfo   = $odooConnector->getLastSyncInfo();
 $syncConfig     = $isManager && $activeModule === 'config' ? $odooConnector->getSyncConfig() : [];
 $statusConfig   = $isManager && $activeModule === 'config' ? $statusConfigMgr->getConfig() : [];
+
+$intercompanyCatalog = []; $intercompanyExcluded = []; $intercompanyError = false;
+if ($isManager && $activeModule === 'config') {
+    try {
+        $intercompanyCatalog = $services['intercompany']->catalog($rawPayload ?? []);
+        $intercompanyExcluded = $services['intercompany']->names();
+    } catch (Throwable $e) { $intercompanyError = true; }
+}
 
 $assetFiles = [
     __DIR__ . '/assets/css/app.css',

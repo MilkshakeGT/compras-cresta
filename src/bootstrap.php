@@ -26,6 +26,7 @@ final class DashboardBootstrap
             'actionRouter' => new ActionRouter(),
             'modulePayload' => new ModulePayload($processor),
             'processor' => $processor,
+            'intercompany' => new IntercompanyExclusions($dataDir),
             'odooConnector' => new OdooConnector(
                 $dataDir . '/odoo.config.php',
                 $dataDir . '/cache.json',

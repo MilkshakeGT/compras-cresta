@@ -381,6 +381,7 @@ $assetFiles = [
     __DIR__ . '/assets/js/module_cycle.js',
     __DIR__ . '/assets/js/module_spend.js',
     __DIR__ . '/assets/js/module_supplier.js',
+    __DIR__ . '/assets/js/supplier_picker.js',
 ];
 
 $assetVer = 1;
@@ -500,7 +501,7 @@ foreach ($assetFiles as $af) {
     <script src="assets/js/modals.js?v=<?= $assetVer ?>"></script>
     <?php if ($activeModule === 'cycle'): ?><script src="assets/js/cycle_rejections.js?v=<?= $assetVer ?>"></script><script src="assets/js/rejection_audit.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
-    <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
+    <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 
     <!-- =================================================================
          SECCIÓN 5: ARRANQUE AUTOMÁTICO DEL DASHBOARD Y REGISTRO PWA
@@ -514,6 +515,7 @@ foreach ($assetFiles as $af) {
                     if (yearSel && yearSel.options.length === 0) {
                         initFilters();
                         restoreModuleFilters();
+                        if (typeof initSupplierPicker === 'function') initSupplierPicker();
                     }
                 }
 

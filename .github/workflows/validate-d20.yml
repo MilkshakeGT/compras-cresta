@@ -32,3 +32,4 @@ jobs:
           php tests/document_history.php
           php tests/intercompany.php
           node tests/cycle_rejections.js
+          node tests/supplier_picker.js

@@ -69,3 +69,6 @@ Pestaña Manager con catálogo de proveedores de caché y exclusiones previas, b
 
 ### Exclusiones intercompany: integración analítica (etapa 3)
 Activación en carga de ciclo, gasto y proveedores antes de RBAC; endpoint firm_lines aplica la misma proyección. Búsqueda, detalle, notas y chatter mantienen universo documental original. PR mixtas recalculadas con fechas de caché y caja chica de OC restantes. Pruebas reales y selector pendientes. No se altera la sincronización.
+
+### Proveedores 360°: selector con búsqueda en vivo
+Selector accesible con búsqueda parcial sin distinción de acentos ni mayúsculas, teclado, retorno a Todos y select nativo como fuente de estado. Conserva restauración de filtros y navegación por proveedor elegible. Pruebas unitarias de coincidencias incorporadas; interacción real pendiente de staging.

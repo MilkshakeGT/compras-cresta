@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../src/Services/OdooDecisionHistory.php';
+$event=fn($id,$actor,$old,$new)=>['id'=>$id,'date'=>'2026-11-06','actor'=>['id'=>$actor,'name'=>'User '.$actor],'old'=>$old,'new'=>$new];
+$a=$event(1,209,'Para aprobar 1','PARA APROBAR 2');
+$b=$event(2,16,'PARA APROBAR 2','Orden de compra');
+$doc=['assigned_to'=>[209,'User 209'],'state'=>'cancel','autorizador_2'=>false];
+$cases=[
+['purchase.order',[$event(1,209,'Para aprobar 1','Orden de compra')],1,0],
+['purchase.order',[$a,$b],2,0],
+['purchase.order',[$event(1,209,'Para aprobar 1','Cancelado')],0,1],
+['purchase.order',[$a,$event(2,16,'PARA APROBAR 2','Cancelado')],1,1],
+['purchase.order',[$a,$b,$event(3,217,'Orden de compra','Cancelado')],2,0],
+['purchase.order',[$event(1,217,'Para aprobar 1','Cancelado')],0,0],
+['purchase.request',[$event(1,209,'Para ser aprobado','Aprobado'),$event(2,229,'Aprobado','Rechazado')],1,0],
+['purchase.request',[$event(1,209,'Para ser aprobado','Rechazado')],0,1],
+];
+foreach($cases as $i=>[$model,$events,$approved,$rejected]){
+ $r=OdooDecisionHistory::classify($model,$doc,$events,16);
+ $counts=array_count_values(array_column($r['decisions'],'outcome'));
+ if(($counts['approved']??0)!==$approved||($counts['rejected']??0)!==$rejected||$r['unknown']!==0) throw new RuntimeException('Case '.($i+1));
+ if($i===3&&($r['decisions'][1]['user_id']??0)!==16) throw new RuntimeException('Wrong level 2 actor');
+}
+$r=OdooDecisionHistory::classify('purchase.order',$doc,[$a,$event(2,16,'PARA APROBAR 2','Cancelado')],0);
+if($r['unknown']!==1||$r['operational']!==0) throw new RuntimeException('Unconfigured level 2');
+echo "9 decision classification cases passed\n";

@@ -98,6 +98,7 @@ class OdooConnector
             'follow_today'   => true,
             'incremental'    => true,
             'last_watermark' => null,
+            'level2_user_id' => null,
             'updated_at'     => null,
         ];
 
@@ -119,6 +120,27 @@ class OdooConnector
     public function saveSyncConfig(array $input): array
     {
         return $this->cacheTransaction(fn() => $this->saveSyncConfigLocked($input));
+    }
+
+    public function saveAuthorizationRules(array $input): array
+    {
+        $id = filter_var($input['level2_user_id'] ?? null, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+        if (!$id) return ['ok'=>false,'message'=>'Introduce un ID de usuario Odoo válido.'];
+        return $this->cacheTransaction(function () use ($id) {
+            if (!$this->isConfigured()) return ['ok'=>false,'message'=>'Odoo no configurado.'];
+            $cfg = require $this->configPath;
+            $url=(string)$cfg['url']; $db=(string)$cfg['db']; $key=(string)$cfg['api_key'];
+            $uid=$this->rpc($url,'common','authenticate',[$db,(string)$cfg['username'],$key,[]]);
+            if (!is_int($uid)||$uid<1) throw new RuntimeException('Autenticación Odoo fallida.');
+            $users=$this->searchReadAll($url,$db,$uid,$key,'res.users',[['id','=',$id]],['id','name']);
+            if(count($users)!==1) return ['ok'=>false,'message'=>'Usuario Odoo activo no encontrado.'];
+            $sync=$this->getSyncConfig();
+            $sync['level2_user_id']=$id;
+            $sync['level2_user_name']=$users[0]['name'];
+            $sync['last_watermark']=null;
+            CacheWriter::write($this->syncConfigPath,$sync);
+            return ['ok'=>true,'message'=>'Regla guardada. La próxima sincronización reconstruirá el histórico.'];
+        });
     }
 
     private function saveSyncConfigLocked(array $input): array
@@ -144,7 +166,7 @@ class OdooConnector
         $dateFromAdvanced = ($prevFrom !== '' && $rawFrom > $prevFrom);
         $followToday = ($rawTo === $today) && !empty($input['follow_today']);
 
-        $newCfg = [
+        $newCfg = array_replace($prevCfg, [
             'date_from'      => $rawFrom,
             'date_to'        => $followToday ? $today : $rawTo,
             'follow_today'   => $followToday,
@@ -153,7 +175,7 @@ class OdooConnector
                 ? ($prevCfg['last_watermark'] ?? null)
                 : null,
             'updated_at'     => date('Y-m-d H:i:s'),
-        ];
+        ]);
 
         CacheWriter::write($this->syncConfigPath, $newCfg);
 
@@ -568,7 +590,7 @@ class OdooConnector
         ]);
 
         $changedPoList = $this->searchReadAll($url, $db, $uid, $apiKey, 'purchase.order', $poDomain, [
-            'id', 'name', 'state', 'request_id', 'partner_id', 'currency_id',
+            'id', 'name', 'state', 'request_id', 'partner_id', 'currency_id', 'assigned_to',
             'amount_total', 'create_date', 'write_date', 'date_approve', 'autorizador_1',
             'autorizador_2', 'doc_num', 'sap_date', 'follower_id', 'user_id',
             'company_select', 'company_id'
@@ -855,7 +877,7 @@ class OdooConnector
 
         $read = fn($model,$domain,$fields) => $this->searchReadAll($url,$db,$uid,$apiKey,$model,$domain,$fields);
         $prHistory = OdooDecisionHistory::collect($read,'purchase.request',$changedPrList);
-        $poHistory = OdooDecisionHistory::collect($read,'purchase.order',$changedPoList);
+        $poHistory = OdooDecisionHistory::collect($read,'purchase.order',$changedPoList,(int)($syncCfg['level2_user_id']??0));
         $newBatch = $this->buildNormalizedStructures($mergedRawRows, $solDetails, $maxDateTs);
         foreach ($newBatch['records'] as &$record) {
             if (isset($prHistory[$record['id']])) $record['decision_history']=$prHistory[$record['id']];

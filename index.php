@@ -243,6 +243,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $userAdminFeedback['tab'] = 'dates';
         }
 
+    } elseif ($postAction === 'save_authorization_rules') {
+        try {
+            $userAdminFeedback = $isManager ? $odooConnector->saveAuthorizationRules($_POST) : ['ok'=>false,'message'=>'Acceso denegado.'];
+        } catch (Throwable $e) {
+            $userAdminFeedback = ['ok'=>false,'message'=>'No se pudo guardar la regla: '.$e->getMessage()];
+        }
+        $userAdminFeedback['tab']='authorization';
     } elseif ($postAction === 'save_status_config') {
         if (!$isManager) {
             $userAdminFeedback = [

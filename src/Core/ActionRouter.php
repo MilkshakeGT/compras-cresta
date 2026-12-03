@@ -16,6 +16,7 @@ final class ActionRouter
         'save_user' => ['POST', 'config'],
         'delete_user' => ['POST', 'config'],
         'save_sync_config' => ['POST', 'config'],
+        'save_authorization_rules' => ['POST', 'config'],
         'save_status_config' => ['POST', 'config'],
     ];
 

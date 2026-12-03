@@ -18,6 +18,8 @@ $defaultTab = 'users';
 if ($userAdminFeedback !== null && !empty($userAdminFeedback['tab'])) {
     if ($userAdminFeedback['tab'] === 'dates') {
         $defaultTab = 'dates';
+    } elseif ($userAdminFeedback['tab'] === 'authorization') {
+        $defaultTab = 'authorization';
     } elseif ($userAdminFeedback['tab'] === 'statuses') {
         $defaultTab = 'statuses';
     }
@@ -54,6 +56,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                         class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $defaultTab === 'statuses' ? 'bg-white text-cresta-navy' : 'bg-white/10 text-slate-200 hover:bg-white/20' ?>">
                         🏷️ Estatus y Caja Chica
                     </button>
+                    <button type="button" id="cfgTabBtnAuthorization" onclick="switchConfigTab('authorization')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $defaultTab === 'authorization' ? 'bg-white text-cresta-navy' : 'bg-white/10 text-slate-200 hover:bg-white/20' ?>">Reglas de autorización</button>
                 </div>
             </div>
             <button type="button" onclick="location.href='index.php'"
@@ -322,6 +325,9 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
             <!-- =============================================================
                  PESTAÑA 3: ESTATUS (PR / OC) Y EX COMPRADORES DE CAJA CHICA
                  ============================================================= -->
+            <div id="cfgPanelAuthorization" class="<?= $defaultTab === 'authorization' ? '' : 'hidden' ?>">
+                <?php require __DIR__.'/components/authorization_rules.php'; ?>
+            </div>
             <div id="cfgPanelStatuses" class="<?= $defaultTab === 'statuses' ? '' : 'hidden' ?>">
                 <form method="POST" class="p-5 rounded-xl border border-slate-200 dark:border-gray-700 bg-slate-50/70 dark:bg-gray-800/40 space-y-5">
                     <input type="hidden" name="action" value="save_status_config">

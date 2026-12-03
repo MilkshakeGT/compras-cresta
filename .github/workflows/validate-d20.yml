@@ -28,4 +28,5 @@ jobs:
           php tests/router.php
           php tests/document_actions.php
           php tests/module_payload.php
+          php tests/decision_history.php
           node tests/cycle_rejections.js

@@ -17,7 +17,7 @@ $buyer=['role'=>'buyer','modules'=>['spend']];
 $manager=['role'=>'manager'];
 $none=['role'=>'buyer','modules'=>[]];
 $cases=[
-[null,'search','GET',null,401],[$none,'search','GET',null,200],[$none,'detail','GET',null,200],[$none,'firm_lines','GET',null,403],[$buyer,'firm_lines','GET',null,200],[$buyer,'save_user','POST',$token,403],[$manager,'save_user','POST',null,403],[$manager,'save_user','POST',$token,200],[$manager,'save_user','GET',null,405],[$manager,'unknown','GET',null,404]
+[null,'search','GET',null,401],[$none,'search','GET',null,200],[$none,'detail','GET',null,200],[$none,'firm_lines','GET',null,403],[$buyer,'firm_lines','GET',null,200],[$buyer,'save_user','POST',$token,403],[$manager,'save_user','POST',null,403],[$manager,'save_user','POST',$token,200],[$manager,'save_user','GET',null,405],[$manager,'unknown','GET',null,404],[$buyer,'save_authorization_rules','POST',$token,403],[$manager,'save_authorization_rules','POST',null,403],[$manager,'save_authorization_rules','POST',$token,200]
 ];
 foreach($cases as [$u,$a,$m,$t,$expected]) if(ActionRouter::authorize($u,$a,$m,$t)!==$expected) throw new RuntimeException('Action: '.$a);
-echo "15 resolver/action cases passed\n";
+echo "18 resolver/action cases passed\n";

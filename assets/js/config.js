@@ -1,10 +1,10 @@
 function switchConfigTab(tab) {
-    const tabs = ['users', 'dates', 'statuses'];
+    const tabs = ['users', 'dates', 'statuses', 'authorization'];
     const activeBtnCls   = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-cresta-navy';
     const inactiveBtnCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white/10 text-slate-200 hover:bg-white/20';
 
-    const btnMap   = { users: 'cfgTabBtnUsers', dates: 'cfgTabBtnDates', statuses: 'cfgTabBtnStatuses' };
-    const panelMap = { users: 'cfgPanelUsers', dates: 'cfgPanelDates', statuses: 'cfgPanelStatuses' };
+    const btnMap   = { users: 'cfgTabBtnUsers', dates: 'cfgTabBtnDates', statuses: 'cfgTabBtnStatuses', authorization: 'cfgTabBtnAuthorization' };
+    const panelMap = { users: 'cfgPanelUsers', dates: 'cfgPanelDates', statuses: 'cfgPanelStatuses', authorization: 'cfgPanelAuthorization' };
 
     tabs.forEach(t => {
         const isTarget = (t === tab);

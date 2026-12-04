@@ -151,7 +151,7 @@ function shortProduct(name) {
 
 function chartProductLabel(name) {
     const original = String(name ?? '').trim();
-    const description = original.replace(/^\[[^\[\]]+\][\s\u200B\uFEFF]*/, '').trim();
+    const description = original.replace(/^(?:\[[^\[\]]+\][\s\u200B\uFEFF]*)+/, '').trim();
     return shortProduct(description || original);
 }
 

@@ -24,3 +24,9 @@ assert.equal(label('[SC.GT-01066-01-01]\u200BPISO'),'PISO');
 assert.equal(label('[SC GT-01066] PISO'),'PISO');
 assert.equal(label('[MP1]Maíz'),'Maíz');
 assert.equal(label('Harina [grado A]'),'Harina [grado A]');
+
+assert.equal(label('[S020019] [SC.GT-01066-01-01] PISO DE CONCRETO | CONVENCIONAL'),'PISO DE CONCRETO | CONVENCIONAL');
+assert.equal(label('[A][B][C] Maíz'),'Maíz');
+assert.equal(label('[A] [B] Harina [grado A]'),'Harina [grado A]');
+assert.equal(label('[A]\u200B[B]Maíz'),'Maíz');
+assert.equal(label('[A] [B]'),'[A] [B]');

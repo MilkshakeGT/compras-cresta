@@ -278,3 +278,6 @@ Etiquetas de productos en gráficas Top 10 de Gasto y Proveedores 360° y títul
 
 ### Ajuste de robustez de etiquetas
 Se limpia el prefijo antes de entregar categorías a ApexCharts, evitando depender del orden interno de truncamiento/formateo. Se admiten códigos con espacios internos y separación opcional o invisible. Los tooltips recuperan el nombre original por índice; las agrupaciones y datos originales permanecen intactos. La causa exacta del caso observado no está confirmada sin la cadena original de Odoo. Validación visual pendiente.
+
+### Prefijos múltiples en etiquetas gráficas
+Staging confirmó mediante tooltip que el caso residual contiene dos códigos iniciales consecutivos: se eliminan todos los bloques iniciales entre corchetes, conservando corchetes internos y la descripción original en tooltip y datos. Cinco casos adicionales de regresión. Validación visual pendiente; producción intacta.

@@ -182,12 +182,13 @@ function renderProductsAnalyticsSection() {
         colors: isDark ? ['#34D399'] : ['#15803D'],
         series: [{ name: `Monto (${activeCurrency})`, data: top10.map(p => Number(p.monto.toFixed(2))) }],
         xaxis: {
-            categories: top10.map(p => shortProduct(p.name)),
+            categories: top10.map(p => p.name),
             labels: { formatter: v => formatMoneyCompact(v), style: { colors: themeCfg.labelColor } }
         },
-        yaxis: { labels: { style: { colors: themeCfg.labelColor, fontSize: '10px' } } },
+        yaxis: { labels: { formatter: chartProductLabel, style: { colors: themeCfg.labelColor, fontSize: '10px' } } },
         dataLabels: { enabled: true, formatter: v => formatMoneyCompact(v), style: { fontSize: '9px' } },
         tooltip: {
+            x: { formatter: (_val, { dataPointIndex }) => escapeHtml(top10[dataPointIndex]?.name ?? '') },
             y: {
                 formatter: (val, { dataPointIndex }) => `${formatMoney(val)} · ${top10[dataPointIndex].qty.toLocaleString()} uds (${top10[dataPointIndex].ocs} OCs)`
             }
@@ -225,7 +226,7 @@ function renderProductPriceTrend() {
         : document.getElementById('filterYear').value;
 
     const meses = RAW_DATA.filters.meses.filter(m => m.startsWith(`${selectedYear}-`));
-    document.getElementById('prodTrendChartTitle').textContent = `Precio Unitario Mensual (${activeCurrency}) · ${shortProduct(selectedProd || 'Sin selección')}`;
+    document.getElementById('prodTrendChartTitle').textContent = `Precio Unitario Mensual (${activeCurrency}) · ${chartProductLabel(selectedProd || 'Sin selección')}`;
 
     const monthlyAvgPu = meses.map(m => {
         const mRows = baseLines.filter(l => l.ym === m && l.pu > 0);

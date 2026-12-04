@@ -33,3 +33,4 @@ jobs:
           php tests/intercompany.php
           node tests/cycle_rejections.js
           node tests/supplier_picker.js
+          node tests/chart_product_label.js

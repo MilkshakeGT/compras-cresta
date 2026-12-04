@@ -149,6 +149,12 @@ function shortProduct(name) {
     return name.length > 32 ? name.slice(0, 31) + '…' : name;
 }
 
+function chartProductLabel(name) {
+    const original = String(name ?? '').trim();
+    const description = original.replace(/^\[[^\[\]\s]+\]\s+/, '').trim();
+    return shortProduct(description || original);
+}
+
 function median(arr) {
     if (!arr.length) return 0;
     const s = [...arr].sort((a, b) => a - b);

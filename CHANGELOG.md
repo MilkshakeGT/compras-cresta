@@ -93,3 +93,6 @@ Selector accesible con búsqueda parcial sin distinción de acentos ni mayúscul
 
 ### Filtros analíticos con búsqueda compartida
 Controlador único para sociedad, comprador, solicitante y proveedor en los módulos aplicables. Selectores nativos conservan IDs, eventos, opciones y valores; fechas y moneda sin cambios. Lista flotante fuera del contenedor desplazable del encabezado. Sin dependencias nuevas. Validación preliminar intercompany en staging y exportaciones confirmadas por usuario; comparación cuantitativa SLA omitida por autorización. Validación visual y funcional del nuevo controlador pendiente.
+
+### 2026-12-04 — Ajuste visual 2.0 (D2.0)
+Etiquetas de productos en gráficas Top 10 de Gasto y Proveedores 360° y título de evolución de precio sin prefijo de código entre corchetes. Formateador compartido, truncamiento posterior; categorías originales y tooltip completo conservados, sin alterar agrupación, selectores, modales ni datos. Pruebas unitarias añadidas; validación visual y PDF pendientes. Rama 2.0 permanece en la base liberada f4b6263 hasta autorización de promoción.

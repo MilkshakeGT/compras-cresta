@@ -105,3 +105,6 @@ Staging confirmó mediante tooltip que el caso residual contiene dos códigos in
 
 ### Inteligencia de precios — etapa de datos (D2.0)
 Contrato aditivo de líneas OC: product_id, product_name, uom_id, uom_name y subtotal neto original de Odoo. Se conservan descripción de línea, cantidad, precio unitario e importe total históricos. Metadatos ausentes se proyectan como null, incluso líneas sintéticas sin detalle; no se infieren identidad, unidad ni subtotal. La futura comparación excluirá datos incompletos y separará unidades y monedas. Requiere sincronización completa de la ventana histórica para rellenar caché anterior. Sin cambios de cron, permisos ni indicadores. Pruebas unitarias incorporadas; validación Odoo real pendiente.
+
+### Inteligencia de precios — núcleo analítico (D2.0)
+Servicio JavaScript independiente para catálogo por ID, selección, proyección de importes de línea por OC firme y comparación neta ponderada por proveedor, producto, moneda y unidad. Excluye líneas no comparables y conserva conteo de OC únicas y precios mensuales. Pruebas sintéticas añadidas a CI. Aún no conectado a la interfaz ni exportaciones; no cambia comportamiento visible. Validación funcional pendiente.

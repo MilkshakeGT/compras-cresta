@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/Services/ProductLineMetadata.php';
+
 require_once __DIR__ . '/CacheRepository.php';
 require_once __DIR__ . '/StatusConfig.php';
 require_once __DIR__ . '/SolNotesManager.php';
@@ -682,6 +684,7 @@ class DataProcessor
                         'is_caja_chica'  => !empty($srec['is_caja_chica']),
                         'divisa'         => $srec['divisa'] ?? 'GTQ',
                         'en_sap'         => !empty($srec['en_sap']),
+                        ...ProductLineMetadata::fromCache($l),
                         'producto'       => $l['producto'] ?? '(Sin descripción)',
                         'cantidad'       => (float)($l['cantidad'] ?? 0),
                         'pu'             => (float)($l['precio_unitario'] ?? 0),
@@ -701,6 +704,7 @@ class DataProcessor
                     'is_caja_chica'  => !empty($srec['is_caja_chica']),
                     'divisa'         => $srec['divisa'] ?? 'GTQ',
                     'en_sap'         => !empty($srec['en_sap']),
+                    ...ProductLineMetadata::fromCache([]),
                     'producto'       => '(Sin detalle de línea)',
                     'cantidad'       => 1.0,
                     'pu'             => (float)($srec['monto'] ?? 0),

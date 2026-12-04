@@ -102,3 +102,6 @@ Se limpia el prefijo antes de entregar categorías a ApexCharts, evitando depend
 
 ### Prefijos múltiples en etiquetas gráficas
 Staging confirmó mediante tooltip que el caso residual contiene dos códigos iniciales consecutivos: se eliminan todos los bloques iniciales entre corchetes, conservando corchetes internos y la descripción original en tooltip y datos. Cinco casos adicionales de regresión. Validación visual pendiente; producción intacta.
+
+### Inteligencia de precios — etapa de datos (D2.0)
+Contrato aditivo de líneas OC: product_id, product_name, uom_id, uom_name y subtotal neto original de Odoo. Se conservan descripción de línea, cantidad, precio unitario e importe total históricos. Metadatos ausentes se proyectan como null, incluso líneas sintéticas sin detalle; no se infieren identidad, unidad ni subtotal. La futura comparación excluirá datos incompletos y separará unidades y monedas. Requiere sincronización completa de la ventana histórica para rellenar caché anterior. Sin cambios de cron, permisos ni indicadores. Pruebas unitarias incorporadas; validación Odoo real pendiente.

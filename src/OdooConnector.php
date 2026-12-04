@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/Services/ProductLineMetadata.php';
+
 require_once __DIR__ . '/CacheWriter.php';
 require_once __DIR__ . '/Services/OdooDecisionHistory.php';
 
@@ -659,7 +661,7 @@ class OdooConnector
                 ['display_type', '=', false]
             ], [
                 'id', 'order_id', 'product_id', 'name', 'product_qty',
-                'price_unit', 'price_total', 'price_subtotal'
+                'price_unit', 'price_total', 'price_subtotal', 'product_uom'
             ])
             : [];
 
@@ -744,6 +746,7 @@ class OdooConnector
                 ];
             }
             $ocDetails[$ocName]['lineas'][] = [
+                ...ProductLineMetadata::fromOdoo($ln),
                 'producto'        => $prodDesc !== '' ? $prodDesc : '(Sin descripción)',
                 'cantidad'        => $qty,
                 'precio_unitario' => $pu,

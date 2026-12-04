@@ -108,3 +108,6 @@ Contrato aditivo de líneas OC: product_id, product_name, uom_id, uom_name y sub
 
 ### Inteligencia de precios — núcleo analítico (D2.0)
 Servicio JavaScript independiente para catálogo por ID, selección, proyección de importes de línea por OC firme y comparación neta ponderada por proveedor, producto, moneda y unidad. Excluye líneas no comparables y conserva conteo de OC únicas y precios mensuales. Pruebas sintéticas añadidas a CI. Aún no conectado a la interfaz ni exportaciones; no cambia comportamiento visible. Validación funcional pendiente.
+
+### Inteligencia de precios — integración visual (D2.0)
+Filtro buscable por ID en Gasto, catálogo de líneas firmes autorizadas, proyección por OC y comparación neta por unidad. Indicadores RFQ y cancelación no disponibles al seleccionar producto. Comparativo con barras, evolución mensual, tabla y Excel independiente. PDF integral, persistencia del producto y auditoría específica de proveedor pendientes; no desplegar hasta completar. Validación visual pendiente.

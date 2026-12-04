@@ -67,6 +67,8 @@ function getActiveFiltersSummaryList() {
         const prov = document.getElementById('filterProveedor').value;
         const hidePetty = document.getElementById('chkExcludePettyCash').checked;
         items.push({ label: 'Proveedor', value: prov === 'ALL' ? 'Todos' : prov });
+        const product = document.getElementById('filterProduct');
+        if (product && product.value !== 'ALL') items.push({label:'Producto',value:product.selectedOptions[0].textContent});
         items.push({ label: 'Divisa', value: activeCurrency });
         if (hidePetty) items.push({ label: 'Filtro', value: 'Sin Caja Chica' });
     } else if (mainTab === 'supplier') {

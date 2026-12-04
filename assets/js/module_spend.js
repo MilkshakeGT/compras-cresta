@@ -51,11 +51,16 @@ function calcSpendStats(rows) {
 }
 
 async function renderSpendView() {
+    await prepareProductSpendFilter();
+    const productId = document.getElementById('filterProduct').value;
+    const productActive = productId !== 'ALL';
     const selectedYear = document.getElementById('filterYear').value;
     const selectedYm   = document.getElementById('filterMes').value;
     const selectedQ    = document.getElementById('filterQuarter').value;
 
-    const baseSpend = filterSpendRecordsBase(RAW_DATA.spend_records || []);
+    const records = filterSpendRecordsBase(RAW_DATA.spend_records || []);
+    const selectedLines = productActive ? ProductSpend.select(filterSpendRecordsBase(firmLinesCache || []), productId) : [];
+    const baseSpend = productActive ? ProductSpend.orders(selectedLines, records) : records;
     const currentSpendRows = filterByActivePeriod(baseSpend);
     const st = calcSpendStats(currentSpendRows);
 
@@ -135,7 +140,17 @@ async function renderSpendView() {
     renderTopSuppliersTable(st);
 
     await ensureFirmLinesLoaded();
-    renderProductsAnalyticsSection();
+    const legacy = document.getElementById('selectProductTrack').closest('section');
+    legacy.classList.toggle('hidden', productActive);
+    if (productActive) {
+        document.getElementById('spKpi4Value').textContent = 'N/D';
+        document.getElementById('spKpi4Badge').textContent = 'N/D';
+        document.getElementById('spKpi4Sub').textContent = 'Sin líneas de cotización';
+        document.getElementById('spKpi5Badge').textContent = 'Canc: N/D';
+        document.getElementById('spKpi1Sub').textContent += ' · solo producto';
+        document.getElementById('spKpi2Sub').textContent += ' · solo producto';
+    } else renderProductsAnalyticsSection();
+    renderProductSpendComparison(productActive ? filterByActivePeriod(selectedLines) : null);
 }
 
 function renderProductsAnalyticsSection() {

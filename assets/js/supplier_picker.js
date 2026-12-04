@@ -3,7 +3,7 @@
     'use strict';
     const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const matches = (options, query) => options.filter(o => normalize(o.label).includes(normalize(query.trim())));
-    const fields = {filterSociedad:'sociedad',filterComprador:'comprador',filterSolicitante:'solicitante',filterProveedor:'proveedor',sup360Selector:'proveedor'};
+    const fields = {filterSociedad:'sociedad',filterComprador:'comprador',filterSolicitante:'solicitante',filterProveedor:'proveedor',sup360Selector:'proveedor',filterProduct:'producto'};
     if (typeof module !== 'undefined' && module.exports) module.exports = {matches,fields};
     if (typeof document === 'undefined') return;
     const instances = [];

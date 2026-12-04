@@ -379,6 +379,8 @@ $assetFiles = [
     __DIR__ . '/assets/js/cycle_rejections.js',
     __DIR__ . '/assets/js/rejection_audit.js',
     __DIR__ . '/assets/js/module_cycle.js',
+    __DIR__ . '/assets/js/product_spend.js',
+    __DIR__ . '/assets/js/product_spend_view.js',
     __DIR__ . '/assets/js/module_spend.js',
     __DIR__ . '/assets/js/module_supplier.js',
     __DIR__ . '/assets/js/supplier_picker.js',
@@ -500,7 +502,7 @@ foreach ($assetFiles as $af) {
     <script src="assets/js/document_history.js?v=<?= $assetVer ?>"></script>
     <script src="assets/js/modals.js?v=<?= $assetVer ?>"></script>
     <?php if ($activeModule === 'cycle'): ?><script src="assets/js/cycle_rejections.js?v=<?= $assetVer ?>"></script><script src="assets/js/rejection_audit.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
-    <?php if ($activeModule === 'spend'): ?><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
+    <?php if ($activeModule === 'spend'): ?><script src="assets/js/product_spend.js?v=<?= $assetVer ?>"></script><script src="assets/js/product_spend_view.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule !== 'config'): ?><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 

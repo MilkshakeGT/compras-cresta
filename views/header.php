@@ -108,6 +108,9 @@
                     <option value="ALL">Todos los Proveedores</option>
                 </select>
 
+                <?php if ($activeModule === 'spend'): ?>
+                <select id="filterProduct" onchange="renderDashboard()" disabled aria-label="Producto"><option value="ALL">Todos los productos</option></select>
+                <?php endif; ?>
                 <div class="inline-flex rounded-md bg-slate-100 dark:bg-gray-800 p-0.5 border border-slate-200 dark:border-gray-700">
                     <button id="btnCurrGTQ" type="button" onclick="setCurrency('GTQ')"
                         class="px-2 py-0.5 rounded font-bold text-white bg-cresta-navy dark:bg-cresta-red transition">

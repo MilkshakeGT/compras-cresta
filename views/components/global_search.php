@@ -107,7 +107,7 @@
         <div class="overflow-auto min-h-0 flex-1 p-2 sm:p-3">
             <table class="w-full min-w-[1000px] table-fixed text-xs text-left border-collapse break-words">
                 <colgroup>
-                    <col style="width:5%"><col style="width:17%"><col style="width:10%"><col style="width:23%"><col style="width:7%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:10%">
+                    <col style="width:4%"><col style="width:14%"><col style="width:8%"><col style="width:20%"><col style="width:6%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:18%">
                 </colgroup>
                 <thead class="bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 sticky top-0 z-10">
                     <tr>

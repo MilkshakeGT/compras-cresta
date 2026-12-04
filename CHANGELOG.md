@@ -127,3 +127,6 @@ Indicadores generales primero, tarjetas comparativas corporativas, gráficas res
 
 ### Corrección de búsqueda global y detalle móvil (D2.0)
 El portal omitía document_history.js, dependencia requerida por openDocumentDetail antes de mostrar el modal. Se incorpora en el mismo orden que los módulos, se unifica la pulsación documental mediante delegación de eventos y se conservan resultados detrás del detalle, incluso en coincidencias exactas. Modal de búsqueda ampliado, columnas fijas y referencias multilínea; detalle con área vertical desplazable. Sin cambios de API, permisos ni indicadores. GitHub Actions #50 y siete de siete pruebas de regresión confirmadas por el responsable en devs: distribución en escritorio, apertura de OC en navegador móvil y PWA, búsqueda exacta P17623, solicitud IO1591, conservación de resultados, historial y Excel. Pendiente promoción autorizada y validación productiva.
+
+### Ajuste final de proporciones del buscador (D2.0)
+Actions #51 confirmado por el responsable. Redistribución exclusivamente visual de las nueve columnas: 4/14/8/20/6/10/10/10/18%, total 100%. Mayor espacio para proveedor; se conserva ancho del modal y comportamiento documental. Pendiente CI y comprobación visual.

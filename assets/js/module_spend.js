@@ -139,7 +139,6 @@ async function renderSpendView() {
     renderChartTopProveedoresFreq(st.firmList);
     renderTopSuppliersTable(st);
 
-    await ensureFirmLinesLoaded();
     const legacy = document.getElementById('selectProductTrack').closest('section');
     legacy.classList.toggle('hidden', productActive);
     if (productActive) {

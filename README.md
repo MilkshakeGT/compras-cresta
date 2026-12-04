@@ -290,3 +290,6 @@ Servicio JavaScript independiente para catálogo por ID, selección, proyección
 
 ### Inteligencia de precios — integración visual (D2.0)
 Filtro buscable por ID en Gasto, catálogo de líneas firmes autorizadas, proyección por OC y comparación neta por unidad. Indicadores RFQ y cancelación no disponibles al seleccionar producto. Comparativo con barras, evolución mensual, tabla y Excel independiente. PDF integral, persistencia del producto y auditoría específica de proveedor pendientes; no desplegar hasta completar. Validación visual pendiente.
+
+### Inteligencia de precios — cierre de integración (D2.0)
+Persistencia de producto por usuario y módulo, auditoría de OC comparables con detalle y Excel, PDF con gráficas y tablas específicas del producto sin gráficas históricas generales. Pendiente CI y validación funcional en devs. Sin cambios de producción.

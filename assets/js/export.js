@@ -138,6 +138,8 @@ async function exportActiveTabPDF() {
         let kpiCards = [];
         let chartBlocks = [];
 
+        if (mainTab === 'spend') { await prepareProductSpendFilter(); await renderSpendView(); await productComparisonRender; }
+        const productMode = mainTab === 'spend' && document.getElementById('filterProduct')?.value !== 'ALL';
         if (mainTab === 'cycle') {
             reportTitle = 'Informe Ejecutivo · Ciclo Operativo de Compras (SLA)';
             filePrefix = 'ciclo_operativo';
@@ -360,6 +362,13 @@ async function exportActiveTabPDF() {
                     heightMm: 60
                 }
             ];
+            if(productMode){
+                chartBlocks=chartBlocks.slice(0,6);
+                for(const [i,g] of productComparisonData.groups.entries()){
+                    chartBlocks.push({instance:productComparisonCharts[i*2],title:'Precio neto por proveedor · '+g.uom,sub:'Menor '+formatMoney(g.min)+' / Mayor '+formatMoney(g.max)+' / Brecha '+(g.gap===null?'N/D':g.gap.toFixed(2)+'%'),cols:1,heightMm:80});
+                    chartBlocks.push({instance:productComparisonCharts[i*2+1],title:'Evolución mensual · '+g.uom,sub:'Precio neto ponderado',cols:1,heightMm:65});
+                }
+            }
         } else {
             const provName = document.getElementById('sup360Selector').value;
             reportTitle = provName === 'ALL'
@@ -525,7 +534,7 @@ async function exportActiveTabPDF() {
             drawDomTableInPdf(doc, '#viewSupplierSection table:first-of-type thead', '#sup360ProductsTableBody', 'Detalle de Productos y Precios Comprados al Proveedor', margin, contentW, pageH, () => y, (newY) => { y = newY; });
         }
 
-        if (mainTab === 'spend') {
+        if (mainTab === 'spend' && !productMode) {
             ensureSpace(20);
             doc.setFontSize(9); doc.setTextColor(27,42,74);
             doc.text('Artículo seleccionado: '+(document.getElementById('selectProductTrack')?.selectedOptions[0]?.textContent || ''),margin,y+4,{maxWidth:contentW});
@@ -534,6 +543,9 @@ async function exportActiveTabPDF() {
             const metrics=[['Gasto','prodKpiSpend'],['Cantidad','prodKpiQty'],['Precio promedio','prodKpiAvgPu'],['Rango','prodKpiRange']];
             doc.text(metrics.map(([label,id])=>label+': '+(document.getElementById(id)?.textContent || '')).join(' | '),margin,y,{maxWidth:contentW});
             y+=10;
+        }
+        if(productMode){
+            for(const [i,g] of productComparisonData.groups.entries())drawDomTableInPdf(doc,'thead','#productComparisonBody'+i,'Comparativo neto · '+g.uom,margin,contentW,pageH,()=>y,v=>{y=v;});
         }
         const extraTables = {
             cycle: [['#buyerWorkloadTableBody','Carga operativa por comprador'],['#compareQTableBody','Comparación trimestral']],

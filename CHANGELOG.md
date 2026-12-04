@@ -114,3 +114,6 @@ Filtro buscable por ID en Gasto, catálogo de líneas firmes autorizadas, proyec
 
 ### Corrección CI #45 (D2.0)
 Se actualiza el contrato de pruebas de filtros buscables para incluir filterProduct y se añaden casos de búsqueda por código, descripción con acentos e ID. No se modifica el comportamiento de producción. Validación CI pendiente.
+
+### Inteligencia de precios — cierre de integración (D2.0)
+Persistencia de producto por usuario y módulo, auditoría de OC comparables con detalle y Excel, PDF con gráficas y tablas específicas del producto sin gráficas históricas generales. Pendiente CI y validación funcional en devs. Sin cambios de producción.

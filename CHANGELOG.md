@@ -117,3 +117,6 @@ Se actualiza el contrato de pruebas de filtros buscables para incluir filterProd
 
 ### Inteligencia de precios — cierre de integración (D2.0)
 Persistencia de producto por usuario y módulo, auditoría de OC comparables con detalle y Excel, PDF con gráficas y tablas específicas del producto sin gráficas históricas generales. Pendiente CI y validación funcional en devs. Sin cambios de producción.
+
+### Refinamiento visual de inteligencia de precios (D2.0)
+Indicadores generales primero, tarjetas comparativas corporativas, gráficas responsive, etiquetas monetarias a dos decimales, eje mensual de doce meses con valores ausentes nulos, identificación del producto y modal de auditoría corporativo con modo oscuro. RFQ no auditable en modo producto. Sin cambios en fórmulas ni integración. Pendiente CI y regresión visual.

@@ -3,7 +3,6 @@
 <!-- ===================================================================== -->
 <main id="viewSpendSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6 flex-1 w-full">
 
-    <section id="productSpendComparison" class="hidden bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl p-5 space-y-4"></section>
     <!-- 5 Tarjetas KPI Ejecutivas de Gasto -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div onclick="openAuditModal('SPEND_FIRM', 'ALL')" title="Haz clic para auditar el detalle de OCs firmes"
@@ -51,7 +50,7 @@
             <p id="spKpi3Sub" class="text-[11px] text-slate-500 dark:text-gray-400 mt-2">Concentración Pareto en 5 mayores</p>
         </div>
 
-        <div onclick="openAuditModal('SPEND_RFQ', 'ALL')" title="Haz clic para auditar solicitudes de cotización sin convertir"
+        <div id="spRfqCard" onclick="if(document.getElementById('filterProduct').value==='ALL') openAuditModal('SPEND_RFQ', 'ALL')" title="Haz clic para auditar solicitudes de cotización sin convertir"
             class="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl p-4 shadow-sm cursor-pointer hover:border-amber-600 dark:hover:border-amber-500/70 transition group flex flex-col justify-between">
             <div>
                 <div class="flex items-center justify-between gap-1">
@@ -81,6 +80,8 @@
             <p id="spKpi5Sub" class="text-[11px] text-slate-500 dark:text-gray-400 mt-2">OCs firmes sincronizadas en SAP</p>
         </div>
     </section>
+
+    <section id="productSpendComparison" class="hidden bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl p-5 space-y-4"></section>
 
     <!-- Panel Exclusivo de Comparación Trimestral de Gasto -->
     <section id="spendCompareQSection" class="hidden bg-white dark:bg-gray-900 border-2 border-cresta-navy/20 dark:border-indigo-500/30 rounded-2xl p-5 shadow-sm">

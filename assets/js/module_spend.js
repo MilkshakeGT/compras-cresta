@@ -141,6 +141,12 @@ async function renderSpendView() {
 
     const legacy = document.getElementById('selectProductTrack').closest('section');
     legacy.classList.toggle('hidden', productActive);
+    const rfqCard=document.getElementById('spRfqCard');
+    rfqCard.setAttribute('aria-disabled',String(productActive));
+    rfqCard.classList.toggle('cursor-pointer',!productActive);
+    rfqCard.classList.toggle('cursor-default',productActive);
+    rfqCard.title=productActive?'No hay líneas de cotización disponibles por producto':'Haz clic para auditar solicitudes de cotización sin convertir';
+    rfqCard.querySelector('.group-hover\\:underline').classList.toggle('invisible',productActive);
     if (productActive) {
         document.getElementById('spKpi4Value').textContent = 'N/D';
         document.getElementById('spKpi4Badge').textContent = 'N/D';

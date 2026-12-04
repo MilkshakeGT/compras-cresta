@@ -1,8 +1,8 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
-## Estado consolidado D2.0 — 2026-12-03
+## Estado consolidado D2.0 — 2026-12-04
 
-Base funcional validada en staging: `0fa09cb`, GitHub Actions #38 y confirmación del responsable. La rama productiva 2.0 requiere autorización expresa; no se fusiona main.
+Base funcional final validada en staging: `64a020f`, GitHub Actions #48 y nueve de nueve pruebas finales confirmadas por el responsable, incluido modo oscuro. La rama productiva 2.0 ya existe; su actualización requiere autorización expresa. No se fusiona main.
 
 - Portal modular, permisos por módulo, búsqueda documental global y filtros independientes por sesión.
 - Odoo único origen; cron automático cada 30 minutos confirmado por el responsable. Cachés por generaciones y conservación de última generación válida.
@@ -11,6 +11,10 @@ Base funcional validada en staging: `0fa09cb`, GitHub Actions #38 y confirmació
 - Exclusiones intercompany privadas por nombre exacto, reversibles y transversales a los tres módulos y líneas firmes. PR exclusivamente intercompany fuera del análisis; PR mixtas conservan OC externas y recalculan tiempos derivados. Búsqueda documental conserva universo original.
 - Filtros buscables compartidos de sociedad, comprador, solicitante y proveedor donde aplica; fechas y moneda intactas. Validación funcional conjunta confirmada por responsable.
 - Exportaciones Excel/PDF confirmadas por responsable. Dos exclusiones persistentes; gasto y 360° coincidieron en 78 OC y Q1,350,368.68 para el corte probado.
+
+- Inteligencia de precios por producto en Gestión del gasto: búsqueda por SKU, descripción e ID; identidad por ID Odoo, separación por moneda y unidad, precio neto ponderado por proveedor, brecha y evolución mensual. Importes de gasto exclusivos del producto con impuestos; RFQ y cancelaciones no disponibles en modo producto. Auditoría de OC, Excel/PDF, persistencia de sesión y presentación corporativa responsive en ambos temas.
+- Validación real confirmada por el responsable: M031517 KIT DE CLUTCH ID 11843, distinto de ESCALERILLA ID 23543 con igual SKU. Corte probado: 15 OC firmes, seis proveedores, Q79,644.05 de gasto, precios netos ponderados Q2,602.80 a Q10,763.39 y brecha 313.53%. Listado de siete OC de Clutches, detalle y exportaciones confirmados. No implica equivalencia técnica de todos los artículos bajo un mismo ID ni auditoría exhaustiva de todas las combinaciones de filtros.
+- Metadatos de líneas incorporados mediante sincronización histórica en staging. Producción deberá completar sincronización histórica tras desplegar la versión actualizada para disponer de esos metadatos; preservar configuración y última generación válida.
 
 ### Límites y pendientes de liberación
 Comparación cuantitativa SLA antes/después omitida por autorización; PR mixtas probadas sintéticamente, no auditadas exhaustivamente con datos reales. Pruebas manuales de permisos de comprador dispensadas previamente; no se certifican pruebas negativas independientes del chatter. Historial parcial y asignación actual no equivalen a prueba histórica completa. Exclusiones por nombre pueden requerir revisión ante renombrados; fechas de caché con precisión de minutos. Peso PDF posterior no medido. Se detectó posible defecto preexistente de mutación por referencia sobre expresiones temporales en DataProcessor::applyStatusRulesToCache; no corregido fuera de alcance. No se certifica limpieza del árbol del servidor ni saneamiento del historial Git. Retirar diagnósticos temporales del servidor si aún existen. Preservar configuraciones privadas. Pendientes: CI del cierre documental, ZIP exacto y actualización/verificación de fuentes; autorización productiva independiente.

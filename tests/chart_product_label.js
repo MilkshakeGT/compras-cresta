@@ -17,3 +17,10 @@ assert.equal(label('[MP1] Maíz'),label('[MP2] Maíz'));
 assert.equal(context.shortProduct('[MP1] Maíz'),'[MP1] Maíz');
 assert.equal(label(null),'');
 console.log('Chart product labels OK');
+
+assert.equal(label('[SC.GT-01066-01-01] PISO'),'PISO');
+assert.equal(label('[SC.GT-01066-01-01]PISO'),'PISO');
+assert.equal(label('[SC.GT-01066-01-01]\u200BPISO'),'PISO');
+assert.equal(label('[SC GT-01066] PISO'),'PISO');
+assert.equal(label('[MP1]Maíz'),'Maíz');
+assert.equal(label('Harina [grado A]'),'Harina [grado A]');

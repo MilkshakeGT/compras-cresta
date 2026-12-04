@@ -189,10 +189,10 @@ async function renderSupplier360View() {
         colors: isDark ? ['#38BDF8'] : ['#264073'],
         series: [{ name: `Monto (${activeCurrency})`, data: top10Prods.map(p => Number(p.monto.toFixed(2))) }],
         xaxis: {
-            categories: top10Prods.map(p => p.producto),
+            categories: top10Prods.map(p => chartProductLabel(p.producto)),
             labels: { formatter: v => formatMoneyCompact(v), style: { colors: themeCfg.labelColor } }
         },
-        yaxis: { labels: { formatter: chartProductLabel, style: { colors: themeCfg.labelColor, fontSize: '10px' } } },
+        yaxis: { labels: { style: { colors: themeCfg.labelColor, fontSize: '10px' } } },
         dataLabels: { enabled: true, formatter: v => formatMoneyCompact(v), style: { fontSize: '9px' } },
         tooltip: {
             x: { formatter: (_val, { dataPointIndex }) => escapeHtml(top10Prods[dataPointIndex]?.producto ?? '') },

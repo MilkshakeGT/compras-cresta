@@ -275,3 +275,6 @@ Controlador único para sociedad, comprador, solicitante y proveedor en los mód
 
 ### 2026-12-04 — Ajuste visual 2.0 (D2.0)
 Etiquetas de productos en gráficas Top 10 de Gasto y Proveedores 360° y título de evolución de precio sin prefijo de código entre corchetes. Formateador compartido, truncamiento posterior; categorías originales y tooltip completo conservados, sin alterar agrupación, selectores, modales ni datos. Pruebas unitarias añadidas; validación visual y PDF pendientes. Rama 2.0 permanece en la base liberada f4b6263 hasta autorización de promoción.
+
+### Ajuste de robustez de etiquetas
+Se limpia el prefijo antes de entregar categorías a ApexCharts, evitando depender del orden interno de truncamiento/formateo. Se admiten códigos con espacios internos y separación opcional o invisible. Los tooltips recuperan el nombre original por índice; las agrupaciones y datos originales permanecen intactos. La causa exacta del caso observado no está confirmada sin la cadena original de Odoo. Validación visual pendiente.

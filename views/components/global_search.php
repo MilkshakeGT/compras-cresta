@@ -1,5 +1,5 @@
 <div id="docDetailModal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white dark:bg-gray-900 border-2 border-cresta-blue dark:border-sky-500 rounded-2xl max-w-4xl w-full max-h-[92vh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white dark:bg-gray-900 border-2 border-cresta-blue dark:border-sky-500 rounded-2xl max-w-4xl w-full max-h-[92vh] max-h-[92dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         <div class="p-3.5 sm:p-5 bg-cresta-blue dark:bg-gray-800 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
@@ -20,6 +20,7 @@
             </div>
         </div>
 
+        <div class="min-h-0 flex-1 overflow-auto">
         <div id="docModalMetaBox" class="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-slate-50 dark:bg-gray-950 border-b border-slate-200 dark:border-gray-800 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs"></div>
 
         <!-- Caja de Estatus / Justificación del Comprador (280 caracteres) -->
@@ -27,7 +28,7 @@
 
         <div id="docModalTimelineBox" class="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 overflow-x-auto"></div>
 
-        <div class="overflow-auto flex-1 p-3 sm:p-5">
+        <div class="p-3 sm:p-5 overflow-x-auto">
             <div class="mb-3 text-xs text-slate-700 dark:text-gray-200">
                 <button id="docHistoryToggle" type="button" disabled aria-expanded="false" aria-controls="docHistoryPanel" onclick="DocumentHistory.toggle()" class="px-3 py-2 rounded-lg border border-cresta-blue text-cresta-blue dark:border-sky-400 dark:text-sky-300 font-bold disabled:opacity-50">Consultar historial</button>
                 <section id="docHistoryPanel" class="hidden mt-3 border border-slate-200 dark:border-gray-700 rounded-lg p-3">
@@ -42,6 +43,7 @@
                 <tfoot id="docModalTableFoot" class="bg-slate-50 dark:bg-gray-800/60 font-bold"></tfoot>
             </table>
         </div>
+        </div>
     </div>
 </div>
 
@@ -49,11 +51,11 @@
 <!-- MODAL 3: BÚSQUEDA GLOBAL POR ÍTEM / SKU / DESCRIPCIÓN                 -->
 <!-- ===================================================================== -->
 <div id="globalSearchModal" class="fixed inset-0 z-[55] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white dark:bg-gray-900 border-2 border-cresta-navy dark:border-indigo-500 rounded-2xl max-w-6xl w-full max-h-[92vh] sm:max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white dark:bg-gray-900 border-2 border-cresta-navy dark:border-indigo-500 rounded-2xl max-w-[1800px] w-full max-h-[92vh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
         <div class="p-3.5 sm:p-5 bg-cresta-navy text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
             <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-red uppercase shrink-0">BÚSQUEDA DE ARTÍCULOS Y DOCUMENTOS</span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-red uppercase">BÚSQUEDA DE ARTÍCULOS Y DOCUMENTOS</span>
                     <span id="gsSubtitle" class="text-xs text-slate-300 truncate">0 resultados</span>
                 </div>
                 <h3 id="gsTitle" class="text-sm sm:text-lg font-bold mt-1 leading-snug">Resultados de búsqueda</h3>
@@ -102,8 +104,11 @@
             </div>
         </div>
 
-        <div class="overflow-auto flex-1 p-3 sm:p-5">
-            <table class="w-full text-xs text-left border-collapse">
+        <div class="overflow-auto min-h-0 flex-1 p-2 sm:p-3">
+            <table class="w-full min-w-[1000px] table-fixed text-xs text-left border-collapse break-words">
+                <colgroup>
+                    <col style="width:5%"><col style="width:17%"><col style="width:10%"><col style="width:23%"><col style="width:7%"><col style="width:10%"><col style="width:9%"><col style="width:9%"><col style="width:10%">
+                </colgroup>
                 <thead class="bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 sticky top-0 z-10">
                     <tr>
                         <th class="py-2.5 px-3">Tipo</th>

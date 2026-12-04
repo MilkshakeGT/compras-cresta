@@ -36,3 +36,4 @@ jobs:
           node tests/chart_product_label.js
           php tests/product_line_metadata.php
           node tests/product_spend.js
+          node tests/global_search_contract.js

@@ -343,7 +343,7 @@ async function persistSolNoteRequest(solId, noteText) {
 function renderSolLink(solId) {
     const clean = String(solId ?? '').trim();
     if (!clean) return '—';
-    return `<button type="button" onclick="event.stopPropagation(); openDocumentDetail('sol', '${escapeHtml(clean)}')"
+    return `<button type="button" data-document-type="sol" data-document-id="${escapeHtml(clean)}"
         title="Ver línea de tiempo, productos solicitados y justificación en ${escapeHtml(clean)}"
         class="font-bold text-cresta-navy dark:text-indigo-300 underline decoration-dotted hover:decoration-solid hover:text-cresta-red dark:hover:text-white transition cursor-pointer">
         ${escapeHtml(clean)}
@@ -355,7 +355,7 @@ function renderOcLinks(ocListStr) {
     if (!raw) return '—';
     const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
     return parts.map(code => `
-        <button type="button" onclick="event.stopPropagation(); openDocumentDetail('oc', '${escapeHtml(code)}')"
+        <button type="button" data-document-type="oc" data-document-id="${escapeHtml(code)}"
             title="Ver línea de tiempo, precios y proveedor de ${escapeHtml(code)}"
             class="inline-block font-semibold text-cresta-blue dark:text-sky-400 underline decoration-dotted hover:decoration-solid hover:text-cresta-red dark:hover:text-white transition cursor-pointer">
             ${escapeHtml(code)}
@@ -366,11 +366,19 @@ function renderOcLinks(ocListStr) {
 // =========================================================================
 // BUSCADOR GLOBAL INTELIGENTE (DOCUMENTO EXACTO O ÍTEM / SKU / DESCRIPCIÓN)
 // =========================================================================
+document.addEventListener('click', e => {
+    const button = e.target.closest?.('button[data-document-type][data-document-id]');
+    if (!button) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openDocumentDetail(button.dataset.documentType, button.dataset.documentId);
+}, true);
+
 function handleQuickDocLookup(e) {
     e.preventDefault();
     const raw = document.getElementById('quickDocInput').value.trim();
     if (!raw) return;
-
+    document.getElementById('quickDocInput').blur();
     openGlobalSearchModal(raw);
 }
 
@@ -403,7 +411,8 @@ async function openGlobalSearchModal(query) {
         if (version !== searchRequestVersion) return;
         const exact = Array.isArray(data.exact_documents) ? data.exact_documents : [];
         if (exact.length === 1) {
-            closeGlobalSearchModal();
+            exactSearchDocuments = exact;
+            renderGlobalSearchTable();
             await openDocumentDetail(exact[0].type, exact[0].id);
             return;
         }
@@ -505,7 +514,7 @@ function renderGlobalSearchTable() {
             button.type = 'button';
             button.className = 'p-3 font-bold underline';
             button.textContent = (doc.type === 'oc' ? 'Orden de compra: ' : 'Solicitud: ') + doc.id;
-            button.addEventListener('click', () => { closeGlobalSearchModal(); openDocumentDetail(doc.type, doc.id); });
+            button.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openDocumentDetail(doc.type, doc.id); });
             cell.append(button);
         }
         return;
@@ -549,13 +558,13 @@ function renderGlobalSearchTable() {
 
         return `<tr class="hover:bg-slate-50 dark:hover:bg-gray-800/50">
             <td class="py-2 px-3 align-top">${typeBadge}</td>
-            <td class="py-2 px-3 align-top whitespace-nowrap">${docLinkHtml}</td>
-            <td class="py-2 px-3 align-top whitespace-nowrap text-slate-600 dark:text-gray-300 font-medium">${escapeHtml(r.fecha || '—')}</td>
+            <td class="py-2 px-2 align-top whitespace-normal break-words">${docLinkHtml}</td>
+            <td class="py-2 px-3 align-top whitespace-normal break-words text-slate-600 dark:text-gray-300 font-medium">${escapeHtml(r.fecha || '—')}</td>
             <td class="py-2 px-3 align-top text-slate-800 dark:text-gray-200 max-w-xs">${highlightMatchText(r.producto, globalSearchQuery)}</td>
             <td class="py-2 px-3 align-top text-right font-semibold text-slate-700 dark:text-gray-300">${Number(r.cantidad).toLocaleString('en-US', { maximumFractionDigits: 4 })}</td>
             <td class="py-2 px-3 align-top text-right whitespace-nowrap">${montoHtml}</td>
-            <td class="py-2 px-3 align-top whitespace-nowrap text-slate-700 dark:text-gray-300">${escapeHtml(shortName(r.comprador))}</td>
-            <td class="py-2 px-3 align-top whitespace-nowrap text-slate-600 dark:text-gray-300">${escapeHtml(shortName(r.solicitante))}</td>
+            <td class="py-2 px-3 align-top whitespace-normal break-words text-slate-700 dark:text-gray-300">${escapeHtml(shortName(r.comprador))}</td>
+            <td class="py-2 px-3 align-top whitespace-normal break-words text-slate-600 dark:text-gray-300">${escapeHtml(shortName(r.solicitante))}</td>
             <td class="py-2 px-3 align-top">${provHtml}</td>
         </tr>`;
     }).join('');
@@ -1455,6 +1464,7 @@ async function openDocumentDetail(type, id) {
             }
         }
     } catch (err) {
+        if (version !== detailRequestVersion) return;
         subBadgeEl.textContent = 'Error';
         metaBox.innerHTML = `<div class="col-span-4 text-cresta-red font-semibold">Error consultando detalle: ${escapeHtml(err.message)}</div>`;
     }

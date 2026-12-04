@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const portal=fs.readFileSync('views/portal/index.php','utf8');
+const view=fs.readFileSync('views/components/global_search.php','utf8');
+const js=fs.readFileSync('assets/js/modals.js','utf8');
+assert.match(portal,/\['app\.js','export\.js','document_history\.js','modals\.js'\]/);
+assert.match(view,/table-fixed/);
+assert.match(view,/<colgroup>/);
+assert.match(js,/data-document-type="sol"/);
+assert.match(js,/data-document-type="oc"/);
+assert.match(js,/button\.dataset\.documentType, button\.dataset\.documentId/);
+assert.match(js,/exactSearchDocuments = exact;\s*renderGlobalSearchTable\(\);\s*await openDocumentDetail/);
+assert.doesNotMatch(js,/whitespace-nowrap">\$\{docLinkHtml\}/);
+console.log('Global search contract: 8 assertions passed');

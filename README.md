@@ -300,3 +300,6 @@ Persistencia de producto por usuario y módulo, auditoría de OC comparables con
 
 ### Refinamiento visual de inteligencia de precios (D2.0)
 Indicadores generales primero, tarjetas comparativas corporativas, gráficas responsive, etiquetas monetarias a dos decimales, eje mensual de doce meses con valores ausentes nulos, identificación del producto y modal de auditoría corporativo con modo oscuro. RFQ no auditable en modo producto. Sin cambios en fórmulas ni integración. Pendiente CI y regresión visual.
+
+### Corrección de búsqueda global y detalle móvil (D2.0)
+El portal omitía document_history.js, dependencia requerida por openDocumentDetail antes de mostrar el modal. Se incorpora en el mismo orden que los módulos, se unifica la pulsación documental mediante delegación de eventos y se conservan resultados detrás del detalle, incluso en coincidencias exactas. Modal de búsqueda ampliado, columnas fijas y referencias multilínea; detalle con área vertical desplazable. Sin cambios de API, permisos ni indicadores. Validación móvil real pendiente.

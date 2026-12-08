@@ -16,7 +16,9 @@ $userAdminFeedback = $userAdminFeedback ?? null;
 
 $defaultTab = 'users';
 if ($userAdminFeedback !== null && !empty($userAdminFeedback['tab'])) {
-    if ($userAdminFeedback['tab'] === 'dates') {
+    if ($userAdminFeedback['tab'] === 'sync') {
+        $defaultTab = 'sync';
+    } elseif ($userAdminFeedback['tab'] === 'dates') {
         $defaultTab = 'dates';
     } elseif ($userAdminFeedback['tab'] === 'authorization') {
         $defaultTab = 'authorization';
@@ -50,6 +52,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                         class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $defaultTab === 'users' ? 'bg-white text-cresta-navy' : 'bg-white/10 text-slate-200 hover:bg-white/20' ?>">
                         👥 Usuarios y Compradores
                     </button>
+                    <button type="button" id="cfgTabBtnSync" onclick="switchConfigTab('sync')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $defaultTab === 'sync' ? 'bg-white text-cresta-navy' : 'bg-white/10 text-slate-200 hover:bg-white/20' ?>">Sincronizaciones</button>
                     <button type="button" id="cfgTabBtnDates" onclick="switchConfigTab('dates')"
                         class="px-3 py-1.5 rounded-lg text-xs font-bold transition <?= $defaultTab === 'dates' ? 'bg-white text-cresta-navy' : 'bg-white/10 text-slate-200 hover:bg-white/20' ?>">
                         📅 Fechas de Sincronización
@@ -69,13 +72,11 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
         </div>
 
         <div class="p-5 space-y-5 text-xs">
-            <section class="rounded-xl border border-slate-200 dark:border-gray-700 p-4 flex flex-wrap items-center justify-between gap-3">
-                <div><h4 class="font-bold text-sm">Sincronización con Odoo</h4><p>Última sincronización: <?= htmlspecialchars((string)($odooSyncInfo['last_sync'] ?? 'Sin registro')) ?></p></div>
-                <form method="POST" action="?module=config"><input type="hidden" name="action" value="sync_odoo_api"><input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>"><button class="px-4 py-2 rounded-lg bg-cresta-navy text-white font-bold">Sincronizar ahora</button></form>
-                <?php if ($uploadFeedback !== null): ?><p role="status" class="w-full"><?= htmlspecialchars((string)$uploadFeedback['message']) ?></p><?php endif; ?>
-            </section>
-            <?php require __DIR__.'/components/receipt_sync.php'; ?>
-            <?php require __DIR__.'/components/inventory_discovery.php'; ?>
+            <div id="cfgPanelSync" class="space-y-5 <?= $defaultTab === 'sync' ? '' : 'hidden' ?>">
+                <?php require __DIR__.'/components/sync_operations.php'; ?>
+                <?php require __DIR__.'/components/receipt_sync.php'; ?>
+                <?php require __DIR__.'/components/inventory_discovery.php'; ?>
+            </div>
             <?php if ($userAdminFeedback !== null): ?>
                 <div class="p-3.5 rounded-xl border font-semibold <?= !empty($userAdminFeedback['ok'])
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/70 dark:border-emerald-800 dark:text-emerald-300'

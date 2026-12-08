@@ -48,6 +48,7 @@ jobs:
           php tests/report_stage7.php
           php tests/inventory_discovery.php
           php tests/receipt_sync.php
+          php tests/integrated_sync.php
           php tests/receipt_normalizer.php
           php tests/receipt_dashboard.php
           php tests/receipt_trace.php

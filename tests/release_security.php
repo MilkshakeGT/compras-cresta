@@ -8,7 +8,7 @@ $manager=['role'=>'manager','active'=>true];
 $buyer=['role'=>'buyer','active'=>true,'modules'=>['supplier','reports','cycle','spend']];
 $n=0;
 function expect(int $actual,int $expected,string $case):void{global $n;if($actual!==$expected)throw new RuntimeException($case.': '.$actual.' != '.$expected);++$n;}
-foreach(['report_query','report_options','report_export','report_designs','supplier_receipts','receipts_query','sync_receipts','rebuild_receipts','document_history','document_attachment','save_intercompany','save_status_config'] as $action){
+foreach(['report_query','report_options','report_export','report_designs','supplier_receipts','receipts_query','sync_odoo_api','rebuild_odoo_api','sync_receipts','rebuild_receipts','document_history','document_attachment','save_intercompany','save_status_config'] as $action){
  expect(ActionRouter::authorize(null,$action,'POST',$token),401,$action.' anonymous');
  expect(ActionRouter::authorize(['role'=>'manager','active'=>false],$action,'POST',$token),401,$action.' inactive');
  expect(ActionRouter::authorize($manager,$action,'GET',$token),405,$action.' method');
@@ -16,7 +16,7 @@ foreach(['report_query','report_options','report_export','report_designs','suppl
  expect(ActionRouter::authorize($manager,$action,'POST','invalid'),403,$action.' invalid CSRF');
  expect(ActionRouter::authorize($manager,$action,'POST',$token),200,$action.' manager');
 }
-foreach(['receipts_query','sync_receipts','rebuild_receipts','save_intercompany','save_status_config'] as $action)expect(ActionRouter::authorize($buyer,$action,'POST',$token),403,$action.' buyer');
+foreach(['receipts_query','sync_odoo_api','rebuild_odoo_api','sync_receipts','rebuild_receipts','save_intercompany','save_status_config'] as $action)expect(ActionRouter::authorize($buyer,$action,'POST',$token),403,$action.' buyer');
 expect(ActionRouter::authorize($buyer,'receipt_trace','GET'),403,'receipt trace buyer');
 $never=fn()=>throw new LogicException('Unauthorized source read');
 foreach([false,true] as $export){

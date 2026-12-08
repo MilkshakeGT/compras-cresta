@@ -30,9 +30,4 @@ $receiptState=['not_run'=>'Sin ejecutar','running'=>'En curso (o interrumpida)',
     <?php endforeach; ?></p>
     <?php endforeach; ?>
     <?php endif; ?>
-    <form method="POST" action="?module=config" class="flex flex-wrap gap-2">
-        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(),ENT_QUOTES,'UTF-8') ?>">
-        <button name="action" value="sync_receipts" class="px-4 py-2 rounded-lg bg-cresta-navy text-white font-bold">Sincronizar recepciones</button>
-        <button name="action" value="rebuild_receipts" onclick="return confirm('¿Reconstruir el histórico de recepciones? La última publicación válida se conservará ante fallos.')" class="px-4 py-2 rounded-lg border">Reconstruir histórico</button>
-    </form>
 </section>

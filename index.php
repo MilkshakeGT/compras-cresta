@@ -305,7 +305,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($postAction === 'sync_odoo_api') {
+    if (in_array($postAction, ['sync_odoo_api','rebuild_odoo_api'], true)) {
         if (!$isManager) {
             $uploadFeedback = [
                 'ok'      => false,
@@ -313,26 +313,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ];
         } else {
             try {
-                $syncResult = $odooConnector->syncFromOdoo();
+                $syncResult = $odooConnector->syncFromOdoo($postAction === 'rebuild_odoo_api');
 
                 $uploadFeedback = [
-                    'ok'      => true,
+                    'ok'      => !empty($syncResult['ok']) && !empty($syncResult['receipts']['ok']),
                     'message' => $syncResult['message'],
                 ];
             } catch (Throwable $e) {
                 $uploadFeedback = [
                     'ok'      => false,
-                    'message' => 'Error sincronizando Odoo: ' . $e->getMessage(),
+                    'message' => 'No se completó la sincronización. Consulta el estado de las publicaciones y reintenta.',
                 ];
             }
         }
 
+        $userAdminFeedback = $uploadFeedback + ['tab'=>'sync'];
     } elseif (in_array($postAction,['sync_receipts','rebuild_receipts'],true)) {
         try {
             $r=$isManager?$odooConnector->syncReceipts($postAction==='rebuild_receipts'):['ok'=>false,'message'=>'Acceso denegado.'];
-            $userAdminFeedback=['ok'=>$r['ok'],'message'=>$r['message']];
+            $userAdminFeedback=['ok'=>$r['ok'],'message'=>$r['message'],'tab'=>'sync'];
         } catch(Throwable $e) {
-            $userAdminFeedback=['ok'=>false,'message'=>'No se pudo iniciar la sincronización de recepciones.'];
+            $userAdminFeedback=['ok'=>false,'message'=>'No se pudo iniciar la sincronización de recepciones.','tab'=>'sync'];
         }
     } elseif (in_array(
         $postAction,

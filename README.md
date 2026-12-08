@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Pestaña Sincronizaciones y reconstrucción integral
+
+Configuración separa operaciones y diagnóstico de recepciones de Usuarios. Dos acciones Manager POST/CSRF: sincronización habitual de compras y recepciones (respeta configuración incremental vigente) y reconstrucción completa explícita de compras/detalles/relacional dentro de ventana configurada, más histórico visible de recepciones. La completa ignora watermark y cachés previas para construir datos nuevos dentro de transacción de compras; conserva configuración y publicación anterior si falla esa transacción. Recepciones mantienen su publicación y bloqueo independientes. No se garantiza atomicidad conjunta; feedback informa error si cualquiera falla. Cron conserva llamada sin parámetros. Acciones anteriores de recepciones siguen disponibles internamente por compatibilidad. Pruebas de contrato y autorización añadidas; CI, duración real de reconstrucción y validación Devs pendientes. Producción 2.0 intacta.
+
 ## D3.0 — Ajuste visual final del portal antes de liberar 3.0
 
 Se elimina la numeración de Configuración y se garantiza su posición final. Las aplicaciones operativas se numeran automáticamente según el orden del catálogo, antes de aplicar permisos, manteniendo identificadores visuales estables entre perfiles: 01 SLA, 02 Gasto, 03 Proveedores 360°, 04 Constructor de reportes, 05 Recepciones. Los módulos nuevos se incorporan al catálogo y la numeración se calcula sin modificar Configuración. Se conservan iconos, rutas, permisos, diseño y scripts de la versión vigente. Cambio limitado a la vista del portal; CI y comprobación visual en Devs pendientes. Rama productiva 2.0 intacta; 3.0 aún no autorizada.

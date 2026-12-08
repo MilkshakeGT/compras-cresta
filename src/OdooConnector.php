@@ -590,12 +590,12 @@ class OdooConnector
     // =========================================================================
     // SECCIÓN 5: SINCRONIZACIÓN INCREMENTAL DENTRO DEL RANGO CONFIGURADO
     // =========================================================================
-    public function syncFromOdoo(): array
+    public function syncFromOdoo(bool $rebuild = false): array
     {
-        $result=$this->cacheTransaction(fn() => $this->syncFromOdooLocked());
+        $result=$this->cacheTransaction(fn() => $this->syncFromOdooLocked($rebuild));
         if (($result['ok']??false)===true) {
             try {
-                $receipt=$this->syncReceipts();
+                $receipt=$this->syncReceipts($rebuild);
             } catch (Throwable $e) {
                 error_log('Receipt integration failed: '.get_class($e));
                 $receipt=['ok'=>false,'message'=>'Recepciones: actualización no disponible.'];
@@ -638,7 +638,7 @@ class OdooConnector
         catch(Throwable $e){return ['state'=>'unavailable'];}
     }
 
-    private function syncFromOdooLocked(): array
+    private function syncFromOdooLocked(bool $rebuild = false): array
     {
         if (!$this->isConfigured()) {
             throw new RuntimeException('La conexión con Odoo no está configurada en data/odoo.config.php.');
@@ -668,7 +668,7 @@ class OdooConnector
         $utcEnd   = $this->localDateToUtcEnd($dateTo);
 
         $hasExistingCache = file_exists($this->cachePath) && file_exists($this->detailsCachePath);
-        $watermark = (!empty($syncCfg['incremental']) && $hasExistingCache && !empty($syncCfg['last_watermark']))
+        $watermark = (!$rebuild && !empty($syncCfg['incremental']) && $hasExistingCache && !empty($syncCfg['last_watermark']))
             ? (string)$syncCfg['last_watermark']
             : null;
 
@@ -702,7 +702,7 @@ class OdooConnector
 
         $relational = RelationalSnapshot::refresh(
             fn(string $model, array $domain, array $fields): array => $this->searchReadAll($url, $db, $uid, $apiKey, $model, $domain, $fields, 2500, true),
-            $utcStart, $utcEnd, $this->readPublishedJson($this->relationalCachePath)
+            $utcStart, $utcEnd, $rebuild ? null : $this->readPublishedJson($this->relationalCachePath)
         );
         CacheWriter::write($this->relationalCachePath, $relational);
         unset($relational);
@@ -730,10 +730,10 @@ class OdooConnector
             ];
         }
 
-        $existingCache = $hasExistingCache
+        $existingCache = !$rebuild && $hasExistingCache
             ? (json_decode((string)file_get_contents($this->cachePath), true) ?: [])
             : [];
-        $existingDetails = file_exists($this->detailsCachePath)
+        $existingDetails = !$rebuild && file_exists($this->detailsCachePath)
             ? (json_decode((string)file_get_contents($this->detailsCachePath), true) ?: [])
             : [];
 

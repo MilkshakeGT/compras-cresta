@@ -5,7 +5,7 @@ require_once __DIR__.'/../Inventory/ReceiptDashboard.php';
 /** The publisher writes metadata then rows then order_lines, atomically. One open inode per read. */
 final class ReceiptProjectionReader
 {
-    public static function rows(string $dir,array $user): Generator {
+    public static function rows(string $dir,array $user,bool $withOrderLines=false): Generator {
         if(($user['role']??'')!=='manager'||(isset($user['active'])&&!$user['active']))throw new DomainException('Acceso denegado.');
         $h=fopen($dir.'/'.ReceiptDashboard::FILE,'rb');
         if(!$h)throw new RuntimeException('Recepciones no disponibles.');
@@ -44,6 +44,16 @@ final class ReceiptProjectionReader
                 }
             }
             if(!$ended||$started)throw new RuntimeException('Proyección incompleta.');
+            if($withOrderLines){
+                $tail=substr($chunk,$i+1);
+                while(!feof($h)){
+                    $part=fread($h,65536);if($part===false)throw new RuntimeException('Lectura incompleta.');
+                    $tail.=$part;if(strlen($tail)>8388608)throw new RuntimeException('Índice de líneas demasiado extenso.');
+                }
+                $footer=json_decode('{'.ltrim(ltrim($tail),','),true,32,JSON_THROW_ON_ERROR);
+                if(!is_array($footer['order_lines']??null))throw new RuntimeException('Índice de líneas no disponible.');
+                $meta['order_lines']=$footer['order_lines'];
+            }
             return $meta;
         }finally{fclose($h);}
     }

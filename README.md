@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 13: memoria de abastecimiento en Proveedores 360°
+
+Tras sincronización de recepciones en Devs, el endpoint supplier_receipts devolvió REPORT_MEMORY. Se reutiliza lector incremental de Action #89, con lectura opcional del índice de líneas al final del mismo archivo abierto (misma generación); se retienen únicamente siete campos de movimientos pertinentes a la conciliación y conteos. Se conserva el diagnóstico de cobertura, filtros y reglas de cierre. Se amplía prueba de 21730 movimientos bajo 64 MiB para incluir la consulta de abastecimiento. CI y Devs pendientes. No requiere sincronización ni aumento de límites PHP. Producción intacta.
+
 ## D3.0 — Etapa 13: diagnóstico explícito de cobertura de abastecimiento
 
 Dev confirma ubicación correcta Action #91 pero cero OC suplementarias PAMARCO. Se normalizan comparaciones de nombres (mayúsculas y espacios, sin coincidencia difusa) y se muestran conteos por motivo de exclusión: metadatos ausentes, estado, período, divisa, filtros, intercompany y caja chica. Se informa si configuración deshabilita suplemento. No se inventan datos ni se elimina ningún filtro. La causa concreta de P16472 depende de metadatos reales publicados y aún no está confirmada. Pruebas sintéticas añadidas; CI y Devs pendientes. Sin cambios en sincronización ni producción.

@@ -53,7 +53,8 @@ if ($action !== '') {
                 require_once __DIR__.'/src/Services/IntercompanyExclusions.php';
                 $excluded=(new IntercompanyExclusions(__DIR__.'/data'))->names();
                 if($scope!==null&&empty($statusConfigMgr->getConfig()['po_included']['Orden de compra']))$scope=null;
-                $result=SupplierReceiptSummary::build(ReceiptTrace::load(__DIR__.'/data',$currentUser),$q['orders'],$scope,$excluded);
+                require_once __DIR__.'/src/Services/Reports/ReceiptProjectionReader.php';
+                $result=SupplierReceiptSummary::stream(ReceiptProjectionReader::rows(__DIR__.'/data',$currentUser,true),$q['orders'],$scope,$excluded);
                 echo json_encode(['ok'=>true,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
             }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Selección inválida.']);}
             catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Recepciones no disponibles.']);}

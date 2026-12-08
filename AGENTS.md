@@ -10,6 +10,7 @@ Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la ra
 - Entregar archivos completos afectados, identificando altas, modificaciones y bajas.
 
 ## Datos e integración
+- Odoo es fuente de recepciones documentadas, no de existencias físicas. No inferir inventarios ni destino físico a partir de ubicaciones documentales. No penalizar compras fuera del circuito de recepción ni períodos sin cobertura comprobada.
 - Odoo es la única fuente oficial de alimentación objetivo. Preservar sincronización API manual y programada cada 30 minutos.
 - Retirar OneDrive y la importación XLSX únicamente después de resolver dependencias y verificar compatibilidad con las cachés generadas por Odoo.
 - Conservar exportaciones Excel/PDF, configuración de estados, notas y permisos.

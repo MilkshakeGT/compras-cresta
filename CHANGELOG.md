@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 8: alcance operativo confirmado
+
+Odoo documenta recepciones, no existencias físicas: los almacenes descargan en otro ERP no integrado. No calcular disponibilidad, rotación ni saldos de inventario. Destino customer no demuestra entrega directa; conservar como excepción documental sin inferir destino físico. El procedimiento exige ingreso a almacén. Adopción reciente: fecha de inicio de cobertura por circuito aún no confirmada. Materia prima y empaque recibidos en fábrica están fuera del circuito de Compras y Suministros; ausencia de recepción no constituye incumplimiento. No excluir por nombre de comprador de forma fija. Clasificación de aplicabilidad configurable pendiente de definición y validación; desconocidos y períodos sin cobertura no penalizan. Diagnóstico de ocho modelos recibido y revisado; conciliación de casos reales por OC pendiente. Etapa 9 no iniciada. Producción intacta.
+
 ## D3.0 — Etapa 8: diagnóstico de inventarios
 
 Plan restante 8–16 recuperado de la captura del responsable y registrado en docs/PLAN-D3.0.md. Diagnóstico Manager en Configuración, POST con CSRF; consulta Odoo de solo lectura mediante fields_get y search_read limitados de ocho modelos, campos candidatos presentes/ausentes y muestras de operaciones, backorders, devoluciones y vínculos de compra. Descarga JSON local; no almacena evidencia ni credenciales en repositorio, no modifica cron ni cachés. Las muestras no prueban exhaustividad ni reglas de negocio. Pendientes CI, deploy Devs, evidencia de Odoo, conciliación de ejemplos y reglas de recepción antes de etapa 9. Producción intacta.

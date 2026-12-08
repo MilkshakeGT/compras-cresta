@@ -37,4 +37,8 @@ reject(fn()=>$q->execute(['model'=>$po,'fields'=>['password']]));
 reject(fn()=>$q->execute(['model'=>$po,'fields'=>['id','id']]));
 reject(fn()=>$q->execute(['model'=>$po,'fields'=>['id'],'filters'=>[['field'=>'amount_total','op'=>'eq','value'=>'300']]]));
 reject(fn()=>$q->execute(['model'=>'stock.move','fields'=>['id']]));
+$r=$q->execute(['model'=>$ol,'fields'=>['id','price_total'],'sort'=>[['field'=>'price_total','direction'=>'desc']],'limit'=>1,'offset'=>1]);
+check($r['total']===3 && $r['rows'][0]['id']===20 && $r['rows'][0]['cells']['price_total']===100);
+$lean=RelationalSnapshot::validate($snapshot);
+check(count($lean->referencing($ol,'purchase_request_lines',10))===2);
 echo "ReportQuery OK\n";

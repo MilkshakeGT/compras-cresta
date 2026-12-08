@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 6: corrección de respuesta vacía
+
+Action #57 confirmada; portal y constructor visibles en Devs, consulta OC falló con respuesta JSON vacía. Causa exacta sin registro PHP no confirmada. Se reduce memoria: índice inverso opcional, reutilización del índice de validación, retención de claves de orden en vez de todas las columnas y proyección final de la página. Se añade recuperación JSON ante errores fatales PHP cuando el proceso permite shutdown, códigos REPORT_MEMORY/REPORT_TIMEOUT/REPORT_FATAL, diagnóstico HTTP en frontend y pruebas de regresión. No se incrementan límites PHP ni se cambia la fuente de datos. Validación real pendiente; no avanzar a etapa 7. Producción intacta.
+
 ## D3.0 — Etapa 6: constructor visual de reportes
 
 Nueva aplicación exclusiva de Manager, con catálogo generado en servidor, selección y reordenamiento de columnas, filtros AND, orden múltiple y vista previa paginada de 100 filas. Endpoint POST con CSRF y permisos, límite de cuerpo 64 KiB y página máxima 200; lee únicamente la generación relacional válida. No se envía el universo completo al navegador. Fechas UTC, referencias por ID, datos originales sin exclusiones analíticas; sin totales automáticos, persistencia ni exportación del constructor todavía. Cada página puede leer una generación diferente tras sincronización. Action #56 confirmado por el responsable para etapa 5; conciliación real pendiente. Validación de etapa 6 en CI y Devs pendiente. Producción intacta.

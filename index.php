@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+if (($_GET['action'] ?? null) === 'report_query') {
+    require_once __DIR__ . '/src/Services/Reports/ReportResponseGuard.php';
+    ReportResponseGuard::register();
+    ini_set('display_errors','0');
+}
 require_once __DIR__ . '/src/bootstrap.php';
 
 $services = DashboardBootstrap::initialize(__DIR__ . '/data');

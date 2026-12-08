@@ -9,7 +9,7 @@ final class RelationResolver
     private array $rows = [];
     private array $reverse = [];
 
-    public function __construct(array $models)
+    public function __construct(array $models, private bool $indexReverse = true)
     {
         foreach ($models as $model => $rows) {
             $relations = FieldCatalog::relations($model);
@@ -23,7 +23,7 @@ final class RelationResolver
                 $this->rows[$model][$id] = $row;
                 foreach ($relations as $field => [$target, $many]) {
                     foreach (self::ids($row[$field] ?? null, $many) as $related) {
-                        $this->reverse[$model][$field][$related][] = $id;
+                        if ($this->indexReverse) $this->reverse[$model][$field][$related][] = $id;
                     }
                 }
             }
@@ -79,6 +79,11 @@ final class RelationResolver
     public function referencing(string $model, string $field, int $targetId): array
     {
         if (!isset(FieldCatalog::relations($model)[$field])) throw new InvalidArgumentException('Relación no admitida.');
+        if (!$this->indexReverse) {
+            $many = FieldCatalog::relations($model)[$field][1];
+            return array_values(array_filter($this->rows[$model] ?? [], static fn(array $row): bool =>
+                in_array($targetId, self::ids($row[$field] ?? null,$many),true)));
+        }
         return array_map(fn(int $id) => $this->rows[$model][$id], $this->reverse[$model][$field][$targetId] ?? []);
     }
 }

@@ -102,9 +102,13 @@
         el('reportStatus').textContent='Consultando…';el('reportPrev').disabled=true;el('reportNext').disabled=true;
         try{
             const response=await fetch('?action=report_query',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify(query),signal:controller.signal,cache:'no-store',credentials:'same-origin'});
-            const data=await response.json();
+            const raw=await response.text();
+            let data;
+            try { data=JSON.parse(raw); } catch (_) {
+                throw Error('El servidor devolvió una respuesta '+(raw.trim()?'no válida':'vacía')+' (HTTP '+response.status+'). Revisa el registro de errores de PHP.');
+            }
             if(request!==serial)return;
-            if(!response.ok||!data.ok)throw Error(data.error||'Consulta no disponible.');
+            if(!response.ok||!data?.ok)throw Error(data?.error||'Consulta no disponible (HTTP '+response.status+').');
             result=data.result;lastQuery=query;draw(result);el('reportStatus').textContent='Consulta completada.';
         }catch(e){
             if(request!==serial||e.name==='AbortError')return;

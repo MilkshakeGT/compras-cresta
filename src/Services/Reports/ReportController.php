@@ -40,6 +40,7 @@ final class ReportController
         } catch (InvalidArgumentException|JsonException $e) {
             return [400,['ok'=>false,'error'=>'Consulta inválida. Revisa campos, filtros y orden.']];
         } catch (Throwable $e) {
+            error_log('Cresta report_query: '.get_class($e).' peak_bytes='.memory_get_peak_usage(true));
             return [503,['ok'=>false,'error'=>'Datos relacionales no disponibles. Verifica la sincronización con Odoo.']];
         }
     }

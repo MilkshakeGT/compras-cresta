@@ -15,11 +15,10 @@ final class ReportQuery
         if (($user['role'] ?? null)!=='manager' || (array_key_exists('active',$user) && !$user['active'])) {
             throw new DomainException('Consulta interna restringida a Manager.');
         }
-        RelationalSnapshot::validate($snapshot);
+        $this->resolver=RelationalSnapshot::validate($snapshot);
         if (!empty($snapshot['coverage']['stale'])) throw new RuntimeException('Cobertura pendiente de sincronización.');
         $this->models=$snapshot['models'];
         $this->coverage=$snapshot['coverage'];
-        $this->resolver=new RelationResolver($this->models);
     }
 
     /** Filters are ANDed; relation references expose stable IDs, not names as keys. */
@@ -59,13 +58,16 @@ final class ReportQuery
             if (!in_array($s['direction']??null,['asc','desc'],true)) throw new InvalidArgumentException('Dirección inválida.');
         }
         $matches=[]; $missing=0;
+        $sortFields=array_fill_keys(array_column($sort,'field'),true);
+        $total=0;
         foreach ($this->models[$model] as $row) {
             $values=[];
             foreach ($paths as $path=>$def) $values[$path]=$this->value($row,$def,$missing);
             foreach ($filters as $f) {
                 if (!self::matches($values[$f['field']],$f['op'],$f['value']??null)) continue 2;
             }
-            $matches[]=['id'=>$row['id'],'values'=>$values];
+            $total++;
+            $matches[]=['id'=>$row['id'],'values'=>array_intersect_key($values,$sortFields)];
         }
         usort($matches,static function(array $a,array $b) use ($sort): int {
             foreach ($sort as $s) {
@@ -79,10 +81,11 @@ final class ReportQuery
             }
             return $a['id']<=>$b['id'];
         });
-        $total=count($matches);
-        $rows=array_map(static function(array $r) use ($fields): array {
+        $rows=array_map(function(array $r) use ($fields,$paths,$model): array {
             $cells=[];
-            foreach ($fields as $f) $cells[$f]=$r['values'][$f];
+            $root=$this->resolver->get($model,$r['id']);
+            $ignored=0;
+            foreach ($fields as $f) $cells[$f]=$this->value($root,$paths[$f],$ignored);
             return ['id'=>$r['id'],'cells'=>$cells];
         },array_slice($matches,$offset,$limit));
         return ['model'=>$model,'fields'=>$fields,'rows'=>$rows,'total'=>$total,'offset'=>$offset,'limit'=>$limit,

@@ -83,7 +83,7 @@ final class RelationalSnapshot
         return array_values($result);
     }
 
-    public static function validate(array $payload): void
+    public static function validate(array $payload): RelationResolver
     {
         if (($payload['source']??null)!=='odoo_api' || ($payload['schema_v']??null)!==1 || !is_array($payload['coverage']??null) || !is_array($payload['models']??null)) throw new RuntimeException('Caché relacional inválida.');
         foreach (self::MODELS as $model=>$fields) {
@@ -92,12 +92,13 @@ final class RelationalSnapshot
                 if (!is_array($row) || array_diff($fields,array_keys($row))) throw new RuntimeException('Campos relacionales incompletos.');
             }
         }
-        $resolver = new RelationResolver($payload['models']);
+        $resolver = new RelationResolver($payload['models'], false);
         foreach (['purchase.request.line'=>'request_id','purchase.order.line'=>'order_id'] as $model=>$field) {
             foreach ($payload['models'][$model] as $row) {
                 $relation = $resolver->related($model,$row['id'],$field);
                 if (count($relation['rows'])!==1 || $relation['missing_ids']) throw new RuntimeException('Línea sin documento padre en caché relacional.');
             }
         }
+        return $resolver;
     }
 }

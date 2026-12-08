@@ -43,3 +43,7 @@ jobs:
           node tests/custom_range.js
           php tests/report_query.php
           php tests/report_controller.php
+          set +e
+          response=$(php -d display_errors=0 tests/report_response_guard.php 2>/dev/null)
+          set -e
+          printf '%s' "$response" | php -r '$r=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR); if (($r["code"]??null)!=="REPORT_FATAL") exit(1);'

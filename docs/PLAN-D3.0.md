@@ -101,3 +101,8 @@ Tras validación visual de búsqueda por botas en Devs (37 documentos: 10 PR, 6 
 ## D3.0 — Etapa 12: OC exacta presente en su categoría
 
 Evidencia Devs Action #80: P16472 figuraba en PR y dos recepciones, pero no como OC propia. El modo documental conserva búsqueda de relacionados aunque exista coincidencia exacta y añade cabecera autorizada aunque no tenga líneas. Para Manager, una OC exacta comprobada por ID en la proyección de recepciones se incorpora si falta en compras; no se usa fecha de recepción como fecha OC. Próxima sincronización incluye date_order Guatemala; proyección anterior deja fecha vacía. La fila de respaldo no garantiza detalle de compras fuera de cobertura; se conserva control de permisos y modal existente. Coincidencia exacta única abre detalle y conserva listado relacionado debajo. Sin cambios de cron ni indicadores. CI y Devs pendientes.
+
+
+## D3.0 — Etapa 12: restaurar alineación del buscador documental
+
+Captura Devs posterior a Action #81 confirma cuatro documentos para P16472 (1 PR, 1 OC, 2 recepciones), pero revela regresión de encabezado de ocho columnas frente a nueve celdas. Se restaura Solicitante y se genera colgroup y encabezado desde una sola definición de nueve columnas con anchos que suman 100%. Se añade prueba de contrato de estructura y orden. Corrección exclusivamente visual; sin cambios de lógica, datos, sincronización o permisos. CI y validación visual Devs pendientes.

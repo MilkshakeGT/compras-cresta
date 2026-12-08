@@ -18,3 +18,15 @@ assert.doesNotMatch(js,/whitespace-nowrap">\$\{docLinkHtml\}/);
 console.log('Global search contract: 8 assertions passed');
 
 assert.match(js,/rec\.linked_orders/);
+
+const layout=view.match(/\$globalSearchColumns = \[([^\]]+)\]/);
+assert.ok(layout,'Document column schema must exist');
+const cols=[...layout[1].matchAll(/'([^']+)'\s*=>\s*(\d+)/g)].map(m=>[m[1],Number(m[2])]);
+assert.deepEqual(cols.map(c=>c[0]),['Tipo','Solicitud PR','Orden OC','Recepción','Fecha documental','Comprador','Solicitante','Sociedad','Proveedor']);
+assert.equal(cols.reduce((s,c)=>s+c[1],0),100);
+assert.match(view,/foreach\(\$globalSearchColumns as \$width\)/);
+assert.match(view,/foreach\(array_keys\(\$globalSearchColumns\) as \$label\)/);
+assert.match(js,/cell\(tr,globalDocumentDate\(r\.fecha\)\);cell\(tr,r\.comprador\);cell\(tr,r\.solicitante\);cell\(tr,r\.sociedad\);cell\(tr,r\.proveedor\);/);
+assert.match(js,/cell\.colSpan=9/);
+assert.match(js,/c\.colSpan=9/);
+console.log('Global search layout: 9 columns, 100% width');

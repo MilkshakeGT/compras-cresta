@@ -111,3 +111,8 @@ Captura Devs posterior a Action #81 confirma cuatro documentos para P16472 (1 PR
 ## D3.0 — Etapa 12: detalle OC bajo demanda
 
 Evidencia Devs posterior a Action #82: búsqueda P16472 correcta, modal OC no encontrado; PR y recepciones operativos. Si el detalle habitual no encuentra OC, Manager puede recuperar cabecera exacta y líneas completas mediante API Odoo de solo lectura, sin modificar cachés ni cobertura analítica. Se verifica unicidad y vínculo por ID, importes y moneda reales; fecha Guatemala. Se reutiliza modal/exportación y sección de recepciones. Historial y edición de notas deshabilitados para respaldo directo hasta homologar su autorización; compradores conservan controles existentes. Prueba sintética añadida; CI y Devs pendientes. No requiere sincronización. Producción intacta.
+
+
+## D3.0 — Etapa 12: restauración de atribución y corrección Action #83
+
+Action #83 falló en tests/receipt_order_detail.php línea 13. Comparación con commit validado 158ff46 identifica regresión por árbol base anterior en la publicación 1a25fb0: ReceiptOrderAttribution y su prueba perdieron requested_by/requester. Se restauran ambos archivos íntegros desde 158ff46 sobre el árbol vigente 3443432, se separan las aserciones de detalle y se añade verificación de adquisición de solicitante durante sincronización. Se conservan las correcciones posteriores de búsqueda, columnas y detalle OC. No se relajan las pruebas ni se cambian permisos o cron. CI y Devs pendientes; sincronización incremental necesaria para recuperar solicitantes si la proyección fue regenerada durante la regresión. Producción no modificada.

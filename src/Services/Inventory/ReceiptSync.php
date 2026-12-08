@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/ReceiptSnapshot.php';
 require_once __DIR__.'/ReceiptNormalizer.php';
 require_once __DIR__.'/ReceiptDashboard.php';
+require_once __DIR__.'/ReceiptOrderAttribution.php';
 require_once __DIR__.'/../../CacheWriter.php';
 
 /** Independent lock and atomic publication; purchases remain published if this fails. */
@@ -49,6 +50,8 @@ final class ReceiptSync
                 $payload['normalized']=(new ReceiptNormalizer())->normalize($payload);
                 $payload['meta']['normalization']=$payload['normalized']['summary'];
                 $meta=$payload['meta'];
+                $phase='order_attribution';
+                $payload['order_attribution']=ReceiptOrderAttribution::collect($payload['models']['purchase.order'],$read);
                 $phase='publish_raw';
                 CacheWriter::write($path,$payload);
                 $phase='publish_dashboard';

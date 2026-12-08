@@ -22,7 +22,7 @@ final class ReceiptDashboard
             $type=$m['stock.picking.type'][self::id($p['picking_type_id']??null)??0]??[];
             $done=self::local($e['date_done_utc']);$planned=self::local($p['scheduled_date']??null);$created=self::local($p['create_date']??$move['create_date']??null);
             $date=$e['kind']==='receipt'||$e['kind']==='return'?$done:($done??$planned??$created);
-            yield ['move_id'=>$e['move_id'],'picking_id'=>$e['picking_id'],'document'=>$p['name']??'','order_id'=>$e['order_id'],'order'=>$o['name']??'','line_id'=>$e['line_id'],'product'=>self::label($move['product_id']),'supplier'=>self::label($p['partner_id']??null),'warehouse'=>self::label($type['warehouse_id']??null),'kind'=>$e['kind'],'issue'=>$e['issue'],'date'=>$date,'date_basis'=>$date===null?'none':($date===$done?'done':($date===$planned?'scheduled':'created')),'quantity'=>$e['qty_purchase_uom'],'original'=>$e['qty_original'],'uom'=>$m['uom.uom'][$e['purchase_uom']??0]['name']??'','original_uom'=>$m['uom.uom'][$e['uom_original']??0]['name']??'','ordered'=>$l['ordered']??null,'gross'=>$l['gross']??null,'returned'=>$l['returned']??null,'net'=>$l['net']??null,'odoo_received'=>$l['odoo_received']??null,'reconciliation'=>$l['reconciliation']??null,'documentary_status'=>$l['documentary_status']??null,'location_exception'=>$e['customer_destination_exception'],'origin'=>self::label($move['location_id']),'destination'=>self::label($move['location_dest_id']),'backorder_id'=>$e['backorder_id'],'return_move_id'=>$e['origin_returned_move_id']];
+            yield ['move_id'=>$e['move_id'],'picking_id'=>$e['picking_id'],'document'=>$p['name']??'','order_id'=>$e['order_id'],'order'=>$o['name']??'','line_id'=>$e['line_id'],'product'=>self::label($move['product_id']),'buyer'=>$s['order_attribution'][$e['order_id']??0]['buyer']??'Sin atribución','society'=>$s['order_attribution'][$e['order_id']??0]['society']??'Sin atribución','attribution_source'=>$s['order_attribution'][$e['order_id']??0]['source']??'unlinked','supplier'=>$s['order_attribution'][$e['order_id']??0]['supplier']??'','document_partner'=>self::label($p['partner_id']??null),'warehouse'=>self::label($type['warehouse_id']??null),'kind'=>$e['kind'],'issue'=>$e['issue'],'date'=>$date,'date_basis'=>$date===null?'none':($date===$done?'done':($date===$planned?'scheduled':'created')),'quantity'=>$e['qty_purchase_uom'],'original'=>$e['qty_original'],'uom'=>$m['uom.uom'][$e['purchase_uom']??0]['name']??'','original_uom'=>$m['uom.uom'][$e['uom_original']??0]['name']??'','ordered'=>$l['ordered']??null,'gross'=>$l['gross']??null,'returned'=>$l['returned']??null,'net'=>$l['net']??null,'odoo_received'=>$l['odoo_received']??null,'reconciliation'=>$l['reconciliation']??null,'documentary_status'=>$l['documentary_status']??null,'location_exception'=>$e['customer_destination_exception'],'origin'=>self::label($move['location_id']),'destination'=>self::label($move['location_dest_id']),'backorder_id'=>$e['backorder_id'],'return_move_id'=>$e['origin_returned_move_id']];
         }
     }
 
@@ -39,7 +39,7 @@ final class ReceiptDashboard
             $write=static function(string $value)use($h):void{
                 if(fwrite($h,$value)!==strlen($value))throw new RuntimeException('Escritura incompleta.');
             };
-            $header=json_encode(['source'=>'odoo_api','schema_v'=>1,'published_at_utc'=>$s['meta']['published_at_utc']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+            $header=json_encode(['source'=>'odoo_api','schema_v'=>2,'published_at_utc'=>$s['meta']['published_at_utc']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
             $write(substr($header,0,-1).',"rows":[');
             $first=true;
             foreach(self::projectedRows($s) as $row){
@@ -77,10 +77,11 @@ final class ReceiptDashboard
         $offset=$q['offset']??0;if(!is_int($offset)||$offset<0)throw new InvalidArgumentException();
         $export=$q['export']??false;if(!is_bool($export))throw new InvalidArgumentException();
         $undated=$q['undated']??false;if(!is_bool($undated))throw new InvalidArgumentException();
-        $owners=self::owners($payload['rows'],$main);$options=[];$rows=[];$counts=[];$months=[];$docs=[];$orders=[];$total=0;$exceptions=0;
+        $owners=($payload['schema_v']??1)===2?[]:self::owners($payload['rows'],$main);$options=[];$rows=[];$counts=[];$months=[];$docs=[];$orders=[];$total=0;$exceptions=0;$pendingExceptions=0;$otherExceptions=0;$detailTotal=0;
+        $drill=$q['drill']??'';if(!in_array($drill,['','receipt','return','pending','cancelled','unresolved','documents','orders','exception_done','exception_pending','exception_other'],true))throw new InvalidArgumentException();
         foreach($payload['rows'] as $row){
-            $row['buyer']=($owners[$row['order']]['comprador']??'')?:'Sin atribución';
-            $row['society']=($owners[$row['order']]['sociedad']??'')?:'Sin atribución';
+            $row['buyer']=$row['buyer']??(($owners[$row['order']]['comprador']??'')?:'Sin atribución');
+            $row['society']=$row['society']??(($owners[$row['order']]['sociedad']??'')?:'Sin atribución');
             foreach($fields as $k){$v=$row[$k]??'';if($v!=='')$options[$k][$v]=true;}
             $day=substr($row['date']??'',0,10);
             if($day===''?!$undated:($day<$from||$day>$to))continue;
@@ -89,18 +90,31 @@ final class ReceiptDashboard
             if($day!==''){$month=substr($day,0,7);$months[$month][$row['kind']]=($months[$month][$row['kind']]??0)+1;}
             if($row['picking_id']!==null)$docs[$row['picking_id']]=true;
             if($row['order_id']!==null)$orders[$row['order_id']]=true;
-            if($row['location_exception'])$exceptions++;
-            if($export||($total>=$offset&&count($rows)<100))$rows[]=$row;
+            if($row['location_exception']){
+                if($row['kind']==='receipt')$exceptions++;
+                elseif($row['kind']==='pending')$pendingExceptions++;
+                else $otherExceptions++;
+            }
             $total++;
+            $match=match($drill){
+                ''=>true,'documents'=>$row['picking_id']!==null,'orders'=>$row['order_id']!==null,
+                'exception_done'=>$row['location_exception']&&$row['kind']==='receipt',
+                'exception_pending'=>$row['location_exception']&&$row['kind']==='pending',
+                'exception_other'=>$row['location_exception']&&!in_array($row['kind'],['receipt','pending'],true),
+                default=>$row['kind']===$drill
+            };
+            if(!$match)continue;
+            if($export||($detailTotal>=$offset&&count($rows)<25))$rows[]=$row;
+            $detailTotal++;
         }
         foreach($options as &$v){$v=array_map('strval',array_keys($v));sort($v,SORT_NATURAL|SORT_FLAG_CASE);}unset($v);ksort($months);
-        return ['published_at'=>self::local($payload['published_at_utc']),'total'=>$total,'counts'=>$counts,'months'=>$months,'documents'=>count($docs),'orders'=>count($orders),'exceptions'=>$exceptions,'rows'=>$rows,'options'=>$options,'attribution_available'=>!empty($main['spend_records'])];
+        return ['published_at'=>self::local($payload['published_at_utc']),'total'=>$detailTotal,'base_total'=>$total,'counts'=>$counts,'months'=>$months,'documents'=>count($docs),'orders'=>count($orders),'exceptions'=>$exceptions,'pending_exceptions'=>$pendingExceptions,'other_exceptions'=>$otherExceptions,'rows'=>$rows,'options'=>$options,'attribution_available'=>($payload['schema_v']??1)===2||!empty($main['spend_records']),'direct_attribution'=>($payload['schema_v']??1)===2];
     }
     public static function query(string $dir,array $q,array $user): array {
         if(($user['role']??null)!=='manager'||(isset($user['active'])&&!$user['active']))throw new DomainException();
         $raw=file_get_contents($dir.'/'.self::FILE);$payload=json_decode($raw,true,512,JSON_THROW_ON_ERROR);unset($raw);
-        if(($payload['source']??null)!=='odoo_api'||($payload['schema_v']??null)!==1||!is_array($payload['rows']??null))throw new RuntimeException();
-        try{$main=(new CacheRepository($dir.'/cache.json',$dir.'/details_cache.json'))->readReportOwners(true);}catch(Throwable $e){$main=[];}
+        if(($payload['source']??null)!=='odoo_api'||!in_array($payload['schema_v']??null,[1,2],true)||!is_array($payload['rows']??null))throw new RuntimeException();
+        $main=[];if($payload['schema_v']===1)try{$main=(new CacheRepository($dir.'/cache.json',$dir.'/details_cache.json'))->readReportOwners(true);}catch(Throwable $e){$main=[];}
         return self::filter($payload,$main,$q);
     }
 }

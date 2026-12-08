@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 11: mejoras de atribución e interfaz
+
+Dev confirma módulo operativo tras corrección HTTP 500. Atribución por ID de OC y PR vinculada sin rango de compras, con precedencia PR comprador/sociedad tal como integración existente y proveedor OC separado del tercero de recepción. PR inaccesible queda sin atribución. Proyección v2 mantiene lectura v1 hasta próxima sincronización. Excepciones de ubicación separadas en efectivas, pendientes y otras; tarjetas filtran detalle sin cambiar indicadores base. Encabezado compacto, 25 filas, columnas esenciales, detalle local del movimiento y Excel completo de la selección; colores corporativos. PDF identifica alcance base y selección. Manager únicamente; no cambia reglas de cumplimiento, cron ni producción. Pruebas CI y Devs pendientes; persistencia, fuentes ZIP y conciliación complementaria pendientes.
+
 ## D3.0 — Etapa 11: reducción de memoria de publicación
 
 Action #70 aprobada; primer intento de sincronización posterior al deploy devolvió HTTP 500. Causa exacta no confirmada sin log PHP. Se elimina materialización simultánea de toda la proyección y su JSON; se publica primero la caché normalizada y después se escribe la proyección por fila en archivo temporal con reemplazo atómico. Se agrega diagnóstico de fase y código de fatal PHP cuando el shutdown puede ejecutarse. No se modifica límite PHP ni fórmula. Pruebas de publicación de proyección añadidas; CI y validación Devs pendientes. Producción intacta.

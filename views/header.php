@@ -28,6 +28,7 @@
         <!-- =================================================================
              SECCIÓN 2: BARRA DE FILTROS COMPACTA Y RESPONSIVA (MÓVIL + DESKTOP)
              ================================================================= -->
+        <?php if ($activeModule==='receipts') require __DIR__.'/components/receipt_filters.php'; ?>
         <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?>
         <div class="pt-1.5 border-t border-slate-100 dark:border-gray-800 flex flex-nowrap sm:flex-wrap items-center gap-1.5 text-[11px] overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
             <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?>                            <!-- Descargar PDF -->

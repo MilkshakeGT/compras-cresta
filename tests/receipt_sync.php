@@ -9,7 +9,7 @@ $models['stock.move']=[row('stock.move',1,['purchase_line_id'=>[10,'L'],'picking
 $models['stock.move.line']=[row('stock.move.line',30,['move_id'=>[1,'M']])];
 $models['stock.picking']=[row('stock.picking',20),row('stock.picking',21,['return_id'=>[20,'P']])];
 $models['purchase.order.line']=[row('purchase.order.line',10,['order_id'=>[40,'OC']])];
-$models['purchase.order']=[row('purchase.order',40)];
+$models['purchase.order']=[array_replace(row('purchase.order',40),['request_id'=>false,'follower_id'=>[1,'Ana'],'user_id'=>false,'company_select'=>[1,'Sociedad'],'partner_id'=>[1,'Proveedor']])];
 $read=function($model,$domain,$fields)use(&$models){
     $rows=$models[$model];
     foreach($domain as $term){

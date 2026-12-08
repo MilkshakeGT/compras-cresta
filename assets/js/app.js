@@ -244,6 +244,43 @@ function updateCurrencyButtons() {
     btnU.className = activeCurrency === 'USD' ? activeCls : inactiveCls;
 }
 
+// Fechas civiles de Guatemala: no convertir a UTC ni truncar al mes.
+function validCivilDate(value) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const d = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === value;
+}
+function validCustomRange(from, to) {
+    return validCivilDate(from) && validCivilDate(to) && from <= to;
+}
+function customRange() {
+    return [document.getElementById('filterDateFrom').value, document.getElementById('filterDateTo').value];
+}
+function filterCivilRange(records, from, to) {
+    if (!validCustomRange(from,to)) return [];
+    return records.filter(r => validCivilDate(r.fecha) && r.fecha >= from && r.fecha <= to);
+}
+function customMonths() {
+    const [from,to] = customRange();
+    if (!validCustomRange(from,to)) return [];
+    return RAW_DATA.filters.meses.filter(m => m >= from.slice(0,7) && m <= to.slice(0,7));
+}
+function rangeAwareRows(records) {
+    return periodMode === 'custom' ? filterByActivePeriod(records) : records;
+}
+function rangeAwareMonths(months) {
+    return periodMode === 'custom' ? customMonths() : months;
+}
+function applyCustomRange() {
+    const [from,to] = customRange();
+    const error = document.getElementById('customRangeError');
+    if (!validCustomRange(from,to)) {
+        error.textContent = 'Indique fechas válidas; Desde no puede superar Hasta.';
+        return;
+    }
+    error.textContent = '';
+    renderDashboard();
+}
 function setPeriodMode(mode) {
     periodMode = mode;
     updatePeriodButtons();
@@ -255,6 +292,7 @@ function updatePeriodButtons() {
     const btnQ = document.getElementById('btnModeQuarter');
     const btnCQ = document.getElementById('btnModeCompareQ');
     const btnY = document.getElementById('btnModeYTD');
+    const btnR = document.getElementById('btnModeCustom');
 
     const selYear = document.getElementById('filterYear');
     const selMes = document.getElementById('filterMes');
@@ -271,6 +309,8 @@ function updatePeriodButtons() {
     btnQ.className = periodMode === 'quarter' ? activeCls : inactiveCls;
     btnCQ.className = periodMode === 'compare_q' ? activeCls : inactiveCls;
     btnY.className = periodMode === 'ytd' ? activeCls : inactiveCls;
+    btnR.className = periodMode === 'custom' ? activeCls : inactiveCls;
+    document.getElementById('customRangeControls').classList.toggle('hidden', periodMode !== 'custom');
 
     selYear.classList.add('hidden');
     selMes.classList.add('hidden');
@@ -280,7 +320,9 @@ function updatePeriodButtons() {
     spendCompQSec?.classList.add('hidden');
     supCompQSec?.classList.add('hidden');
 
-    if (periodMode === 'compare_q') {
+    if (periodMode === 'custom') {
+        return;
+    } else if (periodMode === 'compare_q') {
         compQBox.classList.remove('hidden');
         compQSec?.classList.remove('hidden');
         spendCompQSec?.classList.remove('hidden');
@@ -378,6 +420,12 @@ function initFilters() {
     selYear.value = latestYear;
 
     populateYearPeriodOptions(latestYear);
+    const months = [...RAW_DATA.filters.meses].sort();
+    const first = months[0] || latestYear + '-01';
+    const last = months.at(-1) || latestYear + '-12';
+    document.getElementById('filterDateFrom').value = first + '-01';
+    const [y,m] = last.split('-').map(Number);
+    document.getElementById('filterDateTo').value = last + '-' + String(new Date(Date.UTC(y,m,0)).getUTCDate()).padStart(2,'0');
     populateAllCompareQuarters();
 
     RAW_DATA.filters.sociedades.forEach(s => {
@@ -504,6 +552,7 @@ function getMaxYmForYearQuarter(yq) {
 }
 
 function getMaxYmForCurrentSelection() {
+    if (periodMode === 'custom') return customRange()[1].slice(0,7);
     const year = document.getElementById('filterYear').value;
     if (periodMode === 'compare_q') {
         return getMaxYmForYearQuarter(document.getElementById('filterCompareQ1').value);
@@ -515,6 +564,7 @@ function getMaxYmForCurrentSelection() {
 }
 
 function filterByActivePeriod(records) {
+    if (periodMode === 'custom') return filterCivilRange(records, ...customRange());
     const year = document.getElementById('filterYear').value;
     if (periodMode === 'compare_q') {
         return filterRecordsByYearQuarter(records, document.getElementById('filterCompareQ1').value);
@@ -531,6 +581,7 @@ function filterByActivePeriod(records) {
 }
 
 function getActivePeriodLabel() {
+    if (periodMode === 'custom') return customRange().join(' a ');
     const year = document.getElementById('filterYear').value;
     if (periodMode === 'compare_q') {
         return `${formatYearQuarterShort(document.getElementById('filterCompareQ1').value)} vs ${formatYearQuarterShort(document.getElementById('filterCompareQ2').value)}`;
@@ -550,6 +601,7 @@ function getActivePeriodLabel() {
 function renderDashboard() {
     if (typeof syncSearchableFilters === 'function') syncSearchableFilters();
     if (!['cycle','spend','supplier'].includes(CRESTA_MODULE)) return;
+    if (periodMode === 'custom' && !validCustomRange(...customRange())) return;
     saveModuleFilters();
     if (mainTab === 'cycle') {
         renderCycleView();
@@ -560,7 +612,7 @@ function renderDashboard() {
     }
 }
 
-const MODULE_FILTER_IDS = ['filterYear','filterMes','filterQuarter','filterCompareQ1','filterCompareQ2','filterSociedad','filterComprador','filterSolicitante','filterProveedor','sup360Selector','chkExcludePettyCash'];
+const MODULE_FILTER_IDS = ['filterDateFrom','filterDateTo','filterYear','filterMes','filterQuarter','filterCompareQ1','filterCompareQ2','filterSociedad','filterComprador','filterSolicitante','filterProveedor','sup360Selector','chkExcludePettyCash'];
 function moduleFilterKey() {
     return 'cresta.filters.' + JSON.stringify([RAW_DATA.user_context?.username || '', CRESTA_MODULE]);
 }
@@ -582,12 +634,13 @@ function restoreModuleFilters() {
             const el = document.getElementById(id);
             if (!el || !Object.hasOwn(values,id) || el.disabled) return;
             if (el.type === 'checkbox') el.checked = values[id] === true;
-            else if (Array.from(el.options).some(o => o.value === values[id])) el.value = values[id];
+            else if (el.type === 'date' && validCivilDate(values[id])) el.value = values[id];
+            else if (el.options && Array.from(el.options).some(o => o.value === values[id])) el.value = values[id];
         };
         restore('filterYear');
         populateYearPeriodOptions(document.getElementById('filterYear').value);
         MODULE_FILTER_IDS.filter(id => id !== 'filterYear').forEach(restore);
-        if (['month','quarter','compare_q','ytd'].includes(state.periodMode)) periodMode = state.periodMode;
+        if (['month','quarter','compare_q','ytd','custom'].includes(state.periodMode) && (state.periodMode !== 'custom' || validCustomRange(...customRange()))) periodMode = state.periodMode;
         if (['GTQ','USD'].includes(state.activeCurrency)) activeCurrency = state.activeCurrency;
     } catch (_) {}
     if (CRESTA_MODULE === 'supplier') {

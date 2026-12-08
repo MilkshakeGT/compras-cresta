@@ -40,3 +40,4 @@ jobs:
           php tests/relation_resolver.php
           php tests/relational_snapshot.php
           php tests/relational_refresh.php
+          node tests/custom_range.js

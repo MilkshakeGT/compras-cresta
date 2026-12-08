@@ -61,6 +61,13 @@
                 </button>
             </div>
 
+            <button id="btnModeCustom" type="button" onclick="setPeriodMode('custom')" class="px-2 py-1 rounded font-bold shrink-0">Rango</button>
+            <div id="customRangeControls" class="hidden flex items-center gap-1.5 shrink-0">
+                <label>Desde <input type="date" id="filterDateFrom" class="bg-white dark:bg-gray-800 border rounded px-1 py-1"></label>
+                <label>Hasta <input type="date" id="filterDateTo" class="bg-white dark:bg-gray-800 border rounded px-1 py-1"></label>
+                <button type="button" onclick="applyCustomRange()" class="bg-cresta-navy text-white rounded px-2 py-1">Aplicar</button>
+                <span id="customRangeError" role="alert" class="text-red-600 dark:text-red-300"></span>
+            </div>
             <select id="filterMes" onchange="renderDashboard()"
                 class="bg-white dark:bg-gray-800 border border-slate-300 dark:border-gray-700 text-slate-800 dark:text-gray-100 rounded-md px-2 py-1 font-medium shrink-0">
             </select>

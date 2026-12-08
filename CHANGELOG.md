@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 4: rango personalizado de fechas
+
+Modo Rango en SLA, Gasto y Proveedores 360°. Fechas civiles inclusivas por creación PR/OC y líneas, selección por módulo y usuario en sesión; admite cruces de mes y año. No modifica ventana de importación, cron, búsqueda global ni permisos. Gráficas y tabla mensual acotadas al rango; benchmark global SLA no disponible en modo personalizado al no existir agregado diario autorizado. Validación técnica en GitHub Actions y validación funcional en staging pendientes. Producción 2.0 intacta.
+
 ## D3.0 — Etapa 3, integración relacional incremental (2026-12-08)
 
 Base autorizada: `68d62141a149993efcdf3770c487a3ef4e8a179e`. Producción 2.0 permanece intacta. Se incorpora un catálogo técnico, resolución por ID y una caché privada `odoo_relational.json` de esquema 1, publicada con la generación existente. Incluye cuatro modelos de compras; inventario no cargado. Los cambios de ventana invalidan la lectura relacional hasta sincronizar. No existe endpoint público ni cambio de permisos. La carga inicial reconstruye el universo de la ventana; las siguientes sincronizaciones concilian manifiestos de ID y write_date y descargan registros nuevos o modificados. Los campos calculados sin cambios de write_date y el rendimiento real requieren validación en staging; no se autoriza uso productivo. La publicación conjunta no equivale a una transacción de lectura en Odoo. Las tres pruebas relacionales se ejecutaron satisfactoriamente en la revisión previa a publicación. La regresión completa requiere mbstring. Se añade un workflow exclusivo de D3.0 que conserva las pruebas de D2.0 e incorpora las tres pruebas relacionales. Prueba real, cobertura multisociedad y conciliación pendientes. Pendiente de publicación y validación en GitHub Actions. OTIF y tiempos de entrega excluidos.

@@ -44,7 +44,7 @@ function setQuincenaChartMode(mode) {
         btnDist.className = mode === 'buckets'    ? activeCls : inactiveCls;
     }
 
-    const entityRecords = filterByEntity(RAW_DATA.records);
+    const entityRecords = rangeAwareRows(filterByEntity(RAW_DATA.records));
     const maxYm = getMaxYmForCurrentSelection();
     renderChartQuincenas(entityRecords, maxYm);
 }
@@ -120,7 +120,7 @@ function renderCycleView() {
     const selectedQ = document.getElementById('filterQuarter').value;
     const selectedComp = document.getElementById('filterComprador').value;
 
-    const entityRecords = filterByEntity(RAW_DATA.records);
+    const entityRecords = rangeAwareRows(filterByEntity(RAW_DATA.records));
     const currentRecords = filterByActivePeriod(entityRecords);
     const currentStats = calcKpiStats(currentRecords);
     const maxYm = getMaxYmForCurrentSelection();
@@ -155,6 +155,8 @@ function renderCycleView() {
         const yq1 = document.getElementById('filterCompareQ1').value;
         const diffVol = currentStats.totalValidas - prevCompData.stats.totalValidas;
         document.getElementById('kpi1Badge').textContent = `${formatYearQuarterShort(yq1)} (${diffVol >= 0 ? '+' : ''}${diffVol})`;
+    } else if (periodMode === 'custom') {
+        document.getElementById('kpi1Badge').textContent = getActivePeriodLabel();
     } else if (periodMode === 'ytd') {
         document.getElementById('kpi1Badge').textContent = `YTD ${selectedYear}`;
     } else if (periodMode === 'quarter') {
@@ -491,7 +493,7 @@ function renderChartQuincenas(entityRecords, maxYm) {
 }
 
 function renderChartCiclo(entityRecords, maxYm) {
-    const meses = RAW_DATA.filters.meses.filter(m => m <= maxYm).slice(-6);
+    const meses = rangeAwareMonths(RAW_DATA.filters.meses.filter(m => m <= maxYm).slice(-6));
     const labels = meses.map(formatYm);
     const dAprobSol = [], dComprador = [], dAprobSap = [];
 
@@ -861,11 +863,11 @@ function renderChartAprobadoresOc() {
 
 function renderChartCompradorTrend(maxYm, selectedComp, selectedYear) {
     const selectedSoc = document.getElementById('filterSociedad').value;
-    const socRecords = filterBySociedadOnly(RAW_DATA.records)
+    const socRecords = rangeAwareRows(filterBySociedadOnly(RAW_DATA.records))
         .filter(r => !isCycleRecordExcluded(r) && r.aprobada && r.tiene_oc_odoo && r.d_comprador !== null);
 
     const allMesesUpTo = RAW_DATA.filters.meses.filter(m => m <= maxYm);
-    const meses = (periodMode === 'ytd' || periodMode === 'quarter' || periodMode === 'compare_q')
+    const meses = periodMode === 'custom' ? customMonths() : (periodMode === 'ytd' || periodMode === 'quarter' || periodMode === 'compare_q')
         ? allMesesUpTo.filter(m => m.startsWith(`${selectedYear}-`))
         : allMesesUpTo.slice(-6);
 
@@ -879,6 +881,7 @@ function renderChartCompradorTrend(maxYm, selectedComp, selectedYear) {
     if (charts.compTrend) charts.compTrend.destroy();
 
     const getTeamBenchmarkForMonth = (m) => {
+        if (periodMode === 'custom') return null; // Sin benchmark global diario autorizado.
         if (RAW_DATA.team_avg_by_month) {
             const socBucket = RAW_DATA.team_avg_by_month[selectedSoc] || RAW_DATA.team_avg_by_month['ALL'] || {};
             return socBucket[m] !== undefined ? socBucket[m] : null;
@@ -1045,14 +1048,14 @@ function renderChartTopSolicitantesReqs(currentRecords) {
 }
 
 function renderMonthlyTable(entityRecords, selectedYear) {
-    const meses = RAW_DATA.filters.meses.filter(m => m.startsWith(`${selectedYear}-`));
+    const meses = rangeAwareMonths(RAW_DATA.filters.meses.filter(m => m.startsWith(`${selectedYear}-`)));
     const thead = document.getElementById('monthlyTableHead');
     const tbody = document.getElementById('monthlyTableBody');
-    document.getElementById('monthlyTableTitle').textContent = `Indicadores Mensuales Consolidados · Año ${selectedYear}`;
+    document.getElementById('monthlyTableTitle').textContent = `Indicadores Mensuales Consolidados · ${periodMode === 'custom' ? getActivePeriodLabel() : 'Año ' + selectedYear}`;
 
     thead.innerHTML = `<tr>
         <th class="py-3 px-4 font-bold rounded-tl-lg">Indicador</th>
-        ${meses.map((m, idx) => `<th class="py-3 px-3 text-right font-bold ${idx === meses.length - 1 ? 'rounded-tr-lg' : ''}">${formatMonthOnly(m)} ${selectedYear}</th>`).join('')}
+        ${meses.map((m, idx) => `<th class="py-3 px-3 text-right font-bold ${idx === meses.length - 1 ? 'rounded-tr-lg' : ''}">${formatYm(m)}</th>`).join('')}
     </tr>`;
 
     const metricsByMonth = meses.map(m => {
@@ -1076,7 +1079,8 @@ function renderMonthlyTable(entityRecords, selectedYear) {
         const medAprob = median(validas.map(r => r.d_aprob_sol).filter(v => v !== null));
         const pctRech = allM.length ? ((rechazadas.length / allM.length) * 100).toFixed(1) : '0.0';
 
-        const ocStat = RAW_DATA.oc_stats[m] || { total: 0, canceladas: 0 };
+        const customOc = periodMode === 'custom' ? filterByActivePeriod(RAW_DATA.oc_decisions || []).filter(r => r.ym === m) : null;
+        const ocStat = customOc ? {total: customOc.length, canceladas: customOc.filter(r => r.is_cancelada).length} : RAW_DATA.oc_stats[m] || { total: 0, canceladas: 0 };
         const pctCanc = ocStat.total ? ((ocStat.canceladas / ocStat.total) * 100).toFixed(1) : '0.0';
 
         return {

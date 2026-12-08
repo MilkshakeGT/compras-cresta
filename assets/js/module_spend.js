@@ -131,7 +131,7 @@ async function renderSpendView() {
         ? document.getElementById('filterCompareQ1').value.split('-')[0]
         : selectedYear;
 
-    renderChartSpendTrend(baseSpend, trendYear);
+    renderChartSpendTrend(rangeAwareRows(baseSpend), trendYear);
     renderChartSpendSociedades(st.firmList);
     renderChartTopProveedoresMonto(st);
     renderChartTopCompradoresMonto(st.firmList);
@@ -226,7 +226,7 @@ function renderProductsAnalyticsSection() {
 function renderProductPriceTrend() {
     const selectedProd = document.getElementById('selectProductTrack').value;
     const allLines = firmLinesCache || [];
-    const baseLines = filterSpendRecordsBase(allLines).filter(l => l.producto === selectedProd);
+    const baseLines = rangeAwareRows(filterSpendRecordsBase(allLines).filter(l => l.producto === selectedProd));
     const periodLines = filterByActivePeriod(baseLines);
 
     const spendSum = periodLines.reduce((s, l) => s + l.total, 0);
@@ -245,7 +245,7 @@ function renderProductPriceTrend() {
         ? document.getElementById('filterCompareQ1').value.split('-')[0]
         : document.getElementById('filterYear').value;
 
-    const meses = RAW_DATA.filters.meses.filter(m => m.startsWith(`${selectedYear}-`));
+    const meses = rangeAwareMonths(RAW_DATA.filters.meses.filter(m => m.startsWith(`${selectedYear}-`)));
     document.getElementById('prodTrendChartTitle').textContent = `Precio Unitario Mensual (${activeCurrency}) · ${chartProductLabel(selectedProd || 'Sin selección')}`;
 
     const monthlyAvgPu = meses.map(m => {
@@ -263,7 +263,7 @@ function renderProductPriceTrend() {
         stroke: { width: 3, curve: 'smooth' },
         colors: isDark ? ['#FBBF24'] : ['#C8102E'],
         series: [{ name: `Precio Unitario (${activeCurrency})`, data: monthlyAvgPu }],
-        xaxis: { categories: meses.map(formatMonthOnly), labels: { style: { fontSize: '10px', colors: themeCfg.labelColor } } },
+        xaxis: { categories: meses.map(periodMode === 'custom' ? formatYm : formatMonthOnly), labels: { style: { fontSize: '10px', colors: themeCfg.labelColor } } },
         yaxis: {
             labels: { formatter: v => v !== null ? formatMoney(v) : '', style: { colors: themeCfg.labelColor } }
         },
@@ -340,8 +340,8 @@ function renderSpendCompareQPanel(yq1, yq2, st1, st2) {
 }
 
 function renderChartSpendTrend(baseSpend, year) {
-    const meses = RAW_DATA.filters.meses.filter(m => m.startsWith(`${year}-`));
-    document.getElementById('spChartTrendTitle').textContent = `Evolución Mensual del Gasto Comprometido (${activeCurrency}) · ${year}`;
+    const meses = rangeAwareMonths(RAW_DATA.filters.meses.filter(m => m.startsWith(`${year}-`)));
+    document.getElementById('spChartTrendTitle').textContent = `Evolución Mensual del Gasto Comprometido (${activeCurrency}) · ${periodMode === 'custom' ? getActivePeriodLabel() : year}`;
 
     const montos = [];
     const ocsCount = [];
@@ -363,7 +363,7 @@ function renderChartSpendTrend(baseSpend, year) {
             { name: `Gasto (${activeCurrency})`, type: 'column', data: montos },
             { name: 'Cantidad de OCs', type: 'line', data: ocsCount }
         ],
-        xaxis: { categories: meses.map(formatMonthOnly), labels: { style: { fontSize: '10px', colors: themeCfg.labelColor } } },
+        xaxis: { categories: meses.map(periodMode === 'custom' ? formatYm : formatMonthOnly), labels: { style: { fontSize: '10px', colors: themeCfg.labelColor } } },
         yaxis: [
             {
                 title: { text: `Monto (${activeCurrency})`, style: { fontSize: '10px', color: themeCfg.labelColor } },

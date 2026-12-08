@@ -140,10 +140,10 @@ async function renderSupplier360View() {
     const chartYear = periodMode === 'compare_q'
         ? document.getElementById('filterCompareQ1').value.split('-')[0]
         : selectedYear;
-    const meses = RAW_DATA.filters.meses.filter(m => m.startsWith(`${chartYear}-`));
+    const meses = rangeAwareMonths(RAW_DATA.filters.meses.filter(m => m.startsWith(`${chartYear}-`)));
 
-    const mMontos = meses.map(m => Number(baseProvSpend.filter(r => r.ym === m).reduce((s, r) => s + r.monto, 0).toFixed(2)));
-    const mOcs    = meses.map(m => baseProvSpend.filter(r => r.ym === m).length);
+    const mMontos = meses.map(m => Number(rangeAwareRows(baseProvSpend).filter(r => r.ym === m).reduce((s, r) => s + r.monto, 0).toFixed(2)));
+    const mOcs    = meses.map(m => rangeAwareRows(baseProvSpend).filter(r => r.ym === m).length);
 
     const themeCfg = getChartThemeConfig();
     const optTrend = {
@@ -156,7 +156,7 @@ async function renderSupplier360View() {
             { name: `Monto (${activeCurrency})`, type: 'column', data: mMontos },
             { name: 'Órdenes (OCs)', type: 'line', data: mOcs }
         ],
-        xaxis: { categories: meses.map(formatMonthOnly), labels: { style: { fontSize: '10px', colors: themeCfg.labelColor } } },
+        xaxis: { categories: meses.map(periodMode === 'custom' ? formatYm : formatMonthOnly), labels: { style: { fontSize: '10px', colors: themeCfg.labelColor } } },
         yaxis: [
             {
                 title: { text: `Monto (${activeCurrency})`, style: { fontSize: '10px', color: themeCfg.labelColor } },

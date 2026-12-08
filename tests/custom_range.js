@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('assets/js/app.js','utf8');
+const start = source.indexOf('function validCivilDate(');
+const end = source.indexOf('function setPeriodMode(',start);
+const ctx = vm.createContext({});
+vm.runInContext(source.slice(start,end),ctx);
+assert.equal(ctx.validCivilDate('2024-02-29'),true);
+assert.equal(ctx.validCivilDate('2026-02-29'),false);
+assert.equal(ctx.validCivilDate('2026-04-31'),false);
+assert.equal(ctx.validCustomRange('2026-12-31','2027-01-01'),true);
+assert.equal(ctx.validCustomRange('2027-01-01','2026-12-31'),false);
+const rows=['2026-12-30','2026-12-31','2027-01-01','2027-01-02',''].map(fecha=>({fecha}));
+assert.equal(ctx.filterCivilRange(rows,'2026-12-31','2027-01-01').length,2);
+assert.equal(ctx.filterCivilRange(rows,'2026-12-31','2026-12-31').length,1);
+assert.equal(ctx.filterCivilRange(rows,'','2026-12-31').length,0);
+console.log('custom range OK');

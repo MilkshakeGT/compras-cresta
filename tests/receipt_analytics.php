@@ -23,4 +23,7 @@ check(SupplierReceiptSummary::build($p,['P100'],$scope)['additional_orders']===0
 check(SupplierReceiptSummary::build($p,[],$scope,['Proveedor'])['orders']===0);
 check(SupplierReceiptSummary::build($p,[],array_replace($scope,['currency'=>'USD']))['orders']===0);
 check(SupplierReceiptSummary::build($p,[],array_replace($scope,['hide_petty'=>true]))['orders']===0);
+$scope['provider']=' proveedor ';
+$s=SupplierReceiptSummary::build($p,[],$scope);check($s['additional_orders']===1&&$s['diagnostics']['matched_supplier_orders']===1);
+$missing=$p;unset($missing['rows'][0]['order_created']);$s=SupplierReceiptSummary::build($missing,[],$scope);check($s['additional_orders']===0&&$s['diagnostics']['missing_metadata']===1);
 echo "Receipt analytics OK\n";

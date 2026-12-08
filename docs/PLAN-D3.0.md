@@ -151,3 +151,8 @@ El responsable confirma las tres pruebas en Devs tras Action #89: consulta gener
 ## D3.0 — Etapa 13: cobertura documental de Proveedores 360°
 
 Validación Devs PAMARCO: cohorte de seis OC de compras omitía P16472, conocida por recepción y detalle directo. Se añade cohorte suplementaria de OC confirmadas purchase/done vinculadas a recepciones, con fecha real de creación, moneda, proveedor, comprador, sociedad, solicitante y exclusión intercompany; deduplicación por referencia, ambigüedad conservadora del servicio existente. No se alteran indicadores financieros ni cohorte original. Con exclusión de caja chica activa, se omite suplemento porque no hay clasificación equivalente comprobada fuera de caché; se informa explícitamente. Se mueve sección al final. Requiere sincronización incremental para nuevos metadatos. CI y validación Devs pendientes.
+
+
+## D3.0 — Etapa 13: diagnóstico explícito de cobertura de abastecimiento
+
+Dev confirma ubicación correcta Action #91 pero cero OC suplementarias PAMARCO. Se normalizan comparaciones de nombres (mayúsculas y espacios, sin coincidencia difusa) y se muestran conteos por motivo de exclusión: metadatos ausentes, estado, período, divisa, filtros, intercompany y caja chica. Se informa si configuración deshabilita suplemento. No se inventan datos ni se elimina ningún filtro. La causa concreta de P16472 depende de metadatos reales publicados y aún no está confirmada. Pruebas sintéticas añadidas; CI y Devs pendientes. Sin cambios en sincronización ni producción.

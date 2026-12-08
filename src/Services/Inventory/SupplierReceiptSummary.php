@@ -3,23 +3,30 @@ declare(strict_types=1);
 require_once __DIR__.'/ReceiptCycle.php';
 final class SupplierReceiptSummary
 {
+    private static function norm(string $v): string {return mb_strtolower(trim(preg_replace('/\s+/u',' ',$v)??$v),'UTF-8');}
     public static function build(array $p,array $orders,?array $scope=null,array $excluded=[]): array {
         if(!array_is_list($orders)||count($orders)>20000)throw new InvalidArgumentException();
         $wanted=[];
         foreach($orders as $name){if(!is_string($name)||$name===''||strlen($name)>128)throw new InvalidArgumentException();$wanted[$name]=true;}
-        $extra=[];
+        $extra=[];$diagnostics=['matched_supplier_orders'=>0,'missing_metadata'=>0,'excluded_state'=>0,'outside_period'=>0,'other_currency'=>0,'other_filters'=>0,'excluded_intercompany'=>0,'excluded_petty'=>0];$seen=[];
         if($scope!==null){
             foreach(['provider','buyer','society','requester','currency','from','to'] as $k)if(!is_string($scope[$k]??null))throw new InvalidArgumentException();
             foreach(['from','to'] as $k)if(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$scope[$k]))throw new InvalidArgumentException();
             if($scope['from']>$scope['to'])throw new InvalidArgumentException();
-            $excluded=array_fill_keys($excluded,true);
+            $excluded=array_fill_keys(array_map([self::class,'norm'],$excluded),true);
             foreach($p['rows'] as $row){
                 $name=$row['order']??'';$supplier=$row['supplier']??'';$date=substr((string)($row['order_created']??''),0,10);
-                if(!$name||isset($wanted[$name])||!$supplier||isset($excluded[$supplier])||!in_array($row['order_state']??null,['purchase','done'],true)||$date===''||$date<$scope['from']||$date>$scope['to'])continue;
-                if(strtoupper((string)($row['order_currency']??''))!==strtoupper($scope['currency']))continue;
-                $ok=true;foreach(['provider'=>'supplier','buyer'=>'buyer','society'=>'society','requester'=>'requester'] as $k=>$field)if($scope[$k]!=='ALL'&&$scope[$k]!==($row[$field]??'')){$ok=false;break;}
-                if(!$ok)continue;
-                if(!empty($scope['hide_petty']))continue;
+                if(!$name||!$supplier||($scope['provider']!=='ALL'&&self::norm($scope['provider'])!==self::norm($supplier)))continue;
+                if(isset($seen[$name]))continue;$seen[$name]=true;++$diagnostics['matched_supplier_orders'];
+                if(isset($wanted[$name]))continue;
+                if(isset($excluded[self::norm($supplier)])){++$diagnostics['excluded_intercompany'];continue;}
+                if($date===''||empty($row['order_currency'])||empty($row['order_state'])){++$diagnostics['missing_metadata'];continue;}
+                if(!in_array($row['order_state'],['purchase','done'],true)){++$diagnostics['excluded_state'];continue;}
+                if($date<$scope['from']||$date>$scope['to']){++$diagnostics['outside_period'];continue;}
+                if(self::norm($row['order_currency'])!==self::norm($scope['currency'])){++$diagnostics['other_currency'];continue;}
+                $ok=true;foreach(['buyer'=>'buyer','society'=>'society','requester'=>'requester'] as $k=>$field)if($scope[$k]!=='ALL'&&self::norm($scope[$k])!==self::norm((string)($row[$field]??''))){$ok=false;break;}
+                if(!$ok){++$diagnostics['other_filters'];continue;}
+                if(!empty($scope['hide_petty'])){++$diagnostics['excluded_petty'];continue;}
                 $wanted[$name]=true;$extra[$name]=$row['order_sap_date']??null;
             }
         }
@@ -36,6 +43,6 @@ final class SupplierReceiptSummary
             }
             ++$counts[$c['state']];$details[]=['order'=>(string)$name,'source'=>array_key_exists($name,$extra)?'receipt_projection':'purchase_cache','sap_date'=>$extra[$name]??null]+$c;
         }
-        return ['counts'=>$counts,'orders'=>count($wanted),'additional_orders'=>count($extra),'supplement_excluded_petty'=>!empty($scope['hide_petty']),'receipt_movements'=>$receipts,'receipt_documents'=>count($docs),'return_movements'=>$returns,'details'=>$details,'published_at_utc'=>$p['published_at_utc']??null];
+        return ['counts'=>$counts,'orders'=>count($wanted),'additional_orders'=>count($extra),'diagnostics'=>$diagnostics,'scope_enabled'=>$scope!==null,'supplement_excluded_petty'=>!empty($scope['hide_petty']),'receipt_movements'=>$receipts,'receipt_documents'=>count($docs),'return_movements'=>$returns,'details'=>$details,'published_at_utc'=>$p['published_at_utc']??null];
     }
 }

@@ -483,7 +483,7 @@ class DataProcessor
         return $this->notesMgr->saveNote($cleanId, $rawNote, $user, $solBuyerName);
     }
 
-    public function searchLines(string $rawQuery, ?array $allowedBuyers = null): array
+    public function searchLines(string $rawQuery, ?array $allowedBuyers = null, bool $documents = false): array
     {
         $allowedLookup = $this->buildAllowedBuyersLookup($allowedBuyers);
         $qTrim = trim($rawQuery);
@@ -533,7 +533,7 @@ class DataProcessor
         }
 
         $results = [];
-        $maxResults = 400;
+        $maxResults = $documents ? PHP_INT_MAX : 400;
 
         foreach (($details['sol'] ?? []) as $solId => $lines) {
             $meta = $solMetaMap[$solId] ?? null;
@@ -554,7 +554,7 @@ class DataProcessor
 
             foreach ($lines as $ln) {
                 $prod = (string)($ln['producto'] ?? '');
-                $searchHaystack = "{$solId} {$prod} {$ocVinculada} {$buyerNote}";
+                $searchHaystack = "{$solId} {$prod} {$ocVinculada} {$buyerNote} {$comprador} {$solicitante} {$sociedad}";
 
                 if ($matchesTokens($searchHaystack)) {
                     $results[] = [
@@ -576,6 +576,7 @@ class DataProcessor
                         'buyer_note'  => $buyerNote,
                     ];
 
+                    if ($documents) break;
                     if (count($results) >= $maxResults) {
                         break 2;
                     }
@@ -608,7 +609,7 @@ class DataProcessor
 
                 foreach (($ocInfo['lineas'] ?? []) as $ln) {
                     $prod = (string)($ln['producto'] ?? '');
-                    $searchHaystack = "{$ocId} {$ocSap} {$solVinculada} {$prod} {$prov} {$buyerNote}";
+                    $searchHaystack = "{$ocId} {$ocSap} {$solVinculada} {$prod} {$prov} {$buyerNote} {$comprador} {$solicitante} {$sociedad}";
 
                     if ($matchesTokens($searchHaystack)) {
                         $results[] = [
@@ -630,7 +631,8 @@ class DataProcessor
                             'buyer_note'  => $buyerNote,
                         ];
 
-                        if (count($results) >= $maxResults) {
+                        if ($documents) break;
+                    if (count($results) >= $maxResults) {
                             break 2;
                         }
                     }

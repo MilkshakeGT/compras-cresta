@@ -20,7 +20,7 @@ let activeQuickNoteSolId = '';
 
 // Estado de Búsqueda Global por Ítem / SKU / Descripción
 let globalSearchResults = [];
-let receiptSearchTotal=0, receiptSearchWarning='';
+let receiptSearchTotal=0, receiptSearchWarning='', globalDocumentPage=0;
 let globalSearchQuery   = '';
 let globalSearchTab     = 'ALL'; // 'ALL' | 'sol' | 'oc'
 
@@ -396,12 +396,12 @@ async function openGlobalSearchModal(query) {
 
     globalSearchQuery = query;
     globalSearchResults = [];
-    receiptSearchTotal=0;receiptSearchWarning='';
+    receiptSearchTotal=0;receiptSearchWarning='';globalDocumentPage=0;
     globalSearchTab = 'ALL';
 
     titleEl.textContent = `Resultados para "${query}"`;
-    subEl.textContent = 'Buscando en líneas de solicitudes y órdenes de compra...';
-    tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Consultando líneas de productos...</td></tr>`;
+    subEl.textContent = 'Buscando documentos relacionados...';
+    tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Consultando líneas de productos...</td></tr>`;
     const more=document.getElementById('gsReceiptMore');if(more)more.hidden=true;
     updateGlobalSearchTabButtons();
     modal.classList.remove('hidden');
@@ -420,10 +420,11 @@ async function openGlobalSearchModal(query) {
                 if(version!==searchRequestVersion)return;
                 receiptSearchTotal=rec.total;
                 for(const d of rec.exact)exact.push({type:'receipt',id:d.id,document:d.document});
-                globalSearchResults.push(...rec.rows.map(r=>({doc_type:'receipt',doc_id:r.document||'Movimiento '+r.move_id,picking_id:r.picking_id,move_id:r.move_id,related_doc:r.order,fecha:r.date,producto:r.product,cantidad:r.quantity,comprador:r.buyer,sociedad:r.society,proveedor:r.supplier,solicitante:'',estado:r.kind,uom:r.uom,date_basis:r.date_basis,total:null,pu:null})));
+                globalSearchResults.push(...rec.rows);
             }catch(e){receiptSearchWarning='Recepciones no disponibles en esta consulta.';}
         }
         if(version!==searchRequestVersion)return;
+        for(const d of exact)if(d.type!=='receipt'&&!globalSearchResults.some(r=>r.doc_type===d.type&&r.doc_id===d.id))globalSearchResults.push({doc_type:d.type,doc_id:d.id});
         updateGlobalSearchTabButtons();
         if (exact.length === 1) {
             exactSearchDocuments = exact;
@@ -452,6 +453,7 @@ function closeGlobalSearchModal() {
 
 function setGlobalSearchTab(tab) {
     globalSearchTab = tab;
+    globalDocumentPage=0;
     updateGlobalSearchTabButtons();
     renderGlobalSearchTable();
 }
@@ -471,8 +473,8 @@ function updateGlobalSearchTabButtons() {
     const btnReceipt=document.getElementById('gsTabReceipt');
     if(btnReceipt){btnReceipt.textContent='Recepciones ('+receiptSearchTotal+')';btnReceipt.className=globalSearchTab==='receipt'?activeCls:inactiveCls;}
     btnAll.textContent = `Todos (${globalSearchResults.length-receiptCount+receiptSearchTotal})`;
-    btnSol.textContent = `Líneas de Solicitud (${solCount})`;
-    btnOc.textContent  = `Líneas de OC (${ocCount})`;
+    btnSol.textContent = `Solicitudes (${solCount})`;
+    btnOc.textContent  = `Órdenes de compra (${ocCount})`;
 
     btnAll.className = globalSearchTab === 'ALL' ? activeCls : inactiveCls;
     btnSol.className = globalSearchTab === 'sol' ? activeCls : inactiveCls;
@@ -519,120 +521,49 @@ function highlightMatchText(text, query) {
         : escapeHtml(part)).join('');
 }
 
-function renderGlobalSearchTable() {
-    if (exactSearchDocuments.length) {
-        const more=document.getElementById('gsReceiptMore');if(more)more.hidden=true;
-        const tbody = document.getElementById('gsTableBody');
-        document.getElementById('gsSubtitle').textContent = 'Selecciona el documento exacto';
-        tbody.replaceChildren();
-        for (const doc of exactSearchDocuments) {
-            if (globalSearchTab !== 'ALL' && globalSearchTab !== doc.type) continue;
-            const cell = tbody.insertRow().insertCell();
-            cell.colSpan = 9;
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'p-3 font-bold underline';
-            button.textContent = doc.type==='receipt'?'Recepción: '+doc.document:(doc.type === 'oc' ? 'Orden de compra: ' : 'Solicitud: ') + doc.id;
-            button.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if(doc.type==='receipt')window.ReceiptTraceUI.open('picking',doc.id);else openDocumentDetail(doc.type, doc.id); });
-            cell.append(button);
-        }
-        return;
-    }
-    const rows = getSortedFilteredGlobalSearchRows();
-    const tbody = document.getElementById('gsTableBody');
-    const subEl = document.getElementById('gsSubtitle');
-
-    const recShown=rows.filter(r=>r.doc_type==='receipt').length;
-    subEl.textContent = `${rows.length.toLocaleString()} coincidencia(s) mostrada(s)`+(receiptSearchWarning?' · '+receiptSearchWarning:'');
-    const more=document.getElementById('gsReceiptMore');if(more){more.hidden=!(globalSearchTab==='ALL'||globalSearchTab==='receipt')||receiptSearchTotal<=recShown;more.textContent='Ver todas las recepciones ('+receiptSearchTotal+')';}
-
-    if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 dark:text-gray-400">No se encontraron documentos que coincidan con "${escapeHtml(globalSearchQuery)}".</td></tr>`;
-        return;
-    }
-
-    tbody.innerHTML = rows.map(r => {
-        if(r.doc_type==='receipt'){
-            const id=Number(r.picking_id||r.move_id);const mode=r.picking_id?'picking':'move';
-            return `<tr class="hover:bg-slate-50 dark:hover:bg-gray-800/50"><td class="p-2 font-bold text-cresta-blue dark:text-sky-300">REC</td><td class="p-2 break-words"><button type="button" class="underline font-bold" onclick="ReceiptTraceUI.open('${mode}',${id})">${escapeHtml(r.doc_id)}</button><div class="text-xs text-slate-500">OC: ${escapeHtml(r.related_doc||'—')}</div></td><td class="p-2">${escapeHtml(r.fecha||'—')}</td><td class="p-2">${highlightMatchText(r.producto,globalSearchQuery)}</td><td class="p-2 text-right">${r.cantidad==null?'—':escapeHtml(String(r.cantidad)+' '+(r.uom||''))}</td><td class="p-2 text-right">—</td><td class="p-2">${escapeHtml(r.comprador||'—')}</td><td class="p-2">—</td><td class="p-2">${highlightMatchText(r.proveedor,globalSearchQuery)}</td></tr>`;
-        }
-        const isOc = (r.doc_type === 'oc');
-        const typeBadge = isOc
-            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-cresta-blue border border-blue-200 dark:bg-sky-950 dark:text-sky-300 dark:border-sky-800">OC</span>`
-            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-cresta-navy border border-slate-300 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800">SOL</span>`;
-
-        const targetSol = isOc ? (r.related_doc || '') : (r.doc_id || '');
-        const resolved = resolveLatestSolNote(targetSol);
-        const noteText = resolved.note || String(r.buyer_note || '').trim();
-
-        const noteSnippet = noteText
-            ? `<div class="mt-1 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-indigo-950/70 border border-amber-200 dark:border-indigo-800 text-[10px] text-slate-700 dark:text-gray-200 max-w-[220px] whitespace-normal" title="${escapeHtml(noteText)}">💬 ${escapeHtml(noteText)}</div>`
-            : '';
-
-        const docLinkHtml = isOc
-            ? `${renderOcLinks(r.doc_id)}${r.related_doc ? `<div class="text-[10px] text-slate-400 mt-0.5">Sol: ${renderSolLink(r.related_doc)}</div>` : ''}${noteSnippet}`
-            : `${renderSolLink(r.doc_id)}${r.related_doc ? `<div class="text-[10px] text-slate-400 mt-0.5">OC: ${renderOcLinks(r.related_doc)}</div>` : ''}${noteSnippet}`;
-
-        const montoHtml = isOc && r.total !== null
-            ? `<span class="font-bold text-cresta-navy dark:text-sky-400">${formatMoney(r.total, r.divisa || 'GTQ')}</span>`
-            : `<span class="text-slate-400">—</span>`;
-
-        const provHtml = r.proveedor
-            ? `<span class="font-medium text-slate-700 dark:text-gray-200">${highlightMatchText(r.proveedor, globalSearchQuery)}</span>`
-            : `<span class="text-slate-400 italic text-[11px]">Por cotizar</span>`;
-
-        return `<tr class="hover:bg-slate-50 dark:hover:bg-gray-800/50">
-            <td class="py-2 px-3 align-top">${typeBadge}</td>
-            <td class="py-2 px-2 align-top whitespace-normal break-words">${docLinkHtml}</td>
-            <td class="py-2 px-3 align-top whitespace-normal break-words text-slate-600 dark:text-gray-300 font-medium">${escapeHtml(r.fecha || '—')}</td>
-            <td class="py-2 px-3 align-top text-slate-800 dark:text-gray-200 max-w-xs">${highlightMatchText(r.producto, globalSearchQuery)}</td>
-            <td class="py-2 px-3 align-top text-right font-semibold text-slate-700 dark:text-gray-300">${Number(r.cantidad).toLocaleString('en-US', { maximumFractionDigits: 4 })}</td>
-            <td class="py-2 px-3 align-top text-right whitespace-nowrap">${montoHtml}</td>
-            <td class="py-2 px-3 align-top whitespace-normal break-words text-slate-700 dark:text-gray-300">${escapeHtml(shortName(r.comprador))}</td>
-            <td class="py-2 px-3 align-top whitespace-normal break-words text-slate-600 dark:text-gray-300">${escapeHtml(shortName(r.solicitante))}</td>
-            <td class="py-2 px-3 align-top">${provHtml}</td>
-        </tr>`;
-    }).join('');
+function globalDocumentLinks(r){
+    const list=v=>Array.isArray(v)?v.filter(Boolean):String(v||'').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+    return {pr:r.doc_type==='receipt'?list(r.requests):r.doc_type==='sol'?[r.doc_id]:list(r.related_doc),
+        oc:r.doc_type==='receipt'?list(r.orders):r.doc_type==='oc'?[r.doc_id]:list(r.related_doc)};
 }
-
-function exportGlobalSearchExcel() {
-    if (exactSearchDocuments.length) { alert('Selecciona un documento para exportar su detalle.'); return; }
-    const rows = getSortedFilteredGlobalSearchRows();
-    if (!rows.length) return;
-    if((globalSearchTab==='ALL'||globalSearchTab==='receipt')&&receiptSearchTotal>rows.filter(r=>r.doc_type==='receipt').length){alert('La búsqueda contiene más de 100 movimientos de recepción. Refina la consulta para exportar todos los resultados sin omisiones.');return;}
-
-    const headers = ['Tipo Documento', 'Documento', 'Doc. Relacionado', 'Fecha Creacion', 'Sociedad', 'SKU', 'Producto / Descripcion', 'Cantidad', 'Divisa', 'Precio Unitario', 'Total Linea', 'Comprador', 'Solicitante', 'Proveedor', 'Estado', 'Justificacion Comprador'];
-    const dataRows = rows.map(r => {
-        if(r.doc_type==='receipt')return ['Recepción',r.doc_id,r.related_doc||'',r.fecha||'',r.sociedad||'','',r.producto||'',r.cantidad??'','','','',r.comprador||'','',r.proveedor||'',({receipt:'Recepción',return:'Devolución',pending:'Pendiente',cancelled:'Cancelado',unresolved:'Sin resolver',internal:'Interno',scrap:'Desecho'})[r.estado]||r.estado,'Unidad: '+(r.uom||'')];
-        const targetSol = r.doc_type === 'oc' ? (r.related_doc || '') : (r.doc_id || '');
-        const noteText = resolveLatestSolNote(targetSol).note || r.buyer_note || '';
-        return [
-            r.doc_type === 'oc' ? 'Orden de Compra' : 'Solicitud',
-            r.doc_id,
-            r.related_doc || '',
-            r.fecha || '',
-            r.sociedad || '',
-            r.sku || '',
-            String(r.producto).replace(/\n/g, ' '),
-            Number(r.cantidad),
-            r.divisa || '',
-            r.pu !== null ? Number(r.pu) : '',
-            r.total !== null ? Number(r.total) : '',
-            shortName(r.comprador),
-            shortName(r.solicitante),
-            r.proveedor || '',
-            r.estado || '',
-            noteText
-        ];
-    });
-
-    const cleanQ = globalSearchQuery.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 25);
-    exportToExcel(
-        headers,
-        dataRows,
-        `busqueda_${cleanQ}_${(RAW_DATA.cutoff_date || new Date().toISOString().slice(0,10))}.xlsx`,
-        'Resultados Busqueda'
-    );
+function renderGlobalSearchTable(){
+    const tbody=document.getElementById('gsTableBody'),sub=document.getElementById('gsSubtitle'),pager=document.getElementById('gsDocumentPager');
+    tbody.replaceChildren();
+    if(exactSearchDocuments.length){
+        pager.hidden=true;sub.textContent='Selecciona el documento exacto';
+        for(const doc of exactSearchDocuments){
+            if(globalSearchTab!=='ALL'&&globalSearchTab!==doc.type)continue;
+            const cell=tbody.insertRow().insertCell();cell.colSpan=8;
+            const button=document.createElement('button');button.type='button';button.className='p-3 font-bold underline';
+            button.textContent=(doc.type==='receipt'?'Recepción: ':doc.type==='oc'?'Orden de compra: ':'Solicitud: ')+(doc.document||doc.id);
+            button.onclick=()=>doc.type==='receipt'?window.ReceiptTraceUI.open('picking',doc.id):openDocumentDetail(doc.type,doc.id);cell.append(button);
+        }return;
+    }
+    const rows=getSortedFilteredGlobalSearchRows(),size=50;
+    globalDocumentPage=Math.min(globalDocumentPage,Math.max(0,Math.ceil(rows.length/size)-1));
+    const start=globalDocumentPage*size;
+    sub.textContent=rows.length.toLocaleString()+' documento(s)'+(receiptSearchWarning?' · '+receiptSearchWarning:'');
+    pager.hidden=rows.length<=size;
+    document.getElementById('gsDocPage').textContent=rows.length?(start+1)+'–'+Math.min(start+size,rows.length)+' de '+rows.length:'0';
+    document.getElementById('gsDocPrev').disabled=start===0;document.getElementById('gsDocNext').disabled=start+size>=rows.length;
+    const cell=(tr,v)=>{const c=tr.insertCell();c.className='p-2 align-top break-words';c.textContent=String(v??'—')||'—';return c;};
+    const links=(tr,ids,type)=>{const c=cell(tr,'');c.replaceChildren();if(!ids.length)c.textContent='—';for(const id of ids){const b=document.createElement('button');b.type='button';b.className='block underline font-bold text-cresta-blue dark:text-sky-300';b.textContent=id;b.onclick=()=>openDocumentDetail(type,id);c.append(b);}return c;};
+    for(const r of rows.slice(start,start+size)){
+        const tr=tbody.insertRow();tr.className='hover:bg-slate-50 dark:hover:bg-gray-800/50';
+        cell(tr,r.doc_type==='receipt'?'REC':r.doc_type==='oc'?'OC':'PR');
+        const d=globalDocumentLinks(r);links(tr,d.pr,'sol');links(tr,d.oc,'oc');
+        const rec=cell(tr,'—');if(r.doc_type==='receipt'){rec.replaceChildren();const b=document.createElement('button');b.type='button';b.className='underline font-bold text-cresta-blue dark:text-sky-300';b.textContent=r.doc_id;b.onclick=()=>ReceiptTraceUI.open('picking',r.picking_id);rec.append(b);}
+        cell(tr,r.fecha);cell(tr,r.comprador);cell(tr,r.sociedad);cell(tr,r.proveedor);
+    }
+    if(!rows.length){const c=tbody.insertRow().insertCell();c.colSpan=8;c.className='p-8 text-center text-slate-500';c.textContent='No se encontraron documentos.';}
+}
+function changeGlobalDocumentPage(delta){globalDocumentPage=Math.max(0,globalDocumentPage+delta);renderGlobalSearchTable();}
+function exportGlobalSearchExcel(){
+    if(exactSearchDocuments.length){alert('Selecciona un documento para consultar su detalle.');return;}
+    const rows=getSortedFilteredGlobalSearchRows();if(!rows.length)return;
+    const headers=['Tipo','PR','OC','Recepción','Fecha documental','Comprador','Sociedad','Proveedor'];
+    const data=rows.map(r=>{const d=globalDocumentLinks(r);return [r.doc_type==='receipt'?'Recepción':r.doc_type==='oc'?'Orden de compra':'Solicitud',d.pr.join(' / '),d.oc.join(' / '),r.doc_type==='receipt'?r.doc_id:'',r.fecha||'',r.comprador||'',r.sociedad||'',r.proveedor||''];});
+    exportToExcel(headers,data,'busqueda_documental.xlsx','Documentos');
 }
 
 // =========================================================================

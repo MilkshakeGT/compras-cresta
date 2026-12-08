@@ -174,7 +174,7 @@ if ($action !== '') {
             }
 
             echo json_encode(
-                $processor->searchLines($q, $allowedBuyers),
+                $processor->searchLines($q, $allowedBuyers, true),
                 JSON_UNESCAPED_UNICODE
             );
             exit;

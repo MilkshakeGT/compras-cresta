@@ -13,8 +13,9 @@ final class ReceiptTrace
     }
     private static function norm(string $v): string {return mb_strtolower(trim($v),'UTF-8');}
     public static function find(array $p,string $mode,string $value,int $offset=0): array {
-        if(!in_array($mode,['search','picking','order','move'],true)||trim($value)===''||strlen($value)>512||$offset<0)throw new InvalidArgumentException();
+        if(!in_array($mode,['search','documents','picking','order','move'],true)||trim($value)===''||strlen($value)>512||$offset<0)throw new InvalidArgumentException();
         if(in_array($mode,['picking','move'],true)&&(!ctype_digit($value)||(int)$value<=0))throw new InvalidArgumentException();
+        if($mode==='documents')return self::documents($p,$value);
         $q=self::norm($value);$rows=[];$total=0;$exact=[];$documents=[];$orderIds=[];
         foreach($p['rows'] as $row){
             $pid=$row['picking_id']??null;$doc=(string)($row['document']??'');
@@ -35,5 +36,26 @@ final class ReceiptTrace
         // A name is not a stable identifier if it denotes multiple orders.
         if($mode==='order'&&count($orderIds)>1)throw new DomainException('Referencia OC ambigua.');
         return ['rows'=>$rows,'total'=>$total,'documents'=>count($documents),'exact'=>array_values($exact),'published_at_utc'=>$p['published_at_utc']??null];
+    }
+
+    private static function documents(array $p,string $value): array {
+        $q=self::norm($value);$matched=[];$exact=[];$docs=[];
+        foreach($p['rows'] as $row){
+            $id=$row['picking_id']??null;if(!$id)continue;
+            $name=(string)($row['document']??'');
+            if(self::norm($name)===$q)$exact[$id]=['id'=>(string)$id,'document'=>$name];
+            $hay=self::norm(implode(' ',[$name,$row['order']??'',$row['request']??'',$row['product']??'',$row['supplier']??'',$row['buyer']??'',$row['society']??'']));
+            $ok=true;foreach(preg_split('/\s+/u',$q) as $token)if(!str_contains($hay,$token)){$ok=false;break;}
+            if($ok)$matched[$id]=true;
+        }
+        foreach($p['rows'] as $row){
+            $id=$row['picking_id']??null;if(!isset($matched[$id]))continue;
+            if(!isset($docs[$id]))$docs[$id]=['doc_type'=>'receipt','doc_id'=>$row['document'],'picking_id'=>$id,'fecha'=>'','comprador'=>'','sociedad'=>'','proveedor'=>'','solicitante'=>'','orders'=>[],'requests'=>[],'buyers'=>[],'societies'=>[],'suppliers'=>[]];
+            $d=&$docs[$id];$d['fecha']=max($d['fecha'],(string)($row['date']??''));
+            foreach(['order'=>'orders','request'=>'requests','buyer'=>'buyers','society'=>'societies','supplier'=>'suppliers'] as $key=>$field){$v=trim((string)($row[$key]??''));if($v!=='')$d[$field][$v]=true;}
+            unset($d);
+        }
+        foreach($docs as &$d){foreach(['orders','requests','buyers','societies','suppliers'] as $k)$d[$k]=array_keys($d[$k]);$d['comprador']=implode(' / ',$d['buyers']);$d['sociedad']=implode(' / ',$d['societies']);$d['proveedor']=implode(' / ',$d['suppliers']);}unset($d);
+        return ['rows'=>array_values($docs),'total'=>count($docs),'exact'=>array_values($exact),'published_at_utc'=>$p['published_at_utc']??null];
     }
 }

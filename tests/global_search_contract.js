@@ -12,6 +12,7 @@ assert.match(js,/button\.dataset\.documentType, button\.dataset\.documentId/);
 assert.match(js,/exactSearchDocuments = exact;\s*renderGlobalSearchTable\(\);\s*if\(exact\[0\]\.type==='receipt'\)/);
 assert.match(js,/await window\.ReceiptTraceUI\.search\(query\)/);
 assert.match(js,/receiptSearchTotal=rec\.total/);
-assert.match(js,/doc_type:'receipt'/);
+assert.match(js,/globalDocumentLinks/);
+assert.match(js,/globalDocumentPage/);
 assert.doesNotMatch(js,/whitespace-nowrap">\$\{docLinkHtml\}/);
 console.log('Global search contract: 8 assertions passed');

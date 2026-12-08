@@ -86,3 +86,8 @@ Se amplía el buscador global con pestaña Recepciones de consulta independiente
 ## D3.0 — Etapa 12: integración de recepciones en búsqueda inicial
 
 Tras evidencia Devs de Action #77, se corrige búsqueda exacta de recepción que inicialmente mostraba cero resultados. Se consulta endpoint de recepciones automáticamente después de compras, solo Manager, se combina coincidencia exacta por tipo/ID y abre recepción única; ambigüedades muestran selección. Todos y Recepciones incluyen movimientos y contador real, con límite inicial de 100 movimientos y acceso al listado paginado restante. Exportación de búsqueda incluye recepciones mostradas; bloquea exportación si la selección excede el límite para no entregar archivo incompleto. Error de recepciones se informa sin ocultar resultados de compras. No cambia caché, cron ni permisos; no requiere sincronización. CI y validación Devs pendientes.
+
+
+## D3.0 — Etapa 12: búsqueda por documento, no por línea
+
+Action #78 evidencia búsqueda por comprador que devuelve movimientos duplicados y omite PR/OC por no incluir comprador en búsqueda de compras. Se incorpora modo documental al buscador de compras, con coincidencia por comprador/solicitante/sociedad y contenido de líneas, una coincidencia por documento antes del límite histórico; recepción agrupa por picking_id antes de presentar y recupera todos los vínculos del documento. Resultados con columnas PR/OC/Recepción independientes y clicables, paginación cliente de 50 documentos, exportación documental completa. No se suman cantidades ni montos de líneas. Referencias ausentes no se inventan; documentos fuera de caché de compras pueden no abrir detalle. Recepciones Manager, permisos anteriores intactos. Sin cambios de sincronización ni caché; CI y Devs pendientes.

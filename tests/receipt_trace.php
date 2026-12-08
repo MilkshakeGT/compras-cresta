@@ -9,6 +9,8 @@ $r=ReceiptTrace::find($p,'search','sumi/in/0001');check($r['total']===2&&count($
 $r=ReceiptTrace::find($p,'order','P100');check($r['total']===3&&$r['documents']===2);
 check(ReceiptTrace::find($p,'picking','4')['total']===1);
 check(ReceiptTrace::find($p,'move','3')['total']===1);
+$d=ReceiptTrace::find($p,'documents','Producto A');check($d['total']===2&&$d['rows'][0]['orders']===['P100']);
+check(ReceiptTrace::find($p,'documents','SUMI/IN/0001')['total']===1);
 try{ReceiptTrace::load('/not-a-directory',['role'=>'buyer']);throw new LogicException();}catch(DomainException){}
 check(ActionRouter::authorize(['role'=>'buyer','modules'=>['receipts']],'receipt_trace','GET')===403);
 check(ActionRouter::authorize(['role'=>'manager'],'receipt_trace','GET')===200);

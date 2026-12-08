@@ -81,12 +81,12 @@
                 </button>
                 <button id="gsTabSol" type="button" onclick="setGlobalSearchTab('sol')"
                     class="px-3 py-1 rounded-md font-bold text-slate-700 dark:text-gray-300 hover:opacity-80 transition whitespace-nowrap">
-                    Líneas de Solicitud (0)
+                    Solicitudes (0)
                 </button>
                 <?php if ($isManager): ?><button id="gsTabReceipt" type="button" class="px-3 py-1 rounded-md font-bold whitespace-nowrap" onclick="setGlobalSearchTab('receipt')">Recepciones (0)</button><?php endif; ?>
                 <button id="gsTabOc" type="button" onclick="setGlobalSearchTab('oc')"
                     class="px-3 py-1 rounded-md font-bold text-slate-700 dark:text-gray-300 hover:opacity-80 transition whitespace-nowrap">
-                    Líneas de OC (0)
+                    Órdenes de compra (0)
                 </button>
             </div>
 
@@ -108,25 +108,13 @@
 
         <div class="overflow-auto min-h-0 flex-1 p-2 sm:p-3">
             <table class="w-full min-w-[1000px] table-fixed text-xs text-left border-collapse break-words">
-                <colgroup>
-                    <col style="width:4%"><col style="width:14%"><col style="width:8%"><col style="width:20%"><col style="width:6%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:18%">
-                </colgroup>
-                <thead class="bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 sticky top-0 z-10">
-                    <tr>
-                        <th class="py-2.5 px-3">Tipo</th>
-                        <th class="py-2.5 px-3">Documento</th>
-                        <th class="py-2.5 px-3">Fecha documental</th>
-                        <th class="py-2.5 px-3">Producto / Descripción</th>
-                        <th class="py-2.5 px-3 text-right">Cantidad</th>
-                        <th class="py-2.5 px-3 text-right">Monto</th>
-                        <th class="py-2.5 px-3">Comprador</th>
-                        <th class="py-2.5 px-3">Solicitante</th>
-                        <th class="py-2.5 px-3">Proveedor</th>
-                    </tr>
-                </thead>
+                <colgroup><col style="width:6%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:13%"><col style="width:15%"><col style="width:10%"><col style="width:16%"></colgroup>
+                <thead class="bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 sticky top-0 z-10"><tr>
+                <?php foreach(['Tipo','Solicitud PR','Orden OC','Recepción','Fecha documental','Comprador','Sociedad','Proveedor'] as $label): ?><th class="p-2"><?= htmlspecialchars($label) ?></th><?php endforeach; ?>
+                </tr></thead>
                 <tbody id="gsTableBody" class="divide-y divide-slate-200 dark:divide-gray-800"></tbody>
             </table>
-            <?php if ($isManager): ?><button id="gsReceiptMore" hidden type="button" onclick="ReceiptTraceUI.searchTab()" class="mt-3 px-3 py-2 border rounded font-bold text-cresta-blue dark:text-sky-300"></button><?php endif; ?>
+            <div id="gsDocumentPager" hidden class="mt-3 space-x-3 text-xs"><button id="gsDocPrev" type="button" onclick="changeGlobalDocumentPage(-1)" class="border rounded p-2">Anterior</button><span id="gsDocPage"></span><button id="gsDocNext" type="button" onclick="changeGlobalDocumentPage(1)" class="border rounded p-2">Siguiente</button></div>
         </div>
     </div>
 </div>

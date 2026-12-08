@@ -6,10 +6,10 @@ require_once __DIR__ . '/RelationalSnapshot.php';
 final class QueryFieldCatalog
 {
     public const FIELDS = [
-        'purchase.request' => ['id'=>'number','name'=>'text','state'=>'text','create_date'=>'datetime','company_id'=>'reference','company_select'=>'reference','requested_by'=>'reference','assigned_to'=>'reference'],
-        'purchase.order' => ['id'=>'number','name'=>'text','state'=>'text','create_date'=>'datetime','company_id'=>'reference','company_select'=>'reference','partner_id'=>'reference','currency_id'=>'reference','assigned_to'=>'reference','amount_total'=>'number'],
-        'purchase.request.line' => ['id'=>'number','product_id'=>'reference','name'=>'text','product_qty'=>'number','product_uom_id'=>'reference'],
-        'purchase.order.line' => ['id'=>'number','product_id'=>'reference','name'=>'text','product_qty'=>'number','product_uom'=>'reference','price_unit'=>'number','price_total'=>'number','price_subtotal'=>'number','qty_received'=>'number','display_type'=>'text'],
+        'purchase.request' => ['id'=>'number','buyer'=>'text','name'=>'text','state'=>'text','create_date'=>'datetime','company_id'=>'reference','company_select'=>'reference','requested_by'=>'reference','assigned_to'=>'reference'],
+        'purchase.order' => ['id'=>'number','buyer'=>'text','name'=>'text','state'=>'text','create_date'=>'datetime','company_id'=>'reference','company_select'=>'reference','partner_id'=>'reference','currency_id'=>'reference','assigned_to'=>'reference','amount_total'=>'number'],
+        'purchase.request.line' => ['id'=>'number','buyer'=>'text','product_id'=>'reference','name'=>'text','product_qty'=>'number','product_uom_id'=>'reference'],
+        'purchase.order.line' => ['id'=>'number','buyer'=>'text','product_id'=>'reference','name'=>'text','product_qty'=>'number','product_uom'=>'reference','price_unit'=>'number','price_total'=>'number','price_subtotal'=>'number','qty_received'=>'number','display_type'=>'text'],
     ];
 
     /** Only to-one paths: one output row per root ID, no fan-out. */

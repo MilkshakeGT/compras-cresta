@@ -55,7 +55,7 @@ if ($action !== '') {
                 }
             } else {
                 $repository=new CacheRepository(__DIR__.'/data/cache.json', __DIR__.'/data/details_cache.json');
-                [$status,$result]=ReportController::preview($currentUser,$body,fn()=>$repository->readRelational(),$action==='report_options',fn()=>$repository->readMain(),$action==='report_export');
+                [$status,$result]=ReportController::preview($currentUser,$body,fn()=>$repository->readRelational(),$action==='report_options',fn()=>$repository->readReportOwners(),$action==='report_export');
             }
             http_response_code($status);
             echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);

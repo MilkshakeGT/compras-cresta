@@ -29,6 +29,18 @@ final class CacheRepository
         ]);
     }
 
+    /** Compact projection; release large analytical arrays before loading relational data. */
+    public function readReportOwners(): array
+    {
+        $main=$this->readMain();
+        $result=[];
+        foreach (['records'=>'id','spend_records'=>'oc_odoo'] as $collection=>$key) {
+            $result[$collection]=[];
+            foreach ($main[$collection] as $row) $result[$collection][]=array_intersect_key($row,[$key=>true,'comprador'=>true]);
+        }
+        return $result;
+    }
+
     public function readDetails(): array
     {
         return $this->read($this->detailsPath, [2, 3], ['sol', 'oc']);

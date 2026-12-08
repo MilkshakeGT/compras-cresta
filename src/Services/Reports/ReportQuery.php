@@ -5,12 +5,13 @@ require_once __DIR__ . '/ReportValueLabels.php';
 require_once __DIR__ . '/ReportDateTime.php';
 require_once __DIR__ . '/ReportScope.php';
 
-/** Manager-only query service. No arbitrary expressions or writes. */
+/** Authorized report queries. No arbitrary expressions or writes. */
 final class ReportQuery
 {
     private RelationResolver $resolver;
     private array $models;
     private array $coverage;
+    private array $buyers=[];
     private const MAX_ROWS = 10000;
 
     public function __construct(array $snapshot, array $user, ?array $main=null)
@@ -18,7 +19,8 @@ final class ReportQuery
         if (!ModulePermissions::allows($user,'reports') || (($user['role']??null)!=='manager' && $main===null)) {
             throw new DomainException('Consulta interna restringida a Manager.');
         }
-        if (($user['role']??null)!=='manager') $snapshot=ReportScope::apply($snapshot,$main,$user);
+        if ($main!==null) $this->buyers=ReportBuyerAttribution::build($snapshot['models'],$main);
+        if (($user['role']??null)!=='manager') $snapshot=ReportScope::apply($snapshot,$main,$user,$this->buyers);
         $this->resolver=RelationalSnapshot::validate($snapshot);
         if (!empty($snapshot['coverage']['stale'])) throw new RuntimeException('Cobertura pendiente de sincronización.');
         $this->models=$snapshot['models'];
@@ -150,6 +152,11 @@ final class ReportQuery
             if (!$rel['known'] || $rel['missing_ids']) { $missing++; return null; }
             if (!$rel['rows']) return null;
             $row=$rel['rows'][0];
+        }
+        if ($def['field']==='buyer') {
+            $buyer=ReportBuyerAttribution::value($this->buyers,$def['model'],$row);
+            if ($buyer===null) $missing++;
+            return $buyer;
         }
         $v=$row[$def['field']]??null;
         if ($v===false || $v===null) return null;

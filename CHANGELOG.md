@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 7: comprador en los cuatro modelos
+
+Campo virtual buyer (Comprador) disponible en PR, OC y sus líneas, como columna, filtro múltiple, orden y exportación; las líneas heredan la atribución del padre. Se utiliza la atribución existente de records/spend_records de la misma generación, compartida con el control de alcance; no assigned_to. Referencias documentales duplicadas, sin coincidencia o con compradores contradictorios producen null y diagnóstico, no asignaciones ficticias. Sin asignar conserva la etiqueta original si consta en caché, sin conceder acceso a compradores. Se proyectan únicamente referencias y compradores de la caché principal; Manager solo la lee cuando la consulta usa buyer. No cambia el esquema ni requiere resincronización histórica. Pruebas sintéticas de cuatro modelos, filtros, opciones, orden, exportación, relaciones y ambigüedad. Action #62: despliegue confirmado; checklist anterior marcado 25/25 en interfaz, pendiente confirmación enviada y validación del nuevo campo con Odoo. Producción intacta; fuentes ZIP pendientes.
+
 ## D3.0 — Etapa 7: diseños privados y públicos internos
 
 Action #61 aprobada por el responsable. Manager y comprador con permiso reports pueden publicar diseños para todos los usuarios autorizados al constructor, o mantenerlos privados (predeterminado, también para diseños anteriores). Solo el propietario puede editar/eliminar el original; otros pueden cargar y guardar una copia. Se comparte explícitamente nombre, filtros, valores, etiquetas y autor, no resultados ni permisos. Confirmación de publicación en interfaz. Se conserva persistencia por cuenta y escritura atómica; bloqueo común serializa lecturas y cambios de visibilidad. Se corrige el alta manual de filtros y orden para no pasar eventos como diseños guardados. Pruebas de privacidad, copia, revocación y modificación ajena. Validación funcional pendiente; producción intacta.

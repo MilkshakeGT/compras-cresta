@@ -4,7 +4,7 @@
     const catalog=JSON.parse(el('reportCatalog').textContent);
     const model=el('reportModel');
     const valueLabels=JSON.parse(el('reportValueLabels').textContent);
-    const labels={id:'ID Odoo',name:'Nombre / referencia',state:'Estado',create_date:'Fecha de creación (Guatemala)',company_id:'Compañía',company_select:'Sociedad',requested_by:'Solicitante',assigned_to:'Autorizador asignado',partner_id:'Proveedor',currency_id:'Moneda',amount_total:'Total OC',product_id:'Producto',product_qty:'Cantidad',product_uom_id:'Unidad',product_uom:'Unidad',price_unit:'Precio unitario',price_total:'Total línea',price_subtotal:'Subtotal línea',qty_received:'Cantidad recibida',display_type:'Tipo de línea',request_id:'Solicitud',order_id:'Orden'};
+    const labels={id:'ID Odoo',buyer:'Comprador',name:'Nombre / referencia',state:'Estado',create_date:'Fecha de creación (Guatemala)',company_id:'Compañía',company_select:'Sociedad',requested_by:'Solicitante',assigned_to:'Autorizador asignado',partner_id:'Proveedor',currency_id:'Moneda',amount_total:'Total OC',product_id:'Producto',product_qty:'Cantidad',product_uom_id:'Unidad',product_uom:'Unidad',price_unit:'Precio unitario',price_total:'Total línea',price_subtotal:'Subtotal línea',qty_received:'Cantidad recibida',display_type:'Tipo de línea',request_id:'Solicitud',order_id:'Orden'};
     const label=path=>path.split('.').map(x=>labels[x]||x).join(' · ');
     const cls='rounded border px-2 py-1 bg-white dark:bg-gray-800 min-w-0';
     let selected=[], lastQuery=null, result=null, controller=null, serial=0;

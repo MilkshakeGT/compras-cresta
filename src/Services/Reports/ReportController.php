@@ -32,7 +32,16 @@ final class ReportController
         try {
             $query=json_decode($body,true,32,JSON_THROW_ON_ERROR);
             if (!is_array($query) || array_is_list($query)) throw new InvalidArgumentException();
-            $main=($user['role']??null)==='buyer' ? ($readMain!==null?$readMain():throw new RuntimeException('Alcance no disponible.')) : null;
+            $needsMain=($user['role']??null)==='buyer';
+            if (!$needsMain) {
+                $paths=$options?[$query['field']??null]:array_merge(
+                    is_array($query['fields']??null)?$query['fields']:[],
+                    is_array($query['filters']??null)?array_column($query['filters'],'field'):[],
+                    is_array($query['sort']??null)?array_column($query['sort'],'field'):[]
+                );
+                foreach ($paths as $path) if (is_string($path) && ($path==='buyer'||str_ends_with($path,'.buyer'))) { $needsMain=true; break; }
+            }
+            $main=$needsMain?($readMain!==null?$readMain():throw new RuntimeException('Atribución de comprador no disponible.')):null;
             if ($options) {
                 if (!is_string($query['model']??null)||!is_string($query['field']??null)||!is_string($query['search']??'')) throw new InvalidArgumentException();
                 QueryFieldCatalog::resolve($query['model'],$query['field']);

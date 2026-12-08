@@ -25,6 +25,8 @@ jobs:
       - name: Unit tests (no live authentication)
         run: |
           php tests/module_permissions.php
+          php tests/auth_integration.php
+          php tests/release_security.php
           php tests/router.php
           php tests/document_actions.php
           php tests/module_payload.php

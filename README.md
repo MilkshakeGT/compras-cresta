@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 13 aprobada; inicio de etapa 14
+
+8 diciembre 2026: responsable confirma 11/11 pruebas funcionales en Devs de Action #93 (b7d3292); CI success verificado, run 48164522386. PAMARCO: 8 OC evaluadas, 2 parciales (P16472: 7 movimientos, P16306: 48), 6 sin recepción documentada, 2 documentos efectivos, 55 movimientos, una OC fuera de período. Se inicia validación integral con ejecución de suite existente más integración de sesión y matriz de autorización negativa. Sin cambios ejecutables de aplicación. Pendientes: cobertura operativa, validaciones complementarias 8–10, pruebas reales integrales y reversión, ZIP y liberación autorizada. No se afirma cumplimiento universal.
+
 ## D3.0 — Etapa 13: memoria de abastecimiento en Proveedores 360°
 
 Tras sincronización de recepciones en Devs, el endpoint supplier_receipts devolvió REPORT_MEMORY. Se reutiliza lector incremental de Action #89, con lectura opcional del índice de líneas al final del mismo archivo abierto (misma generación); se retienen únicamente siete campos de movimientos pertinentes a la conciliación y conteos. Se conserva el diagnóstico de cobertura, filtros y reglas de cierre. Se amplía prueba de 21730 movimientos bajo 64 MiB para incluir la consulta de abastecimiento. CI y Devs pendientes. No requiere sincronización ni aumento de límites PHP. Producción intacta.

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/QueryFieldCatalog.php';
 
-/** Internal manager-only service. No HTTP route, arbitrary expressions or writes. */
+/** Manager-only query service. No arbitrary expressions or writes. */
 final class ReportQuery
 {
     private RelationResolver $resolver;

@@ -12,6 +12,7 @@ final class ModuleRegistry
             'spend' => 'Gestión del gasto',
             'supplier' => 'Proveedores 360°',
             'config' => 'Configuración',
+            'reports' => 'Constructor de reportes',
         ];
     }
 

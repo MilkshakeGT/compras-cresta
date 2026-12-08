@@ -205,7 +205,7 @@ function applyThemeUI() {
         iconEl.textContent = '🌙';
         labelEl.textContent = 'Oscuro';
     }
-    if (CRESTA_MODULE !== 'config') {
+    if (['cycle','spend','supplier'].includes(CRESTA_MODULE)) {
         updateMainTabButtons();
         updatePeriodButtons();
         updateCurrencyButtons();

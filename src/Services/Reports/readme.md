@@ -8,3 +8,8 @@ Motor de consultas por modelo raíz (PR, OC, líneas PR u OC), campos permitidos
 ## Contrato interno
 
 `ReportQuery($snapshot, $user)` recibe una generación validada y el usuario autenticado del servidor. `execute` acepta model, fields, filters, sort, limit y offset. Los filtros usan field, op y value; orden field y direction. Fechas de origen UTC, no fechas civiles locales. Referencias se filtran/ordenan por ID, no etiqueta. No se realizan agregaciones ni conversiones de moneda/unidad. Para importes usar el modelo raíz correspondiente; no sumar importes de cabecera repetidos en líneas. El límite de página es 10.000, por defecto 500; la consulta ordena todos los resultados en memoria. Las consultas entre páginas no fijan una generación fuera de la instancia. Los enlaces múltiples PR-línea/OC-línea todavía no son consultables por expansión; requieren diseño de grano explícito. No conectar a HTTP sin autorización de módulo y revisión RBAC de la etapa 7.
+
+
+## D3.0 — Etapa 6: constructor visual de reportes
+
+Nueva aplicación exclusiva de Manager, con catálogo generado en servidor, selección y reordenamiento de columnas, filtros AND, orden múltiple y vista previa paginada de 100 filas. Endpoint POST con CSRF y permisos, límite de cuerpo 64 KiB y página máxima 200; lee únicamente la generación relacional válida. No se envía el universo completo al navegador. Fechas UTC, referencias por ID, datos originales sin exclusiones analíticas; sin totales automáticos, persistencia ni exportación del constructor todavía. Cada página puede leer una generación diferente tras sincronización. Action #56 confirmado por el responsable para etapa 5; conciliación real pendiente. Validación de etapa 6 en CI y Devs pendiente. Producción intacta.

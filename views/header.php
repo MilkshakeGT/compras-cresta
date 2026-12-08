@@ -28,9 +28,9 @@
         <!-- =================================================================
              SECCIÓN 2: BARRA DE FILTROS COMPACTA Y RESPONSIVA (MÓVIL + DESKTOP)
              ================================================================= -->
-        <?php if ($activeModule !== 'config'): ?>
+        <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?>
         <div class="pt-1.5 border-t border-slate-100 dark:border-gray-800 flex flex-nowrap sm:flex-wrap items-center gap-1.5 text-[11px] overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
-            <?php if ($activeModule !== 'config'): ?>                            <!-- Descargar PDF -->
+            <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?>                            <!-- Descargar PDF -->
                             <button id="btnExportTabPDF" type="button" onclick="exportActiveTabPDF()" title="Descargar informe gráfico en PDF"
                                 class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-cresta-red hover:opacity-90 text-white text-[11px] font-bold transition">
                                 <span>📄</span>

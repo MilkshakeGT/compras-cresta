@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 6: constructor visual de reportes
+
+Nueva aplicación exclusiva de Manager, con catálogo generado en servidor, selección y reordenamiento de columnas, filtros AND, orden múltiple y vista previa paginada de 100 filas. Endpoint POST con CSRF y permisos, límite de cuerpo 64 KiB y página máxima 200; lee únicamente la generación relacional válida. No se envía el universo completo al navegador. Fechas UTC, referencias por ID, datos originales sin exclusiones analíticas; sin totales automáticos, persistencia ni exportación del constructor todavía. Cada página puede leer una generación diferente tras sincronización. Action #56 confirmado por el responsable para etapa 5; conciliación real pendiente. Validación de etapa 6 en CI y Devs pendiente. Producción intacta.
+
 ## D3.0 — Etapa 5: núcleo interno del constructor de reportes
 
 Motor de consultas por modelo raíz (PR, OC, líneas PR u OC), campos permitidos, relaciones a uno por ID, filtros AND tipados, orden estable y paginación. Una fila por ID raíz; relaciones múltiples no se expanden, evitando duplicar importes de cabecera. Referencias conservan ID y etiqueta; relaciones ausentes devuelven null y diagnóstico. Solo Manager en esta etapa, sin endpoint ni interfaz; permisos específicos, interfaz y exportación Excel se incorporarán en etapas 6–7. Inventarios, OTIF y tiempos de entrega excluidos; qty_received es cantidad recibida de la línea. Conciliación real con Odoo y pruebas de rendimiento pendientes. Etapa 4: Action #55 y 14/14 pruebas funcionales en Devs confirmadas por el responsable. Producción intacta.

@@ -11,6 +11,7 @@ final class ModulePayload
         'spend' => ['cutoff_date', 'filters', 'user_context', 'spend_records'],
         'supplier' => ['cutoff_date', 'filters', 'user_context', 'spend_records'],
         'config' => [],
+        'reports' => [],
     ];
 
     public function __construct(private DataProcessor $processor) {}
@@ -27,7 +28,7 @@ final class ModulePayload
         if (!ModulePermissions::allows($user, $module)) {
             throw new DomainException('Module access denied');
         }
-        if ($module === 'config') {
+        if (in_array($module, ['config','reports'], true)) {
             return [];
         }
         $scoped = $this->processor->scopePayloadForUser($payload, $user);

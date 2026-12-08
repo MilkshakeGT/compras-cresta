@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/ReportQuery.php';
+require_once __DIR__.'/../../Security/ModulePermissions.php';
+
+final class ReportController
+{
+    public static function catalog(): array
+    {
+        $models=[];
+        foreach (QueryFieldCatalog::FIELDS as $root=>$unused) {
+            $fields=[];
+            self::collect($root,'',0,$fields);
+            $models[$root]=$fields;
+        }
+        return $models;
+    }
+
+    private static function collect(string $model,string $prefix,int $depth,array &$fields): void
+    {
+        foreach (QueryFieldCatalog::FIELDS[$model] as $name=>$type) $fields[$prefix.$name]=$type;
+        if ($depth>=2) return;
+        foreach (FieldCatalog::relations($model) as $field=>[$target,$many]) {
+            if (!$many && isset(QueryFieldCatalog::FIELDS[$target])) self::collect($target,$prefix.$field.'.',$depth+1,$fields);
+        }
+    }
+
+    public static function preview(?array $user,mixed $body,callable $read): array
+    {
+        if (!ModulePermissions::allows($user,'reports') || ($user['role']??null)!=='manager') return [403,['ok'=>false,'error'=>'Acceso denegado.']];
+        if (!is_string($body) || strlen($body)>65536) return [400,['ok'=>false,'error'=>'Consulta demasiado extensa.']];
+        try {
+            $query=json_decode($body,true,32,JSON_THROW_ON_ERROR);
+            if (!is_array($query) || array_is_list($query)) throw new InvalidArgumentException();
+            $limit=$query['limit']??100;
+            if (!is_int($limit) || $limit<1 || $limit>200) throw new InvalidArgumentException();
+            $query['limit']=$limit;
+            $result=(new ReportQuery($read(),$user))->execute($query);
+            return [200,['ok'=>true,'result'=>$result]];
+        } catch (InvalidArgumentException|JsonException $e) {
+            return [400,['ok'=>false,'error'=>'Consulta inválida. Revisa campos, filtros y orden.']];
+        } catch (Throwable $e) {
+            return [503,['ok'=>false,'error'=>'Datos relacionales no disponibles. Verifica la sincronización con Odoo.']];
+        }
+    }
+}

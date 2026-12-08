@@ -5,7 +5,7 @@ require_once __DIR__ . '/../src/Security/ModulePermissions.php';
 
 $cases = [
     [null, []],
-    [['role' => 'manager'], ['cycle', 'spend', 'supplier', 'config']],
+    [['role' => 'manager'], ['cycle', 'spend', 'supplier', 'config', 'reports']],
     [['role' => 'manager', 'active' => false], []],
     [['role' => 'buyer'], ['cycle', 'spend', 'supplier']],
     [['role' => 'buyer', 'modules' => []], []],

@@ -1,0 +1,33 @@
+<?php
+require_once __DIR__.'/../src/Services/Reports/ReportController.php';
+$reportCatalog=ReportController::catalog();
+?>
+<main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 space-y-4 text-sm">
+    <section class="rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
+        <h2 class="text-lg font-bold text-cresta-navy dark:text-white">Diseña tu consulta</h2>
+        <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">Una fila por documento o línea del modelo elegido. Datos originales de Odoo; no aplica exclusiones analíticas ni conversiones de moneda. Fechas UTC.</p>
+        <form id="reportForm" class="space-y-4 mt-4">
+            <label class="block font-bold">Modelo
+                <select id="reportModel" class="block w-full sm:w-72 mt-1 rounded border p-2 bg-white dark:bg-gray-800">
+                    <option value="purchase.request">Solicitudes de compra (PR)</option>
+                    <option value="purchase.order">Órdenes de compra (OC)</option>
+                    <option value="purchase.request.line">Líneas de solicitudes</option>
+                    <option value="purchase.order.line">Líneas de órdenes</option>
+                </select>
+            </label>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <section><h3 class="font-bold mb-2">Campos disponibles</h3><input id="reportFieldSearch" type="search" placeholder="Buscar campo" aria-label="Buscar campo" class="w-full rounded border p-2 bg-white dark:bg-gray-800"><div id="reportAvailable" class="mt-2 max-h-64 overflow-auto space-y-1"></div></section>
+                <section><h3 class="font-bold mb-2">Columnas seleccionadas</h3><p class="text-xs text-slate-500 mb-2">Usa las flechas para cambiar el orden.</p><div id="reportSelected" class="space-y-1 max-h-72 overflow-auto"></div></section>
+            </div>
+            <section><div class="flex justify-between items-center"><h3 class="font-bold">Filtros (todos deben cumplirse)</h3><button type="button" id="reportAddFilter" class="text-cresta-blue dark:text-sky-300 font-bold">+ Agregar filtro</button></div><div id="reportFilters" class="space-y-2 mt-2"></div></section>
+            <section><div class="flex justify-between items-center"><h3 class="font-bold">Ordenamiento</h3><button type="button" id="reportAddSort" class="text-cresta-blue dark:text-sky-300 font-bold">+ Agregar orden</button></div><div id="reportSort" class="space-y-2 mt-2"></div></section>
+            <div class="flex flex-wrap gap-2 items-center"><button type="submit" class="bg-cresta-navy text-white rounded-lg px-4 py-2 font-bold">Consultar</button><button type="button" id="reportReset" class="border rounded-lg px-4 py-2">Restablecer</button><span id="reportStatus" role="status" aria-live="polite"></span></div>
+        </form>
+    </section>
+    <section class="rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
+        <h2 class="text-lg font-bold">Vista previa</h2><p id="reportCoverage" class="text-xs mt-1"></p><p id="reportWarning" class="text-xs text-amber-700 dark:text-amber-300 mt-1"></p>
+        <div class="overflow-auto mt-3 max-h-[65vh]"><table class="w-full text-xs text-left whitespace-nowrap"><thead id="reportHead" class="bg-slate-100 dark:bg-gray-800 sticky top-0"></thead><tbody id="reportBody"></tbody></table></div>
+        <div class="flex flex-wrap items-center gap-3 mt-4"><button type="button" id="reportPrev" disabled class="border rounded px-3 py-1 disabled:opacity-40">Anterior</button><span id="reportPage">Sin consulta</span><button type="button" id="reportNext" disabled class="border rounded px-3 py-1 disabled:opacity-40">Siguiente</button></div>
+    </section>
+</main>
+<script id="reportCatalog" type="application/json"><?= json_encode($reportCatalog,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?></script>

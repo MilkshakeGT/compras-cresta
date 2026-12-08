@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (in_array($_GET['action'] ?? null,['report_query','report_options','report_export','report_designs','receipts_query'],true)) {
+if (in_array($_GET['action'] ?? null,['report_query','report_options','report_export','report_designs','receipts_query','receipt_trace'],true)) {
     require_once __DIR__ . '/src/Services/Reports/ReportResponseGuard.php';
     ReportResponseGuard::register();
     ini_set('display_errors','0');
@@ -38,6 +38,18 @@ if ($action !== '') {
         exit;
     }
     try {
+        if ($action==='receipt_trace') {
+            require_once __DIR__.'/src/Services/Inventory/ReceiptTrace.php';
+            if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+            try{
+                $mode=$_GET['mode']??'';$value=$_GET['value']??'';$offset=filter_var($_GET['offset']??0,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
+                if(!is_string($mode)||!is_string($value)||$offset===false)throw new InvalidArgumentException();
+                $result=ReceiptTrace::find(ReceiptTrace::load(__DIR__.'/data',$currentUser),$mode,$value,$offset);
+                echo json_encode(['ok'=>true,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+            }catch(InvalidArgumentException|DomainException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Consulta documental inválida o ambigua.']);}
+            catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Recepciones no disponibles.']);}
+            exit;
+        }
         if ($action==='receipts_query') {
             require_once __DIR__.'/src/Services/Inventory/ReceiptDashboard.php';
             if(session_status()===PHP_SESSION_ACTIVE)session_write_close();

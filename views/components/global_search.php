@@ -26,6 +26,7 @@
         <!-- Caja de Estatus / Justificación del Comprador (280 caracteres) -->
         <div id="docModalNoteBox" class="hidden px-3.5 sm:px-5 py-2.5 sm:py-3 bg-amber-50/50 dark:bg-indigo-950/30 border-b border-slate-200 dark:border-gray-800 text-xs"></div>
 
+        <?php if ($isManager): ?><section id="receiptRelated" class="hidden px-4 py-3 border-b border-slate-200 dark:border-gray-800 text-xs"></section><?php endif; ?>
         <div id="docModalTimelineBox" class="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 overflow-x-auto"></div>
 
         <div class="p-3 sm:p-5 overflow-x-auto">
@@ -82,6 +83,7 @@
                     class="px-3 py-1 rounded-md font-bold text-slate-700 dark:text-gray-300 hover:opacity-80 transition whitespace-nowrap">
                     Líneas de Solicitud (0)
                 </button>
+                <?php if ($isManager): ?><button id="gsTabReceipt" type="button" class="px-3 py-1 rounded-md font-bold whitespace-nowrap" onclick="ReceiptTraceUI.searchTab()">Recepciones</button><?php endif; ?>
                 <button id="gsTabOc" type="button" onclick="setGlobalSearchTab('oc')"
                     class="px-3 py-1 rounded-md font-bold text-slate-700 dark:text-gray-300 hover:opacity-80 transition whitespace-nowrap">
                     Líneas de OC (0)
@@ -127,3 +129,9 @@
         </div>
     </div>
 </div>
+
+<?php if ($isManager): ?>
+<dialog id="receiptTraceDialog" aria-labelledby="receiptTraceTitle" class="m-auto w-[96%] max-w-5xl max-h-[92vh] p-0 rounded-2xl border-2 border-cresta-navy dark:border-indigo-500 shadow-2xl bg-white dark:bg-gray-900 dark:text-white overflow-hidden backdrop:bg-slate-950/75">
+<div class="flex flex-col max-h-[88vh]"><header class="bg-cresta-navy text-white p-4 flex justify-between gap-3 border-b-2 border-cresta-red"><div><span class="text-xs font-bold">TRAZABILIDAD DOCUMENTAL</span><h3 id="receiptTraceTitle" class="text-lg font-bold"></h3></div><form method="dialog"><button class="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold">Cerrar ✕</button></form></header><div id="receiptTraceBody" class="overflow-auto min-h-0 flex-1 p-4 space-y-3"></div><footer class="p-3 border-t text-xs flex gap-3 items-center"><button id="receiptTracePrev" class="border rounded px-2 py-1">Anterior</button><span id="receiptTracePage"></span><button id="receiptTraceNext" class="border rounded px-2 py-1">Siguiente</button></footer></div></dialog>
+<script src="assets/js/receipt_trace.js?v=<?= (int)filemtime(__DIR__.'/../../assets/js/receipt_trace.js') ?>" defer></script>
+<?php endif; ?>

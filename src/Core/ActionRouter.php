@@ -21,6 +21,7 @@ final class ActionRouter
         'sync_odoo_api' => ['POST', 'config'],
         'inventory_discovery' => ['POST', 'config'],
         'receipts_query' => ['POST', 'receipts'],
+        'receipt_trace' => ['GET', 'receipts'],
         'sync_receipts' => ['POST', 'config'],
         'rebuild_receipts' => ['POST', 'config'],
         'save_user' => ['POST', 'config'],

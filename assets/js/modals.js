@@ -1333,6 +1333,7 @@ async function saveDocDetailNote(solId) {
 // =========================================================================
 async function openDocumentDetail(type, id) {
     DocumentHistory.reset();
+    window.ReceiptTraceUI?.resetRelated();
     const version = ++detailRequestVersion;
     const modal = document.getElementById('docDetailModal');
     const titleEl = document.getElementById('docModalTitle');
@@ -1374,6 +1375,7 @@ async function openDocumentDetail(type, id) {
 
         activeDocDetail = data;
         DocumentHistory.bind(type,data.id);
+        window.ReceiptTraceUI?.related(type,data.id);
 
         if (type === 'sol') {
             const m = data.meta || {};
@@ -1471,6 +1473,7 @@ async function openDocumentDetail(type, id) {
 }
 
 function closeDocDetailModal() {
+    window.ReceiptTraceUI?.resetRelated();
     DocumentHistory.reset();
     ++detailRequestVersion;
     activeDocDetail = null;

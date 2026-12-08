@@ -27,6 +27,7 @@
         </div>
     </section>
 
+    <?php if($isManager): require __DIR__.'/components/supplier_receipts.php'; endif; ?>
     <!-- 5 Tarjetas KPI del Proveedor (Exclusivo OCs en Firme) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="bg-white dark:bg-gray-900 border border-slate-200 dark:border-gray-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">

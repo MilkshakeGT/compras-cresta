@@ -19,6 +19,10 @@ final class ReportQuery
         if (!ModulePermissions::allows($user,'reports') || (($user['role']??null)!=='manager' && $main===null)) {
             throw new DomainException('Consulta interna restringida a Manager.');
         }
+        if (array_key_exists(ReceiptReportSource::MODEL,$snapshot['models'])) {
+            if (($user['role']??null)!=='manager'||count($snapshot['models'])!==1) throw new DomainException('Recepciones restringidas a Manager.');
+            $this->models=$snapshot['models'];$this->coverage=$snapshot['coverage'];$this->resolver=new RelationResolver($this->models,false);return;
+        }
         if ($main!==null) $this->buyers=ReportBuyerAttribution::build($snapshot['models'],$main);
         if (($user['role']??null)!=='manager') $snapshot=ReportScope::apply($snapshot,$main,$user,$this->buyers);
         $this->resolver=RelationalSnapshot::validate($snapshot);
@@ -38,7 +42,7 @@ final class ReportQuery
         $offset=$query['offset']??0;
         $timezone=$query['timezone']??'UTC';
         if (!in_array($timezone,['UTC',ReportDateTime::ZONE],true)) throw new InvalidArgumentException('Zona horaria no admitida.');
-        if (!is_string($model) || !isset(QueryFieldCatalog::FIELDS[$model]) ||
+        if (!is_string($model) || !isset(QueryFieldCatalog::FIELDS[$model]) || !isset($this->models[$model]) ||
             !is_array($fields) || !array_is_list($fields) || !$fields || count($fields)>40 ||
             !is_array($filters) || !array_is_list($filters) || count($filters)>20 ||
             !is_array($sort) || !array_is_list($sort) || count($sort)>5 ||
@@ -96,6 +100,7 @@ final class ReportQuery
             }
             return $a['id']<=>$b['id'];
         });
+        if($all&&$model===ReceiptReportSource::MODEL&&$total>self::MAX_ROWS)throw new InvalidArgumentException('Refina los filtros para exportar hasta 10000 movimientos por archivo.');
         $rows=array_map(function(array $r) use ($fields,$paths,$model,$timezone): array {
             $cells=[];
             $root=$this->resolver->get($model,$r['id']);
@@ -115,6 +120,7 @@ final class ReportQuery
     public function options(string $model,string $field,string $search='',string $timezone='UTC'): array
     {
         if (strlen($search)>256 || !in_array($timezone,['UTC',ReportDateTime::ZONE],true)) throw new InvalidArgumentException('Búsqueda o zona horaria inválida.');
+        if(!isset($this->models[$model]))throw new InvalidArgumentException('Modelo no disponible.');
         $def=QueryFieldCatalog::resolve($model,$field);
         $found=[]; $missing=0; $more=false;
         foreach ($this->models[$model] as $row) {
@@ -153,7 +159,7 @@ final class ReportQuery
             if (!$rel['rows']) return null;
             $row=$rel['rows'][0];
         }
-        if ($def['field']==='buyer') {
+        if ($def['field']==='buyer' && $def['model']!==ReceiptReportSource::MODEL) {
             $buyer=ReportBuyerAttribution::value($this->buyers,$def['model'],$row);
             if ($buyer===null) $missing++;
             return $buyer;

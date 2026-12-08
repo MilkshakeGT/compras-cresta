@@ -14,6 +14,11 @@ final class ReportValueLabels
         return match($definition['field']) {
             'state'=>self::STATES[$definition['model']]??[],
             'display_type'=>self::DISPLAY_TYPES,
+            'kind'=>['receipt'=>'Recepción','return'=>'Devolución','pending'=>'Pendiente','cancelled'=>'Cancelado','unresolved'=>'Sin resolver','internal'=>'Interno','scrap'=>'Desecho'],
+            'date_basis'=>['done'=>'Efectiva','scheduled'=>'Programada','created'=>'Creación','none'=>'Sin fecha'],
+            'reconciliation'=>['matched'=>'Coincide','difference'=>'Diferencia','undetermined'=>'Indeterminada'],
+            'documentary_status'=>['none'=>'Sin recepción neta','partial'=>'Parcial','complete'=>'Completo','above_ordered'=>'Superior a lo ordenado','undetermined'=>'Indeterminado'],
+            'location_exception'=>['yes'=>'Sí','no'=>'No'],
             default=>[],
         };
     }

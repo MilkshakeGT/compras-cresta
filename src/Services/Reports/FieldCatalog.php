@@ -5,6 +5,7 @@ declare(strict_types=1);
 final class FieldCatalog
 {
     public const RELATIONS = [
+        'receipt.move' => [],
         'purchase.request' => ['line_ids' => ['purchase.request.line', true]],
         'purchase.request.line' => ['request_id' => ['purchase.request', false], 'purchase_lines' => ['purchase.order.line', true]],
         'purchase.order' => ['request_id' => ['purchase.request', false], 'order_line' => ['purchase.order.line', true], 'picking_ids' => ['stock.picking', true]],

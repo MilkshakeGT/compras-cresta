@@ -22,6 +22,7 @@ final class ActionRouter
         'inventory_discovery' => ['POST', 'config'],
         'receipts_query' => ['POST', 'receipts'],
         'receipt_trace' => ['GET', 'receipts'],
+        'supplier_receipts' => ['POST', 'supplier'],
         'sync_receipts' => ['POST', 'config'],
         'rebuild_receipts' => ['POST', 'config'],
         'save_user' => ['POST', 'config'],

@@ -1,11 +1,13 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/RelationalSnapshot.php';
+require_once __DIR__ . '/ReceiptReportSource.php';
 
 /** Explicit reporting fields; technical relations and inventory are not selectable. */
 final class QueryFieldCatalog
 {
     public const FIELDS = [
+        ReceiptReportSource::MODEL => ReceiptReportSource::FIELDS,
         'purchase.request' => ['id'=>'number','buyer'=>'text','name'=>'text','state'=>'text','create_date'=>'datetime','company_id'=>'reference','company_select'=>'reference','requested_by'=>'reference','assigned_to'=>'reference'],
         'purchase.order' => ['id'=>'number','buyer'=>'text','name'=>'text','state'=>'text','create_date'=>'datetime','company_id'=>'reference','company_select'=>'reference','partner_id'=>'reference','currency_id'=>'reference','assigned_to'=>'reference','amount_total'=>'number'],
         'purchase.request.line' => ['id'=>'number','buyer'=>'text','product_id'=>'reference','name'=>'text','product_qty'=>'number','product_uom_id'=>'reference'],

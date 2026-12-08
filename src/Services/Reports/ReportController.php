@@ -5,10 +5,11 @@ require_once __DIR__.'/../../Security/ModulePermissions.php';
 
 final class ReportController
 {
-    public static function catalog(): array
+    public static function catalog(?array $user=null): array
     {
         $models=[];
         foreach (QueryFieldCatalog::FIELDS as $root=>$unused) {
+            if($root===ReceiptReportSource::MODEL&&$user!==null&&($user['role']??'')!=='manager')continue;
             $fields=[];
             self::collect($root,'',0,$fields);
             $models[$root]=$fields;
@@ -25,13 +26,16 @@ final class ReportController
         }
     }
 
-    public static function preview(?array $user,mixed $body,callable $read,bool $options=false, ?callable $readMain=null, bool $export=false): array
+    public static function preview(?array $user,mixed $body,callable $read,bool $options=false, ?callable $readMain=null, bool $export=false, ?callable $readReceipts=null): array
     {
         if (!ModulePermissions::allows($user,'reports')) return [403,['ok'=>false,'error'=>'Acceso denegado.']];
         if (!is_string($body) || strlen($body)>65536) return [400,['ok'=>false,'error'=>'Consulta demasiado extensa.']];
         try {
             $query=json_decode($body,true,32,JSON_THROW_ON_ERROR);
             if (!is_array($query) || array_is_list($query)) throw new InvalidArgumentException();
+            $receipt=($query['model']??null)===ReceiptReportSource::MODEL;
+            if($receipt&&($user['role']??'')!=='manager')return [403,['ok'=>false,'error'=>'Recepciones restringidas a Manager.']];
+            if($receipt){$read=fn()=>ReceiptReportSource::snapshot($readReceipts!==null?$readReceipts():throw new RuntimeException('Recepciones no disponibles.'));}
             $needsMain=($user['role']??null)==='buyer';
             if (!$needsMain) {
                 $paths=$options?[$query['field']??null]:array_merge(
@@ -41,7 +45,7 @@ final class ReportController
                 );
                 foreach ($paths as $path) if (is_string($path) && ($path==='buyer'||str_ends_with($path,'.buyer'))) { $needsMain=true; break; }
             }
-            $main=$needsMain?($readMain!==null?$readMain():throw new RuntimeException('Atribución de comprador no disponible.')):null;
+            $main=$needsMain&&!$receipt?($readMain!==null?$readMain():throw new RuntimeException('Atribución de comprador no disponible.')):null;
             if ($options) {
                 if (!is_string($query['model']??null)||!is_string($query['field']??null)||!is_string($query['search']??'')) throw new InvalidArgumentException();
                 QueryFieldCatalog::resolve($query['model'],$query['field']);

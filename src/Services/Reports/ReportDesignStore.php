@@ -7,7 +7,7 @@ require_once __DIR__.'/../../CacheWriter.php';
 final class ReportDesignStore
 {
     public function __construct(private string $directory) {}
-    private function visible(string $base,array $own): array
+    private function visible(string $base,array $own,array $user): array
     {
         $result=[];
         foreach ($own as $item) {
@@ -23,6 +23,7 @@ final class ReportDesignStore
                 $item['editable']=false;$result[]=$item;
             }
         }
+        if(($user['role']??'')!=='manager')$result=array_values(array_filter($result,static fn($item)=>($item['query']['model']??null)!==ReceiptReportSource::MODEL));
         usort($result,static fn($a,$b)=>($b['editable']<=>$a['editable'])?:strnatcasecmp($a['name'],$b['name'])?:strcmp($a['id'],$b['id']));
         return $result;
     }
@@ -41,7 +42,7 @@ final class ReportDesignStore
             $items=is_file($path)?json_decode((string)file_get_contents($path),true,32,JSON_THROW_ON_ERROR):[];
             if (!is_array($items)) throw new RuntimeException('Diseños inválidos.');
             $op=$input['op']??'list';
-            if ($op==='list') return ['items'=>$this->visible($base,$items)];
+            if ($op==='list') return ['items'=>$this->visible($base,$items,$user)];
             $id=$input['id']??null;
             if ($id!==null && (!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id)||!isset($items[$id]))) throw new InvalidArgumentException('Diseño inexistente.');
             if ($op==='delete') {
@@ -56,6 +57,10 @@ final class ReportDesignStore
                 $query['timezone']=ReportDateTime::ZONE;
                 // Validate with an empty schema, without loading business data.
                 $empty=['source'=>'odoo_api','schema_v'=>1,'coverage'=>[],'models'=>array_fill_keys(array_keys(RelationalSnapshot::MODELS),[])];
+                if(($query['model']??null)===ReceiptReportSource::MODEL){
+                    if(($user['role']??'')!=='manager')throw new DomainException('Recepciones restringidas a Manager.');
+                    $empty=ReceiptReportSource::snapshot(['rows'=>[]]);
+                }
                 (new ReportQuery($empty,['role'=>'manager']))->execute($query);
                 if ($id===null && count($items)>=50) throw new InvalidArgumentException('Máximo 50 diseños por cuenta.');
                 $id??=bin2hex(random_bytes(16));
@@ -65,7 +70,7 @@ final class ReportDesignStore
                 $items[$id]=['id'=>$id,'name'=>trim($name),'query'=>$query,'labels'=>$labels,'visibility'=>$visibility,'author'=>(string)($user['display_name']??$owner),'updated_at'=>date('Y-m-d H:i:s')];
             } else throw new InvalidArgumentException('Operación inválida.');
             CacheWriter::write($path,$items);
-            return ['items'=>$this->visible($base,$items),'id'=>$id];
+            return ['items'=>$this->visible($base,$items,$user),'id'=>$id];
         } finally { fclose($lock); }
     }
 }

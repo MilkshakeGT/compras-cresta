@@ -4,7 +4,7 @@
     const catalog=JSON.parse(el('reportCatalog').textContent);
     const model=el('reportModel');
     const valueLabels=JSON.parse(el('reportValueLabels').textContent);
-    const labels={id:'ID Odoo',buyer:'Comprador',name:'Nombre / referencia',state:'Estado',create_date:'Fecha de creación (Guatemala)',company_id:'Compañía',company_select:'Sociedad',requested_by:'Solicitante',assigned_to:'Autorizador asignado',partner_id:'Proveedor',currency_id:'Moneda',amount_total:'Total OC',product_id:'Producto',product_qty:'Cantidad',product_uom_id:'Unidad',product_uom:'Unidad',price_unit:'Precio unitario',price_total:'Total línea',price_subtotal:'Subtotal línea',qty_received:'Cantidad recibida',display_type:'Tipo de línea',request_id:'Solicitud',order_id:'Orden'};
+    const labels={id:'ID Odoo',buyer:'Comprador',name:'Nombre / referencia',state:'Estado',create_date:'Fecha de creación (Guatemala)',company_id:'Compañía',company_select:'Sociedad',requested_by:'Solicitante',assigned_to:'Autorizador asignado',partner_id:'Proveedor',currency_id:'Moneda',amount_total:'Total OC',product_id:'Producto',product_qty:'Cantidad',product_uom_id:'Unidad',product_uom:'Unidad',price_unit:'Precio unitario',price_total:'Total línea',price_subtotal:'Subtotal línea',qty_received:'Cantidad recibida',display_type:'Tipo de línea',request_id:'Solicitud',order_id:'Orden',document:'Documento de recepción',picking_id:'ID recepción',order:'OC',request:'PR',request_id:'Solicitud',line_id:'ID línea OC',requester:'Solicitante',society:'Sociedad operativa',supplier:'Proveedor OC',product:'Producto',warehouse:'Almacén',kind:'Tipo documental',date:'Fecha documental (Guatemala)',date_basis:'Base fecha',quantity:'Cantidad normalizada',original:'Cantidad original',uom:'Unidad OC',original_uom:'Unidad original',ordered:'Ordenado histórico',gross:'Bruto histórico',returned:'Devuelto histórico',net:'Neto histórico',odoo_received:'Recibido Odoo',reconciliation:'Conciliación histórica',documentary_status:'Estado histórico línea',location_exception:'Excepción ubicación',issue:'Excepción técnica',origin:'Origen',destination:'Destino',backorder_id:'ID entrega anterior',return_move_id:'ID movimiento original'};
     const label=path=>path.split('.').map(x=>labels[x]||x).join(' · ');
     const cls='rounded border px-2 py-1 bg-white dark:bg-gray-800 min-w-0';
     let selected=[], lastQuery=null, result=null, controller=null, serial=0;
@@ -176,7 +176,7 @@
         for(const row of r.rows){const tr=node('tr',undefined,'border-b border-slate-100 dark:border-gray-800');for(const f of r.fields)tr.append(node('td',cell(row.cells[f],f),'p-2'));fragment.append(tr);}
         el('reportBody').replaceChildren(fragment);
         el('reportCoverage').textContent='Cobertura (Guatemala): '+(r.coverage.local_from||'—')+' a '+(r.coverage.local_to||'—');
-        el('reportWarning').textContent=r.unresolved_values?'Valores no resueltos en el universo evaluado: '+r.unresolved_values+'. Se muestran vacíos, no ceros.':'';
+        el('reportWarning').textContent=(r.coverage.receipt_documentary?'Recepciones documentadas, no existencias ni cumplimiento. Acumulados históricos por línea pueden repetirse; no sumarlos. ':'')+(r.unresolved_values?'Valores no resueltos en el universo evaluado: '+r.unresolved_values+'. Se muestran vacíos, no ceros.':'');
         el('reportPage').textContent=(r.rows.length?r.offset+1:0)+'–'+(r.rows.length?r.offset+r.rows.length:0)+' de '+r.total;
         el('reportPrev').disabled=r.offset===0;el('reportNext').disabled=!r.has_more;
     }

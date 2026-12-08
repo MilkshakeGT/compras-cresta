@@ -26,6 +26,7 @@ async function renderSupplier360View() {
     const baseProvSpend = filterSpendRecordsBase(RAW_DATA.spend_records || [], selectedProv).filter(r => r.is_firm);
     const periodProvOcs = filterByActivePeriod(baseProvSpend).sort((a, b) => b.fecha.localeCompare(a.fecha));
     cachedSup360Ocs = periodProvOcs;
+    if(typeof SupplierReceipts!=='undefined')SupplierReceipts.load(periodProvOcs);
 
     const totalMonto = periodProvOcs.reduce((s, r) => s + r.monto, 0);
     const ocsCount   = periodProvOcs.length;

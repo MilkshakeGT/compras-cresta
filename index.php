@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (in_array($_GET['action'] ?? null,['report_query','report_options','report_export','report_designs','receipts_query','receipt_trace'],true)) {
+if (in_array($_GET['action'] ?? null,['report_query','report_options','report_export','report_designs','receipts_query','receipt_trace','supplier_receipts'],true)) {
     require_once __DIR__ . '/src/Services/Reports/ReportResponseGuard.php';
     ReportResponseGuard::register();
     ini_set('display_errors','0');
@@ -38,6 +38,22 @@ if ($action !== '') {
         exit;
     }
     try {
+        if ($action==='supplier_receipts') {
+            if(!$isManager){http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Acceso denegado.']);exit;}
+            if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+            require_once __DIR__.'/src/Services/Inventory/ReceiptTrace.php';
+            require_once __DIR__.'/src/Services/Inventory/SupplierReceiptSummary.php';
+            try{
+                $raw=file_get_contents('php://input',false,null,0,524289);
+                if(!is_string($raw)||strlen($raw)>524288)throw new InvalidArgumentException();
+                $q=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
+                if(!is_array($q['orders']??null))throw new InvalidArgumentException();
+                $result=SupplierReceiptSummary::build(ReceiptTrace::load(__DIR__.'/data',$currentUser),$q['orders']);
+                echo json_encode(['ok'=>true,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+            }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Selección inválida.']);}
+            catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Recepciones no disponibles.']);}
+            exit;
+        }
         if ($action==='receipt_trace') {
             require_once __DIR__.'/src/Services/Inventory/ReceiptTrace.php';
             if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
@@ -95,7 +111,7 @@ if ($action !== '') {
                 }
             } else {
                 $repository=new CacheRepository(__DIR__.'/data/cache.json', __DIR__.'/data/details_cache.json');
-                [$status,$result]=ReportController::preview($currentUser,$body,fn()=>$repository->readRelational(),$action==='report_options',fn()=>$repository->readReportOwners(),$action==='report_export');
+                [$status,$result]=ReportController::preview($currentUser,$body,fn()=>$repository->readRelational(),$action==='report_options',fn()=>$repository->readReportOwners(),$action==='report_export',function()use($currentUser){require_once __DIR__.'/src/Services/Inventory/ReceiptTrace.php';return ReceiptTrace::load(__DIR__.'/data',$currentUser);});
             }
             http_response_code($status);
             echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
@@ -461,6 +477,7 @@ $assetFiles = [
     __DIR__ . '/assets/js/product_spend_view.js',
     __DIR__ . '/assets/js/module_spend.js',
     __DIR__ . '/assets/js/module_supplier.js',
+    __DIR__ . '/assets/js/supplier_receipts.js',
     __DIR__ . '/assets/js/supplier_picker.js',
 ];
 
@@ -585,7 +602,7 @@ foreach ($assetFiles as $af) {
     <script src="assets/js/modals.js?v=<?= $assetVer ?>"></script>
     <?php if ($activeModule === 'cycle'): ?><script src="assets/js/cycle_rejections.js?v=<?= $assetVer ?>"></script><script src="assets/js/rejection_audit.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/product_spend.js?v=<?= $assetVer ?>"></script><script src="assets/js/product_spend_view.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
-    <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
+    <?php if ($activeModule === 'supplier'): ?><script src="assets/js/supplier_receipts.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'receipts'): ?><script src="assets/js/receipt_presentation.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/module_receipts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if ($activeModule === 'reports'): ?><script src="assets/js/report_builder.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>

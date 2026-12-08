@@ -19,6 +19,7 @@ final class ActionRouter
         'get_sol_notes' => ['GET', 'cycle'],
         'save_sol_note' => ['POST', 'cycle'],
         'sync_odoo_api' => ['POST', 'config'],
+        'inventory_discovery' => ['POST', 'config'],
         'save_user' => ['POST', 'config'],
         'delete_user' => ['POST', 'config'],
         'save_sync_config' => ['POST', 'config'],

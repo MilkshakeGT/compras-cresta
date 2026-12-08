@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 8: diagnóstico de inventarios
+
+Plan restante 8–16 recuperado de la captura del responsable y registrado en docs/PLAN-D3.0.md. Diagnóstico Manager en Configuración, POST con CSRF; consulta Odoo de solo lectura mediante fields_get y search_read limitados de ocho modelos, campos candidatos presentes/ausentes y muestras de operaciones, backorders, devoluciones y vínculos de compra. Descarga JSON local; no almacena evidencia ni credenciales en repositorio, no modifica cron ni cachés. Las muestras no prueban exhaustividad ni reglas de negocio. Pendientes CI, deploy Devs, evidencia de Odoo, conciliación de ejemplos y reglas de recepción antes de etapa 9. Producción intacta.
+
 ## D3.0 — Etapa 7: cierre de validación funcional (8 de diciembre de 2026)
 
 El responsable confirma Action #62 (25/25 pruebas del protocolo integral) y Action #64 (10/10 pruebas complementarias), así como deploy en Devs del commit 9f782d43566614911841cb937c3845899504f816 y funcionamiento de la consulta con Comprador tras la corrección REPORT_MEMORY. Se valida exportación Excel, diseños privados/públicos, copias, cambios de visibilidad, permisos, aislamiento, persistencia tras sincronización, regresión de módulos, cron, comprador en cuatro modelos y correspondencia con Odoo en las pruebas realizadas. Etapa 7 aprobada funcionalmente: 7/16 etapas (43.75%). No equivale a una auditoría exhaustiva de todos los registros ni a una prueba de carga de todos los volúmenes posibles. Pendientes: conciliación cuantitativa integral, consolidación ZIP y actualización/verificación de fuentes del proyecto. Producción 2.0 intacta. Este registro es documental; no cambia código ejecutable.

@@ -38,6 +38,21 @@ if ($action !== '') {
         exit;
     }
     try {
+        if ($action==='inventory_discovery') {
+            if (!$isManager) { http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Acceso denegado.']);exit; }
+            $model=$_POST['model']??null;
+            if (!is_string($model)) {http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Modelo inválido.']);exit;}
+            if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
+            try {
+                $result=$odooConnector->inspectInventory($model);
+                echo json_encode(['ok'=>true,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+            } catch (InvalidArgumentException $e) {
+                http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Modelo no permitido.']);
+            } catch (Throwable $e) {
+                http_response_code(503);echo json_encode(['ok'=>false,'error'=>'No se pudo consultar el modelo. Verifica conexión y permisos de lectura de Odoo.']);
+            }
+            exit;
+        }
         if (in_array($action,['report_query','report_options','report_export','report_designs'],true)) {
             require_once __DIR__ . '/src/Services/Reports/ReportController.php';
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();

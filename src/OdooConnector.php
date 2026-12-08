@@ -362,6 +362,20 @@ class OdooConnector
         return $message!==null && $attachment!==null ? OdooChatterService::attachment($read,$type,$name,$message,$attachment) : OdooChatterService::page($read,$type,$name,$before);
     }
 
+    public function inspectInventory(string $model): array
+    {
+        require_once __DIR__.'/Services/Inventory/InventoryDiscovery.php';
+        if (!isset(InventoryDiscovery::FIELDS[$model])) throw new InvalidArgumentException('Modelo no permitido.');
+        if (!$this->isConfigured()) throw new RuntimeException('Odoo no configurado.');
+        $cfg=require $this->configPath;
+        $url=(string)$cfg['url'];$db=(string)$cfg['db'];$key=(string)$cfg['api_key'];
+        $uid=$this->rpc($url,'common','authenticate',[$db,(string)$cfg['username'],$key,[]]);
+        if (!is_int($uid)||$uid<=0) throw new RuntimeException('Autenticación Odoo fallida.');
+        return InventoryDiscovery::inspect($model,function(string $model,string $method,array $args,array $kwargs) use ($url,$db,$key,$uid) {
+            return $this->rpc($url,'object','execute_kw',[$db,$uid,$key,$model,$method,$args,$kwargs]);
+        });
+    }
+
     private function rpc(string $url, string $service, string $method, array $args): mixed
     {
         $payload = json_encode([

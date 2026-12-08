@@ -91,3 +91,34 @@ function editAdminUser(userObj) {
     form.addEventListener('submit',()=>{document.getElementById('intercompanyJson').value=JSON.stringify(excluded());});
     update();
 })();
+
+(function inventoryDiscovery(){
+    const run=document.getElementById('inventoryDiscoveryRun'),download=document.getElementById('inventoryDiscoveryDownload');
+    if(!run||!download)return;
+    const status=document.getElementById('inventoryDiscoveryStatus'),summary=document.getElementById('inventoryDiscoverySummary');
+    const models=['stock.picking.type','stock.location','stock.picking','stock.move','stock.move.line','purchase.order','purchase.order.line','uom.uom'];
+    let evidence=null;
+    run.addEventListener('click',async()=>{
+        run.disabled=true;download.disabled=true;summary.textContent='';
+        evidence={schema:1,generated_at:new Date().toISOString(),models:{}};
+        try{
+            for(const model of models){
+                status.textContent='Consultando '+model+'…';
+                try{
+                    const response=await fetch('?action=inventory_discovery',{method:'POST',headers:{'X-CSRF-Token':CRESTA_CSRF},body:new URLSearchParams({model}),cache:'no-store',credentials:'same-origin'});
+                    const data=await response.json();
+                    if(!response.ok||!data?.ok)throw Error(data?.error||'Consulta no disponible.');
+                    evidence.models[model]=data.result;
+                    summary.textContent+=model+': '+Object.keys(data.result.fields).length+' campos · '+Object.keys(data.result.samples).length+' muestras solicitadas\n';
+                }catch(error){evidence.models[model]={error:error.message};summary.textContent+=model+': ERROR\n';}
+            }
+            status.textContent='Diagnóstico terminado. Descarga el JSON para revisar los campos y las muestras.';
+            download.disabled=false;
+        }finally{run.disabled=false;}
+    });
+    download.addEventListener('click',()=>{
+        if(!evidence)return;
+        const url=URL.createObjectURL(new Blob([JSON.stringify(evidence,null,2)],{type:'application/json'}));
+        const a=document.createElement('a');a.href=url;a.download='odoo_inventory_discovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
+})();

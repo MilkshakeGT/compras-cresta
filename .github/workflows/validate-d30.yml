@@ -45,6 +45,7 @@ jobs:
           php tests/report_controller.php
           php tests/report_stage7.php
           php tests/inventory_discovery.php
+          php tests/receipt_sync.php
           php -d memory_limit=32M tests/report_owner_reader.php
           set +e
           response=$(php -d display_errors=0 tests/report_response_guard.php 2>/dev/null)

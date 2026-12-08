@@ -20,6 +20,8 @@ final class ActionRouter
         'save_sol_note' => ['POST', 'cycle'],
         'sync_odoo_api' => ['POST', 'config'],
         'inventory_discovery' => ['POST', 'config'],
+        'sync_receipts' => ['POST', 'config'],
+        'rebuild_receipts' => ['POST', 'config'],
         'save_user' => ['POST', 'config'],
         'delete_user' => ['POST', 'config'],
         'save_sync_config' => ['POST', 'config'],

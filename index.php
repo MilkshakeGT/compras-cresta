@@ -271,6 +271,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+    } elseif (in_array($postAction,['sync_receipts','rebuild_receipts'],true)) {
+        try {
+            $r=$isManager?$odooConnector->syncReceipts($postAction==='rebuild_receipts'):['ok'=>false,'message'=>'Acceso denegado.'];
+            $userAdminFeedback=['ok'=>$r['ok'],'message'=>$r['message']];
+        } catch(Throwable $e) {
+            $userAdminFeedback=['ok'=>false,'message'=>'No se pudo iniciar la sincronización de recepciones.'];
+        }
     } elseif (in_array(
         $postAction,
         ['upload_excel_files', 'upload_odoo_files'],

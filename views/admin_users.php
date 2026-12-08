@@ -74,6 +74,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                 <form method="POST" action="?module=config"><input type="hidden" name="action" value="sync_odoo_api"><input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(), ENT_QUOTES, 'UTF-8') ?>"><button class="px-4 py-2 rounded-lg bg-cresta-navy text-white font-bold">Sincronizar ahora</button></form>
                 <?php if ($uploadFeedback !== null): ?><p role="status" class="w-full"><?= htmlspecialchars((string)$uploadFeedback['message']) ?></p><?php endif; ?>
             </section>
+            <?php require __DIR__.'/components/receipt_sync.php'; ?>
             <?php require __DIR__.'/components/inventory_discovery.php'; ?>
             <?php if ($userAdminFeedback !== null): ?>
                 <div class="p-3.5 rounded-xl border font-semibold <?= !empty($userAdminFeedback['ok'])

@@ -14,8 +14,9 @@ foreach ($reportCatalog as $m=>$fields) foreach ($fields as $path=>$type) {
         <section class="mt-4 flex flex-wrap gap-2 items-end border-b pb-3">
             <label class="flex-1 min-w-[180px]">Diseños guardados<select id="reportDesign" class="block w-full rounded border p-2 bg-white dark:bg-gray-800"><option value="">Nuevo diseño</option></select></label>
             <label class="flex-1 min-w-[180px]">Nombre<input id="reportDesignName" maxlength="100" class="block w-full rounded border p-2 bg-white dark:bg-gray-800"></label>
+            <label class="min-w-[180px]">Visibilidad<select id="reportDesignVisibility" class="block w-full rounded border p-2 bg-white dark:bg-gray-800"><option value="private">Privado · Solo yo</option><option value="public">Público · Usuarios del constructor</option></select></label>
             <button type="button" id="reportLoadDesign" class="border rounded px-3 py-2">Cargar</button><button type="button" id="reportSaveDesign" class="border rounded px-3 py-2">Guardar</button><button type="button" id="reportDeleteDesign" class="border rounded px-3 py-2">Eliminar</button>
-            <p id="reportDesignStatus" role="status" class="w-full text-xs"></p>
+            <p class="w-full text-xs text-slate-500 dark:text-gray-400">Público significa compartido internamente: incluye el nombre, los filtros y sus valores, pero nunca resultados ni permisos adicionales. Solo el autor puede modificar o eliminar el original.</p><p id="reportDesignStatus" role="status" class="w-full text-xs"></p>
         </section>
         <form id="reportForm" class="space-y-4 mt-4">
             <label class="block font-bold">Modelo

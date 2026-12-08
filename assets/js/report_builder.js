@@ -206,8 +206,17 @@
     function drawDesigns(items,id=''){
         designs=items;const s=el('reportDesign');s.replaceChildren();
         const first=node('option','Nuevo diseño');first.value='';s.append(first);
-        for(const item of items){const o=node('option',item.name);o.value=item.id;s.append(o);}
-        s.value=id;
+        for(const [title,list] of [['Mis diseños',items.filter(x=>x.editable)],['Compartidos por otros',items.filter(x=>!x.editable)]]){
+            if(!list.length)continue;const group=node('optgroup');group.label=title;
+            for(const item of list){const o=node('option',item.name+' · '+(item.visibility==='public'?'Público':'Privado')+(!item.editable?' · '+(item.author||'Otro usuario'):''));o.value=item.id;group.append(o);}s.append(group);
+        }
+        s.value=id;updateDesignControls();
+    }
+    function updateDesignControls(){
+        const item=designs.find(x=>x.id===el('reportDesign').value);
+        el('reportLoadDesign').disabled=!item;
+        el('reportDeleteDesign').disabled=!item?.editable;
+        el('reportSaveDesign').textContent=item&&!item.editable?'Guardar copia':'Guardar';
     }
     async function designAction(op){
         const status=el('reportDesignStatus'),id=el('reportDesign').value;
@@ -218,18 +227,23 @@
                 const item=designs.find(x=>x.id===id);if(!item)throw Error('Selecciona un diseño.');
                 const q=item.query;model.value=q.model;reset();selected=[...q.fields];renderFields();
                 (q.filters||[]).forEach((filter,i)=>addFilter(filter,item.labels?.[i]||[]));
-                (q.sort||[]).forEach(addSort);el('reportDesignName').value=item.name;status.textContent='Diseño cargado.';return;
+                (q.sort||[]).forEach(addSort);el('reportDesignName').value=item.name;el('reportDesignVisibility').value=item.editable?item.visibility:'private';status.textContent=item.editable?'Diseño cargado.':'Diseño compartido cargado. Puedes guardar una copia propia.';return;
             }
-            if(op==='delete'&&(!id||!window.confirm('¿Eliminar este diseño?')))return;
+            const item=designs.find(x=>x.id===id);
+            if(op==='delete'&&(!item?.editable||!window.confirm('¿Eliminar este diseño?')))return;
             const body={op};
-            if(id&&op!=='list')body.id=id;
-            if(op==='save'){body.name=el('reportDesignName').value;body.query=build();body.labels=[...el('reportFilters').children].map(row=>row.readLabels());}
+            if(item?.editable&&op!=='list')body.id=id;
+            if(op==='save'){
+                body.visibility=el('reportDesignVisibility').value;
+                if(body.visibility==='public'&&!window.confirm('Compartirás el nombre, filtros y valores del diseño con todos los usuarios autorizados al constructor. No se compartirán resultados. ¿Continuar?'))return;
+                body.name=el('reportDesignName').value;body.query=build();body.labels=[...el('reportFilters').children].map(row=>row.readLabels());
+            }
             const data=await api('report_designs',body);drawDesigns(data.items,op==='save'?data.id:'');
-            if(op==='delete')el('reportDesignName').value='';
+            if(op==='delete'){el('reportDesignName').value='';el('reportDesignVisibility').value='private';}
             status.textContent=op==='save'?'Diseño guardado.':op==='delete'?'Diseño eliminado.':'';
-        }catch(e){status.textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);}
+        }catch(e){status.textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);updateDesignControls();}
     }
-    el('reportDesign').addEventListener('change',()=>{el('reportDesignName').value=designs.find(x=>x.id===el('reportDesign').value)?.name||'';});
+    el('reportDesign').addEventListener('change',()=>{const item=designs.find(x=>x.id===el('reportDesign').value);el('reportDesignName').value=item?.name||'';el('reportDesignVisibility').value=item?.editable?item.visibility:'private';updateDesignControls();});
     el('reportLoadDesign').addEventListener('click',()=>designAction('load'));
     el('reportSaveDesign').addEventListener('click',()=>designAction('save'));
     el('reportDeleteDesign').addEventListener('click',()=>designAction('delete'));
@@ -254,7 +268,7 @@
     designAction('list');
     model.addEventListener('change',reset);el('reportReset').addEventListener('click',reset);
     el('reportFieldSearch').addEventListener('input',renderFields);
-    el('reportAddFilter').addEventListener('click',addFilter);el('reportAddSort').addEventListener('click',addSort);
+    el('reportAddFilter').addEventListener('click',()=>addFilter());el('reportAddSort').addEventListener('click',()=>addSort());
     el('reportForm').addEventListener('submit',e=>{e.preventDefault();try{run(build());}catch(error){el('reportStatus').textContent=error.message;}});
     el('reportPrev').addEventListener('click',()=>{if(lastQuery&&result)run({...lastQuery,offset:Math.max(0,result.offset-result.limit)});});
     el('reportNext').addEventListener('click',()=>{if(lastQuery&&result&&result.has_more)run({...lastQuery,offset:result.offset+result.limit});});

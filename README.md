@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 7: diseños privados y públicos internos
+
+Action #61 aprobada por el responsable. Manager y comprador con permiso reports pueden publicar diseños para todos los usuarios autorizados al constructor, o mantenerlos privados (predeterminado, también para diseños anteriores). Solo el propietario puede editar/eliminar el original; otros pueden cargar y guardar una copia. Se comparte explícitamente nombre, filtros, valores, etiquetas y autor, no resultados ni permisos. Confirmación de publicación en interfaz. Se conserva persistencia por cuenta y escritura atómica; bloqueo común serializa lecturas y cambios de visibilidad. Se corrige el alta manual de filtros y orden para no pasar eventos como diseños guardados. Pruebas de privacidad, copia, revocación y modificación ajena. Validación funcional pendiente; producción intacta.
+
 ## D3.0 — Etapa 7: exportación, diseños y permisos
 
 Action #60 y 7/7 pruebas de zona horaria confirmadas. Exportación XLSX con SheetJS existente, consulta completa en una generación, columnas ordenadas, fechas Guatemala y estados traducidos. La respuesta completa se materializa en PHP y navegador: volumen real pendiente de prueba; no se truncan resultados silenciosamente. Diseños privados por nombre de usuario, máximo 50, persistencia JSON atómica y bloqueo independiente bajo data; no guarda resultados. Permiso reports explícito para compradores, no asignado por defecto. Alcance conservador mediante referencias documentales únicas y atribución comprador de caché principal de la misma generación; documentos sin atribución o ambiguos se excluyen, líneas heredan permiso del padre, relaciones fuera del alcance se muestran nulas. No cambia autenticación ni cron. Validación CI, despliegue, reconciliación real y fuentes ZIP pendientes. Producción intacta.

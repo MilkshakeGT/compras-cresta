@@ -23,6 +23,19 @@ $store=new ReportDesignStore($dir);$body=['op'=>'save','name'=>'Test','query'=>[
 $r=$store->handle($u,$body);check(count($r['items'])===1);$id=$r['id'];
 $other=array_replace($u,['username'=>'b']);check($store->handle($other,['op'=>'list'])['items']===[]);
 try{$store->handle($other,['op'=>'delete','id'=>$id]);throw new LogicException('Cross-account delete');}catch(InvalidArgumentException){}
+$body['id']=$id;$body['visibility']='public';$r=$store->handle($u,$body);
+check($r['items'][0]['editable']===true&&$r['items'][0]['visibility']==='public');
+$shared=$store->handle($other,['op'=>'list'])['items'];
+check(count($shared)===1&&$shared[0]['id']===$id&&$shared[0]['editable']===false);
+try{$store->handle($other,$body);throw new LogicException('Cross-account update');}catch(InvalidArgumentException){}
+try{$store->handle($other,['op'=>'delete','id'=>$id]);throw new LogicException('Cross-account public delete');}catch(InvalidArgumentException){}
+$managerUser=['role'=>'manager','username'=>'manager'];
+check(count($store->handle($managerUser,['op'=>'list'])['items'])===1);
+$copy=$body;unset($copy['id']);$copy['visibility']='private';
+$r=$store->handle($other,$copy);check($r['id']!==$id&&count($r['items'])===2);
+$body['visibility']='private';$store->handle($u,$body);
+check(count($store->handle($other,['op'=>'list'])['items'])===1);
+check($store->handle($managerUser,['op'=>'list'])['items']===[]);
 check($store->handle($u,['op'=>'delete','id'=>$id])['items']===[]);
 }finally{foreach(glob($dir.'/*') as $file)unlink($file);rmdir($dir);}
 echo "Stage 7 OK\n";

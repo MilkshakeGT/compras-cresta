@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 11: aprobación del acabado visual (8 de diciembre de 2026)
+
+El responsable confirma las 9/9 pruebas funcionales y visuales de Action #75 en Devs sobre el commit 4e13da29192de039ce7fd68ffbf9995ed5a9e4c7: presentación corporativa del modal, secciones, desplazamiento/cierre, móvil/PWA/modo oscuro, diseño PDF, correspondencia de indicadores PDF, formato Excel, hoja Contexto e integridad de registros exportados. Junto con las 12/12 de Action #73, se registran 21/21 pruebas aprobadas del módulo Recepciones. Etapa 11 aprobada funcional y visualmente. No se altera código, cron, permisos, cálculos ni producción. Se mantienen pendientes las validaciones complementarias de etapas 8–10 (conciliación individual y cambios incrementales reales identificados), cobertura y aplicabilidad operativa antes de indicadores de cumplimiento, seguridad/rendimiento integral y consolidación ZIP/fuentes. Etapa 12 aún no iniciada.
+
 ## D3.0 — Etapa 11: acabado visual de recepciones
 
 Pulido autorizado posterior a Action #73. Modal agrupado en seis secciones con encabezado corporativo, estado, scroll interno y diseño responsive/oscuro; conserva todos los campos y traduce origen de atribución. PDF vectorial ejecutivo con encabezado, filtros, tarjetas, distribución y paginación. Excel conserva datos completos y precisión numérica, anchos, autofiltro, fechas locales como celdas de fecha y hoja Contexto. SheetJS Community 0.18.5 no garantiza estilos de celda ni congelación de paneles; no se añaden dependencias ni se promete esa función. Sin cambios a API, cachés, permisos, sincronización ni indicadores. Prueba automatizada de presentación/contrato Excel incorporada; validación visual real pendiente. Producción intacta.

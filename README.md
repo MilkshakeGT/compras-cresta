@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 11: validación funcional Action #73 (8 de diciembre de 2026)
+
+El responsable confirma 12/12 pruebas funcionales en Devs del commit 385ce080e73495486e1426f37436a6fe68757a5e: sincronización sin HTTP 500, atribución comprador/sociedad/proveedor, filtros, tarjetas interactivas, restablecimiento, modal de movimiento, paginación de 25 filas, exportaciones Excel/PDF, móvil/modo oscuro, regresión y actualización automática mediante cron. Etapa 11 aprobada funcionalmente; ejecución automática de etapa 9 confirmada. Continúan pendientes conciliación individual de etapas 8–10, prueba incremental con cambios reales identificados, cobertura operativa y aplicabilidad antes de indicadores de cumplimiento, revisión integral de seguridad/rendimiento y consolidación ZIP/fuentes. No se habilitan permisos adicionales ni se modifica producción. Registro documental sin cambios ejecutables.
+
 ## D3.0 — Etapa 11: optimización de adquisición y diagnóstico persistente
 
 Tras el segundo HTTP 500 reportado en Devs, se incorpora la atribución OC a la lectura existente de cabeceras, eliminando la segunda consulta completa de OC; PR vinculadas se consultan por lotes de 500. Lotes de relaciones pasan de 250 a 500; se descarta normalización y atribución anteriores antes de refrescar, sin cambiar esquema de lectura histórico ni fórmulas. Se registra en disco la fase/modelo antes de iniciar cada bloque y duración, aun si el servidor corta la petición sin shutdown. La causa exacta del 500 no está confirmada sin logs; no se incrementan límites ni se cambian cron/permisos. Prueba de número de consultas OC añadida. CI, Devs y fuentes ZIP pendientes; producción intacta.

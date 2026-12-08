@@ -201,3 +201,8 @@ Dev reporta REPORT_MEMORY al abrir Recepciones tras 5ace82b. La ruta receipts_qu
 ## D3.0 — Candidato definitivo a 3.0
 
 8 de diciembre de 2026. Responsable confirma consulta anual de recepciones y Excel completo, sincronización incremental integral y reconstrucción completa integral en Devs (3/3). Carga de Recepciones restaurada y CI del commit 876d1eb aprobado. Se mantienen las validaciones anteriores y limitaciones documentadas, incluida cobertura operativa no comprobada, publicaciones independientes y ausencia de auditoría exhaustiva de todos los consumidores de caché. Pendiente autorización expresa de rama 3.0, despliegue, validación productiva y consolidación ZIP/fuentes. Sin cambios ejecutables; producción 2.0 preservada.
+
+
+## 3.0 — Liberación productiva validada · 8 de diciembre de 2026
+
+El responsable autorizó la creación de 3.0 desde D3.0, commit exacto fe79e7690ffd68e3b1be02bb9c871d9a347c3fa3 (CI success, run 48173429562). Confirma 7/7 comprobaciones productivas: deploy, seis aplicaciones y numeración, sincronización completa integral, indicadores, búsqueda y trazabilidad PR–OC–Recepción, constructor de reportes y cron de 30 minutos. Rama 2.0 preservada en 68d62141a149993efcdf3770c487a3ef4e8a179e para reversión. Producción validada por el responsable, no mediante acceso directo al hosting. Se conservan limitaciones de cobertura documental, casos complementarios no comprobados y riesgos residuales de memoria. Registro documental en D3.0; rama productiva permanece en el commit desplegado y aprobado. Pendiente incorporación y verificación de ZIP actuales en fuentes del proyecto; cierre administrativo aún no completo.

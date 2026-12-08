@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+require('../assets/js/receipt_presentation.js');
+const p=globalThis.ReceiptPresentation;
+assert.equal(p.display('attribution_source','odoo_linked_order',(k,v)=>v),'OC / PR vinculada en Odoo');
+assert.equal(p.groups.flatMap(g=>g[1]).length,new Set(p.groups.flatMap(g=>g[1])).size);
+let written;
+globalThis.XLSX={utils:{aoa_to_sheet:a=>{const s={'!ref':'A1:C2'};a.forEach((row,r)=>row.forEach((v,c)=>s[r+':'+c]={v,t:typeof v==='number'?'n':'s'}));return s;},encode_cell:({r,c})=>r+':'+c,book_new:()=>({sheets:[]}),book_append_sheet:(b,s,n)=>b.sheets.push({s,n})},writeFile:b=>written=b};
+p.excel({rows:[{date:'2026-12-08 12:26:34',quantity:1.23456789,document:'=literal'}],published_at:'2026-12-08 12:26:34'},{from:'2026-12-01',to:'2026-12-08',undated:false},'', [['date','Fecha Guatemala'],['quantity','Cantidad'],['document','Documento']],[],(k,v)=>v);
+const s=written.sheets[0].s;assert.equal(s['1:0'].t,'n');assert.equal(s['1:0'].z,'dd/mm/yyyy hh:mm:ss');assert.equal(s['1:1'].v,1.23456789);assert.equal(s['1:2'].v,'=literal');assert.equal(s['!autofilter'].ref,'A1:C2');assert.equal(written.sheets[1].n,'Contexto');
+console.log('Receipt presentation OK');

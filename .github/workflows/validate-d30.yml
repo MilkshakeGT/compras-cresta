@@ -48,6 +48,7 @@ jobs:
           php tests/receipt_sync.php
           php tests/receipt_normalizer.php
           php tests/receipt_dashboard.php
+          node tests/receipt_presentation.js
           php -d memory_limit=32M tests/report_owner_reader.php
           set +e
           response=$(php -d display_errors=0 tests/report_response_guard.php 2>/dev/null)

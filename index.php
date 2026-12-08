@@ -437,6 +437,8 @@ $assetFiles = [
     __DIR__ . '/assets/js/app.js',
     __DIR__ . '/assets/js/report_builder.js',
     __DIR__ . '/assets/js/module_receipts.js',
+    __DIR__ . '/assets/js/receipt_presentation.js',
+    __DIR__ . '/views/components/receipt_detail.php',
     __DIR__ . '/assets/js/config.js',
     __DIR__ . '/assets/js/export.js',
     __DIR__ . '/assets/js/modals.js',
@@ -573,7 +575,7 @@ foreach ($assetFiles as $af) {
     <?php if ($activeModule === 'cycle'): ?><script src="assets/js/cycle_rejections.js?v=<?= $assetVer ?>"></script><script src="assets/js/rejection_audit.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/product_spend.js?v=<?= $assetVer ?>"></script><script src="assets/js/product_spend_view.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
-    <?php if ($activeModule === 'receipts'): ?><script src="assets/js/module_receipts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
+    <?php if ($activeModule === 'receipts'): ?><script src="assets/js/receipt_presentation.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/module_receipts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if ($activeModule === 'reports'): ?><script src="assets/js/report_builder.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 

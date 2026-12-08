@@ -6,6 +6,10 @@ function check(bool $ok): void { if (!$ok) throw new RuntimeException('History a
 check(OdooChatterService::authorizedName(['found'=>false,'meta'=>['id'=>'X']],'sol')===null);
 check(OdooChatterService::authorizedName(['found'=>true,'meta'=>null],'oc')===null);
 check(OdooChatterService::authorizedName(['found'=>true,'meta'=>['oc_odoo'=>'X']],'oc')==='X');
+check(OdooChatterService::directOrderName(['role'=>'manager'],'oc','X')==='X');
+check(OdooChatterService::directOrderName(['role'=>'buyer'],'oc','X')===null);
+check(OdooChatterService::directOrderName(['role'=>'manager','active'=>false],'oc','X')===null);
+check(OdooChatterService::directOrderName(['role'=>'manager'],'sol','X')===null);
 session_start();
 $u=['role'=>'buyer','modules'=>[]];
 check(ActionRouter::authorize(null,'document_history','POST',null)===401);

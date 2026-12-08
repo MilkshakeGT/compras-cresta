@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/ReceiptDashboard.php';
+require_once __DIR__.'/ReceiptCycle.php';
 final class ReceiptTrace
 {
     public static function load(string $dir,array $user): array {
@@ -16,7 +17,7 @@ final class ReceiptTrace
         if(!in_array($mode,['search','documents','picking','order','move'],true)||trim($value)===''||strlen($value)>512||$offset<0)throw new InvalidArgumentException();
         if(in_array($mode,['picking','move'],true)&&(!ctype_digit($value)||(int)$value<=0))throw new InvalidArgumentException();
         if($mode==='documents')return self::documents($p,$value);
-        $q=self::norm($value);$rows=[];$total=0;$exact=[];$documents=[];$orderIds=[];
+        $q=self::norm($value);$rows=[];$total=0;$exact=[];$documents=[];$orderIds=[];$cycleRows=[];
         foreach($p['rows'] as $row){
             $pid=$row['picking_id']??null;$doc=(string)($row['document']??'');
             $order=(string)($row['order']??'');
@@ -29,13 +30,14 @@ final class ReceiptTrace
                 default=>str_contains(self::norm(implode(' ',[$doc,$order,$row['product']??'',$row['supplier']??'',$row['buyer']??'',$row['request']??''])),$q)
             };
             if(!$match)continue;
+            if($mode==='order')$cycleRows[]=$row;
             if($pid)$documents[$pid]=true;
             if($total>=$offset&&count($rows)<100)$rows[]=$row;
             $total++;
         }
         // A name is not a stable identifier if it denotes multiple orders.
         if($mode==='order'&&count($orderIds)>1)throw new DomainException('Referencia OC ambigua.');
-        return ['rows'=>$rows,'total'=>$total,'documents'=>count($documents),'exact'=>array_values($exact),'published_at_utc'=>$p['published_at_utc']??null];
+        return ['rows'=>$rows,'total'=>$total,'documents'=>count($documents),'exact'=>array_values($exact),'published_at_utc'=>$p['published_at_utc']??null,'cycle'=>$mode==='order'?ReceiptCycle::summarize($cycleRows,$p['order_lines'][array_key_first($orderIds)??0]??null):null];
     }
 
     private static function documents(array $p,string $value): array {

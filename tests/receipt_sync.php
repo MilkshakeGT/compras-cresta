@@ -25,7 +25,7 @@ $dir=sys_get_temp_dir().'/cresta-receipt-'.bin2hex(random_bytes(8));mkdir($dir);
 try{
     $r=ReceiptSync::run($dir,$read);check($r['ok']&&$r['meta']['mode']==='historical'&&$r['meta']['counts']['stock.move']['total']===2);
     check($orderReads===1);
-    $dashboard=json_decode((string)file_get_contents($dir.'/'.ReceiptDashboard::FILE),true,512,JSON_THROW_ON_ERROR);check(count($dashboard['rows'])===2&&$dashboard['rows'][0]['move_id']===1);
+    $dashboard=json_decode((string)file_get_contents($dir.'/'.ReceiptDashboard::FILE),true,512,JSON_THROW_ON_ERROR);check(count($dashboard['rows'])===2&&$dashboard['rows'][0]['move_id']===1);check(array_key_exists(40,$dashboard['order_lines']));
     $r=ReceiptSync::run($dir,$read);check($r['ok']&&$r['meta']['mode']==='incremental'&&$r['meta']['counts']['stock.move']['fetched']===0);
     check($orderReads===2);
     $models['stock.move'][0]['quantity']=4;$models['stock.move'][0]['write_date']='2026-01-02 00:00:00';

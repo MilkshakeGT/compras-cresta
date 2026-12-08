@@ -140,6 +140,7 @@ if ($action !== '') {
             }
             $detail=$processor->getDocumentDetail($type,$id,$allowedBuyers,$currentUser);
             $name=OdooChatterService::authorizedName($detail,$type);
+            if($name===null)$name=OdooChatterService::directOrderName($currentUser,$type,$id);
             if ($name===null) {
                 http_response_code(403);
                 echo json_encode(['ok'=>false,'error'=>'Documento no disponible.']);

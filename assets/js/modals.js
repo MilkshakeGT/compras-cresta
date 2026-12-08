@@ -1117,12 +1117,25 @@ function renderDocumentTimeline(data) {
             const t2 = new Date(fSap.replace(' ', 'T')).getTime();
             if (!isNaN(t1) && !isNaN(t2) && t2 >= t1) {
                 const totD = ((t2 - t1) / 86400000).toFixed(1);
-                totalBadgeHtml = `<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Ciclo completo (Sol → SAP): ${totD} días</span>`;
+                totalBadgeHtml = `<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Ciclo administrativo (Sol → SAP): ${totD} días</span>`;
             }
         }
     }
 
-    const colsClass = steps.length >= 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3';
+    if(data.type==='oc'&&window.ReceiptTraceUI){
+        const c=data.receipt_cycle;
+        const labels={complete:'Recepción completa',partial:'Recepción parcial',none:'Sin recepción documentada',indeterminate:'Recepción indeterminada'};
+        const date=c?.completion_date||c?.last_receipt||null;
+        steps.push({state:c?.state==='complete'?'done':'pending',title:'5. '+(labels[c?.state]||'Recepción documentada'),date:date?(c.completion_date?date:'Última recepción: '+date):(c?'Sin fecha de cierre comprobada':'Consultando…'),actor:c?(c.has_returns?'Con devoluciones · cierre histórico no determinado':c.receipt_count+' movimientos efectivos'):'',delta:''});
+        if(c?.completion_date){
+            const m=data.meta||{},sm=data.sol_meta||{};
+            const days=(a,b)=>{if(!a||!b)return null;const parse=v=>Date.parse(v.replace(' ','T')+'-06:00');const d=(parse(b)-parse(a))/86400000;return Number.isFinite(d)&&d>=0?d.toFixed(1):null;};
+            const supply=days(m.f_creacion_sap,c.completion_date),total=days(m.f_creacion_sol||sm.f_creacion_sol,c.completion_date);
+            if(supply!==null)totalBadgeHtml+=' <span class="text-[11px] font-semibold">SAP → recepción: '+supply+' días</span>';
+            if(total!==null)totalBadgeHtml+=' <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Ciclo integral documentado: '+total+' días</span>';
+        }
+    }
+    const colsClass = steps.length >= 5 ? 'sm:grid-cols-2 lg:grid-cols-5' : steps.length >= 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3';
 
     const stepsHtml = steps.map(st => {
         let dotCls = 'bg-emerald-600 text-white';
@@ -1346,8 +1359,8 @@ async function openDocumentDetail(type, id) {
         }
 
         activeDocDetail = data;
-        if(data.source!=='odoo_on_demand')DocumentHistory.bind(type,data.id);
-        window.ReceiptTraceUI?.related(type,data.id);
+        DocumentHistory.bind(type,data.id);
+        window.ReceiptTraceUI?.related(type,data.id,data);
 
         if (type === 'sol') {
             const m = data.meta || {};

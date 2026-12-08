@@ -10,6 +10,11 @@ final class OdooChatterService
         return is_string($name) && trim($name) !== '' ? trim($name) : null;
     }
 
+    public static function directOrderName(array $user,string $type,string $name): ?string
+    {
+        return ($user['role']??'')==='manager'&&(!isset($user['active'])||$user['active'])&&$type==='oc'&&trim($name)!==''&&strlen($name)<=128?trim($name):null;
+    }
+
     public static function text(mixed $value): string
     {
         if (!is_scalar($value)) return '';

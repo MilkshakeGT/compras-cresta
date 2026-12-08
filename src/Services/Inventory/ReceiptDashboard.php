@@ -45,7 +45,13 @@ final class ReceiptDashboard
             foreach(self::projectedRows($s) as $row){
                 $write(($first?'':',').json_encode($row,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));$first=false;
             }
-            $write(']}');
+            $write('],"order_lines":{');
+            $first=true;
+            foreach($s['models']['purchase.order'] as $order){
+                if(!$first)$write(',');$first=false;
+                $write(json_encode((string)$order['id'],JSON_THROW_ON_ERROR).':'.json_encode($order['order_line'],JSON_THROW_ON_ERROR));
+            }
+            $write('}}');
             if(!fflush($h))throw new RuntimeException('No se pudo vaciar proyección.');
             fclose($h);$h=null;
             if(!rename($temp,$path))throw new RuntimeException('No se pudo publicar proyección.');

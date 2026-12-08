@@ -17,4 +17,12 @@ $d=ReceiptTrace::find($p,'documents','Solicitante A');check($d['total']===1&&$d[
 try{ReceiptTrace::load('/not-a-directory',['role'=>'buyer']);throw new LogicException();}catch(DomainException){}
 check(ActionRouter::authorize(['role'=>'buyer','modules'=>['receipts']],'receipt_trace','GET')===403);
 check(ActionRouter::authorize(['role'=>'manager'],'receipt_trace','GET')===200);
+$row=['order_id'=>10,'order'=>'P100','line_id'=>1,'kind'=>'receipt','date_basis'=>'done','date'=>'2026-12-07 12:00:00','documentary_status'=>'complete','reconciliation'=>'matched'];
+$c=ReceiptCycle::summarize([$row],[1]);check($c['state']==='complete'&&$c['completion_date']===$row['date']);
+check(ReceiptCycle::summarize([$row],[1,2])['state']==='indeterminate');
+check(ReceiptCycle::summarize([$row],null)['state']==='indeterminate');
+check(ReceiptCycle::summarize([array_replace($row,['documentary_status'=>'partial'])],[1])['state']==='partial');
+check(ReceiptCycle::summarize([$row,array_replace($row,['kind'=>'return'])],[1])['completion_date']===null);
+check(ReceiptCycle::summarize([array_replace($row,['reconciliation'=>'difference'])],[1])['state']==='indeterminate');
+check(ReceiptCycle::summarize([],null)['state']==='none');
 echo "Receipt trace OK\n";

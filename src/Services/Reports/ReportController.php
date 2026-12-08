@@ -25,13 +25,19 @@ final class ReportController
         }
     }
 
-    public static function preview(?array $user,mixed $body,callable $read): array
+    public static function preview(?array $user,mixed $body,callable $read,bool $options=false): array
     {
         if (!ModulePermissions::allows($user,'reports') || ($user['role']??null)!=='manager') return [403,['ok'=>false,'error'=>'Acceso denegado.']];
         if (!is_string($body) || strlen($body)>65536) return [400,['ok'=>false,'error'=>'Consulta demasiado extensa.']];
         try {
             $query=json_decode($body,true,32,JSON_THROW_ON_ERROR);
             if (!is_array($query) || array_is_list($query)) throw new InvalidArgumentException();
+            if ($options) {
+                if (!is_string($query['model']??null)||!is_string($query['field']??null)||!is_string($query['search']??'')) throw new InvalidArgumentException();
+                QueryFieldCatalog::resolve($query['model'],$query['field']);
+                $result=(new ReportQuery($read(),$user))->options($query['model'],$query['field'],$query['search']??'');
+                return [200,['ok'=>true,'result'=>$result]];
+            }
             $limit=$query['limit']??100;
             if (!is_int($limit) || $limit<1 || $limit>200) throw new InvalidArgumentException();
             $query['limit']=$limit;

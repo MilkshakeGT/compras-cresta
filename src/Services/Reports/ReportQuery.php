@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/QueryFieldCatalog.php';
+require_once __DIR__ . '/ReportValueLabels.php';
 
 /** Manager-only query service. No arbitrary expressions or writes. */
 final class ReportQuery
@@ -21,7 +22,7 @@ final class ReportQuery
         $this->coverage=$snapshot['coverage'];
     }
 
-    /** Filters are ANDed; relation references expose stable IDs, not names as keys. */
+    /** AND has precedence over OR; legacy filters without connectors are ANDed. */
     public function execute(array $query): array
     {
         $model=$query['model']??null;
@@ -44,13 +45,17 @@ final class ReportQuery
         };
         foreach ($fields as $field) $compile($field);
         if (count(array_unique($fields))!==count($fields)) throw new InvalidArgumentException('Campos duplicados.');
-        foreach ($filters as $f) {
-            if (!is_array($f)) throw new InvalidArgumentException('Filtro inválido.');
+        foreach ($filters as $index=>$f) {
+            if (!is_array($f) || !in_array($f['join']??'and',['and','or'],true) || ($index===0 && ($f['join']??'and')!=='and')) throw new InvalidArgumentException('Filtro inválido.');
             $def=$compile($f['field']??null);
             $op=$f['op']??null;
-            if (!in_array($op,['eq','ne','lt','lte','gt','gte','contains','is_null'],true)) throw new InvalidArgumentException('Operador inválido.');
+            if (!in_array($op,['eq','ne','in','not_in','lt','lte','gt','gte','contains','is_null'],true)) throw new InvalidArgumentException('Operador inválido.');
             if ($op==='contains' && $def['type']!=='text') throw new InvalidArgumentException('Contiene requiere texto.');
-            if ($op!=='is_null') self::validateValue($f['value']??null,$def['type']);
+            if (in_array($op,['in','not_in'],true)) {
+                $list=$f['value']??null;
+                if (!is_array($list) || !array_is_list($list) || !$list || count($list)>100) throw new InvalidArgumentException('Selección múltiple inválida.');
+                foreach ($list as $v) self::validateValue($v,$def['type']);
+            } elseif ($op!=='is_null') self::validateValue($f['value']??null,$def['type']);
         }
         foreach ($sort as $s) {
             if (!is_array($s)) throw new InvalidArgumentException('Orden inválido.');
@@ -63,9 +68,7 @@ final class ReportQuery
         foreach ($this->models[$model] as $row) {
             $values=[];
             foreach ($paths as $path=>$def) $values[$path]=$this->value($row,$def,$missing);
-            foreach ($filters as $f) {
-                if (!self::matches($values[$f['field']],$f['op'],$f['value']??null)) continue 2;
-            }
+            if (!self::matchesFilters($values,$filters)) continue;
             $total++;
             $matches[]=['id'=>$row['id'],'values'=>array_intersect_key($values,$sortFields)];
         }
@@ -90,6 +93,39 @@ final class ReportQuery
         },array_slice($matches,$offset,$limit));
         return ['model'=>$model,'fields'=>$fields,'rows'=>$rows,'total'=>$total,'offset'=>$offset,'limit'=>$limit,
             'has_more'=>$offset+count($rows)<$total,'unresolved_values'=>$missing,'coverage'=>$this->coverage];
+    }
+
+    /** Distinct values from the root universe, including related fields. Bounded response. */
+    public function options(string $model,string $field,string $search=''): array
+    {
+        if (strlen($search)>256) throw new InvalidArgumentException('Búsqueda demasiado extensa.');
+        $def=QueryFieldCatalog::resolve($model,$field);
+        $found=[]; $missing=0; $more=false;
+        foreach ($this->models[$model] as $row) {
+            $v=$this->value($row,$def,$missing);
+            if ($v===null) continue;
+            $label=ReportValueLabels::label($def,$v);
+            $key=is_array($v)?$v['id']:$v;
+            if ($search!=='' && mb_stripos($label,$search,0,'UTF-8')===false && mb_stripos((string)$key,$search,0,'UTF-8')===false) continue;
+            $unique=json_encode($key,JSON_THROW_ON_ERROR);
+            if (isset($found[$unique])) continue;
+            if (count($found)>=100) { $more=true; break; }
+            $found[$unique]=['value'=>$key,'label'=>$label];
+        }
+        $options=array_values($found);
+        usort($options,static fn($a,$b)=>strnatcasecmp($a['label'],$b['label'])?:strcmp((string)$a['value'],(string)$b['value']));
+        return ['options'=>$options,'has_more'=>$more];
+    }
+
+    private static function matchesFilters(array $values,array $filters): bool
+    {
+        if (!$filters) return true;
+        $group=true; $any=false;
+        foreach ($filters as $f) {
+            if (($f['join']??'and')==='or') { $any=$any||$group; $group=true; }
+            $group=$group && self::matches($values[$f['field']],$f['op'],$f['value']??null);
+        }
+        return $any||$group;
     }
 
     private function value(array $row,array $def,int &$missing): mixed
@@ -140,6 +176,11 @@ final class ReportQuery
         if ($op==='is_null') return $actual===null;
         if ($actual===null) return false;
         if ($op==='contains') return mb_stripos($actual,$expected,0,'UTF-8')!==false;
+        if ($op==='in'||$op==='not_in') {
+            $included=false;
+            foreach ($expected as $v) if (self::compare($actual,$v)===0) { $included=true; break; }
+            return $op==='in'?$included:!$included;
+        }
         $c=self::compare($actual,$expected);
         return match($op) {'eq'=>$c===0,'ne'=>$c!==0,'lt'=>$c<0,'lte'=>$c<=0,'gt'=>$c>0,'gte'=>$c>=0};
     }

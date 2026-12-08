@@ -13,3 +13,8 @@ Motor de consultas por modelo raíz (PR, OC, líneas PR u OC), campos permitidos
 ## D3.0 — Etapa 6: constructor visual de reportes
 
 Nueva aplicación exclusiva de Manager, con catálogo generado en servidor, selección y reordenamiento de columnas, filtros AND, orden múltiple y vista previa paginada de 100 filas. Endpoint POST con CSRF y permisos, límite de cuerpo 64 KiB y página máxima 200; lee únicamente la generación relacional válida. No se envía el universo completo al navegador. Fechas UTC, referencias por ID, datos originales sin exclusiones analíticas; sin totales automáticos, persistencia ni exportación del constructor todavía. Cada página puede leer una generación diferente tras sincronización. Action #56 confirmado por el responsable para etapa 5; conciliación real pendiente. Validación de etapa 6 en CI y Devs pendiente. Producción intacta.
+
+
+## D3.0 — Etapa 6: filtros Y/O y selección múltiple
+
+Conectores por condición, con precedencia Y sobre O (sin grupos anidados). Igual a/Distinto de aceptan uno o varios valores reales de la generación relacional; búsqueda bajo demanda, máximo 100 opciones por respuesta y 100 valores por condición. Referencias se muestran por nombre y conservan ID internamente; estados PR/OC traducidos según claves conocidas del conector, sin fusionar estados distintos. Claves nuevas se indican sin traducción. Comparaciones numéricas/fecha mantienen entrada tipada, Contiene permite texto. Nulos se consultan con Sin valor; Distinto de no incluye nulos. Endpoint POST report_options protegido por Manager y CSRF. No altera sincronización, cachés ni fórmulas. El responsable reporta que casi todo funciona tras corrección de respuesta vacía; validación integral de estas mejoras pendiente. Producción intacta.

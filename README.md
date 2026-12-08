@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 6: filtros Y/O y selección múltiple
+
+Conectores por condición, con precedencia Y sobre O (sin grupos anidados). Igual a/Distinto de aceptan uno o varios valores reales de la generación relacional; búsqueda bajo demanda, máximo 100 opciones por respuesta y 100 valores por condición. Referencias se muestran por nombre y conservan ID internamente; estados PR/OC traducidos según claves conocidas del conector, sin fusionar estados distintos. Claves nuevas se indican sin traducción. Comparaciones numéricas/fecha mantienen entrada tipada, Contiene permite texto. Nulos se consultan con Sin valor; Distinto de no incluye nulos. Endpoint POST report_options protegido por Manager y CSRF. No altera sincronización, cachés ni fórmulas. El responsable reporta que casi todo funciona tras corrección de respuesta vacía; validación integral de estas mejoras pendiente. Producción intacta.
+
 ## D3.0 — Etapa 6: corrección de respuesta vacía
 
 Action #57 confirmada; portal y constructor visibles en Devs, consulta OC falló con respuesta JSON vacía. Causa exacta sin registro PHP no confirmada. Se reduce memoria: índice inverso opcional, reutilización del índice de validación, retención de claves de orden en vez de todas las columnas y proyección final de la página. Se añade recuperación JSON ante errores fatales PHP cuando el proceso permite shutdown, códigos REPORT_MEMORY/REPORT_TIMEOUT/REPORT_FATAL, diagnóstico HTTP en frontend y pruebas de regresión. No se incrementan límites PHP ni se cambia la fuente de datos. Validación real pendiente; no avanzar a etapa 7. Producción intacta.

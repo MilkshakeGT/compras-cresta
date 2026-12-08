@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__.'/../src/Services/Reports/ReportController.php';
 $reportCatalog=ReportController::catalog();
+$reportLabels=[];
+foreach ($reportCatalog as $m=>$fields) foreach ($fields as $path=>$type) {
+    $labels=ReportValueLabels::labels(QueryFieldCatalog::resolve($m,$path));
+    if ($labels) $reportLabels[$m][$path]=$labels;
+}
 ?>
 <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 space-y-4 text-sm">
     <section class="rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
@@ -19,7 +24,7 @@ $reportCatalog=ReportController::catalog();
                 <section><h3 class="font-bold mb-2">Campos disponibles</h3><input id="reportFieldSearch" type="search" placeholder="Buscar campo" aria-label="Buscar campo" class="w-full rounded border p-2 bg-white dark:bg-gray-800"><div id="reportAvailable" class="mt-2 max-h-64 overflow-auto space-y-1"></div></section>
                 <section><h3 class="font-bold mb-2">Columnas seleccionadas</h3><p class="text-xs text-slate-500 mb-2">Usa las flechas para cambiar el orden.</p><div id="reportSelected" class="space-y-1 max-h-72 overflow-auto"></div></section>
             </div>
-            <section><div class="flex justify-between items-center"><h3 class="font-bold">Filtros (todos deben cumplirse)</h3><button type="button" id="reportAddFilter" class="text-cresta-blue dark:text-sky-300 font-bold">+ Agregar filtro</button></div><div id="reportFilters" class="space-y-2 mt-2"></div></section>
+            <section><div class="flex justify-between items-center"><h3 class="font-bold">Filtros (Y / O)</h3><button type="button" id="reportAddFilter" class="text-cresta-blue dark:text-sky-300 font-bold">+ Agregar filtro</button></div><p class="text-xs text-slate-500 dark:text-gray-400 mt-1">Y exige ambas condiciones; O permite alternativas. Las condiciones Y se agrupan antes de O. Para elegir varios valores de un campo, usa Igual a o Distinto de.</p><div id="reportFilters" class="space-y-2 mt-2"></div></section>
             <section><div class="flex justify-between items-center"><h3 class="font-bold">Ordenamiento</h3><button type="button" id="reportAddSort" class="text-cresta-blue dark:text-sky-300 font-bold">+ Agregar orden</button></div><div id="reportSort" class="space-y-2 mt-2"></div></section>
             <div class="flex flex-wrap gap-2 items-center"><button type="submit" class="bg-cresta-navy text-white rounded-lg px-4 py-2 font-bold">Consultar</button><button type="button" id="reportReset" class="border rounded-lg px-4 py-2">Restablecer</button><span id="reportStatus" role="status" aria-live="polite"></span></div>
         </form>
@@ -31,3 +36,4 @@ $reportCatalog=ReportController::catalog();
     </section>
 </main>
 <script id="reportCatalog" type="application/json"><?= json_encode($reportCatalog,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?></script>
+<script id="reportValueLabels" type="application/json"><?= json_encode($reportLabels,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?></script>

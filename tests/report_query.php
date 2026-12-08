@@ -41,4 +41,16 @@ $r=$q->execute(['model'=>$ol,'fields'=>['id','price_total'],'sort'=>[['field'=>'
 check($r['total']===3 && $r['rows'][0]['id']===20 && $r['rows'][0]['cells']['price_total']===100);
 $lean=RelationalSnapshot::validate($snapshot);
 check(count($lean->referencing($ol,'purchase_request_lines',10))===2);
+$r=$q->execute(['model'=>$ol,'fields'=>['id'],'filters'=>[['field'=>'id','op'=>'in','value'=>[20,22]],['field'=>'id','op'=>'eq','value'=>21,'join'=>'or']]]);
+check($r['total']===3);
+$r=$q->execute(['model'=>$ol,'fields'=>['id'],'filters'=>[['field'=>'id','op'=>'in','value'=>[20,21]],['field'=>'id','op'=>'not_in','value'=>[20],'join'=>'and'],['field'=>'id','op'=>'eq','value'=>22,'join'=>'or']]]);
+check(array_column($r['rows'],'id')===[21,22]);
+$r=$q->execute(['model'=>$ol,'fields'=>['id'],'filters'=>[['field'=>'id','op'=>'eq','value'=>20],['field'=>'id','op'=>'eq','value'=>21,'join'=>'or'],['field'=>'id','op'=>'eq','value'=>22,'join'=>'and']]]);
+check(array_column($r['rows'],'id')===[20]);
+reject(fn()=>$q->execute(['model'=>$ol,'fields'=>['id'],'filters'=>[['field'=>'id','op'=>'in','value'=>[]]]]));
+reject(fn()=>$q->execute(['model'=>$ol,'fields'=>['id'],'filters'=>[['field'=>'id','op'=>'eq','value'=>20,'join'=>'xor']]]));
+check($q->options($ol,'order_id.partner_id','Proveedor')['options']===[['value'=>5,'label'=>'Proveedor']]);
+check($q->options($ol,'order_id.partner_id','NO EXISTE')['options']===[]);
+check(ReportValueLabels::label(QueryFieldCatalog::resolve($po,'state'),'approval_2')==='Para aprobar 2');
+check(ReportValueLabels::label(QueryFieldCatalog::resolve($po,'request_id.state'),'approved')==='Aprobado');
 echo "ReportQuery OK\n";

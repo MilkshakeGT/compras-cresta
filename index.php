@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (($_GET['action'] ?? null) === 'report_query') {
+if (in_array($_GET['action'] ?? null,['report_query','report_options'],true)) {
     require_once __DIR__ . '/src/Services/Reports/ReportResponseGuard.php';
     ReportResponseGuard::register();
     ini_set('display_errors','0');
@@ -38,12 +38,12 @@ if ($action !== '') {
         exit;
     }
     try {
-        if ($action === 'report_query') {
+        if (in_array($action,['report_query','report_options'],true)) {
             require_once __DIR__ . '/src/Services/Reports/ReportController.php';
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             $body = file_get_contents('php://input', false, null, 0, 65537);
             [$status, $result] = ReportController::preview($currentUser, $body, static fn() =>
-                (new CacheRepository(__DIR__.'/data/cache.json', __DIR__.'/data/details_cache.json'))->readRelational());
+                (new CacheRepository(__DIR__.'/data/cache.json', __DIR__.'/data/details_cache.json'))->readRelational(), $action==='report_options');
             http_response_code($status);
             echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
             exit;

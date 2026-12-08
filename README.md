@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 7: cierre de validación funcional (8 de diciembre de 2026)
+
+El responsable confirma Action #62 (25/25 pruebas del protocolo integral) y Action #64 (10/10 pruebas complementarias), así como deploy en Devs del commit 9f782d43566614911841cb937c3845899504f816 y funcionamiento de la consulta con Comprador tras la corrección REPORT_MEMORY. Se valida exportación Excel, diseños privados/públicos, copias, cambios de visibilidad, permisos, aislamiento, persistencia tras sincronización, regresión de módulos, cron, comprador en cuatro modelos y correspondencia con Odoo en las pruebas realizadas. Etapa 7 aprobada funcionalmente: 7/16 etapas (43.75%). No equivale a una auditoría exhaustiva de todos los registros ni a una prueba de carga de todos los volúmenes posibles. Pendientes: conciliación cuantitativa integral, consolidación ZIP y actualización/verificación de fuentes del proyecto. Producción 2.0 intacta. Este registro es documental; no cambia código ejecutable.
+
 ## D3.0 — Etapa 7: optimización de memoria de compradores
 
 Tras deploy del campo comprador el responsable reportó REPORT_MEMORY. La lectura anterior decodificaba toda la caché analítica antes de proyectar compradores. Se sustituye por lector JSON incremental de 64 KiB que conserva exclusivamente referencias y compradores de records/spend_records, bajo el mismo bloqueo de generación; valida estructura, fuente, esquema y rechaza duplicados de claves relevantes. No modifica cachés, cron, permisos ni límites PHP. Prueba sintética con archivo superior a 32 MiB bajo límite de 32 MiB, más casos de JSON inválido. Causa exacta del pico en servidor pendiente de confirmar con logs; validación CI y Devs pendiente. Producción intacta; fuentes ZIP pendientes.

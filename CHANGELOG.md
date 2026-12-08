@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 12: fecha uniforme y solicitante documental
+
+Tras validación visual de búsqueda por botas en Devs (37 documentos: 10 PR, 6 OC, 21 recepciones), se unifica presentación/exportación de fecha documental a YYYY-MM-DD sin alterar fecha/hora Guatemala de origen ni ordenamiento. Columna Solicitante en resultados y Excel. Recepciones recuperan requested_by de PR vinculada durante la misma consulta existente de atribución, sin consultas adicionales, agrupan solicitantes distintos por documento y permiten búsqueda por ese nombre. Sin PR o dato disponible queda vacío, sin inferir comprador como solicitante. Requiere próxima sincronización incremental para poblar la proyección compatible. Permisos, cron y fórmulas intactos. CI y Devs pendientes.
+
 ## D3.0 — Etapa 12: búsqueda por documento, no por línea
 
 Action #78 evidencia búsqueda por comprador que devuelve movimientos duplicados y omite PR/OC por no incluir comprador en búsqueda de compras. Se incorpora modo documental al buscador de compras, con coincidencia por comprador/solicitante/sociedad y contenido de líneas, una coincidencia por documento antes del límite histórico; recepción agrupa por picking_id antes de presentar y recupera todos los vínculos del documento. Resultados con columnas PR/OC/Recepción independientes y clicables, paginación cliente de 50 documentos, exportación documental completa. No se suman cantidades ni montos de líneas. Referencias ausentes no se inventan; documentos fuera de caché de compras pueden no abrir detalle. Recepciones Manager, permisos anteriores intactos. Sin cambios de sincronización ni caché; CI y Devs pendientes.

@@ -44,18 +44,18 @@ final class ReceiptTrace
             $id=$row['picking_id']??null;if(!$id)continue;
             $name=(string)($row['document']??'');
             if(self::norm($name)===$q)$exact[$id]=['id'=>(string)$id,'document'=>$name];
-            $hay=self::norm(implode(' ',[$name,$row['order']??'',$row['request']??'',$row['product']??'',$row['supplier']??'',$row['buyer']??'',$row['society']??'']));
+            $hay=self::norm(implode(' ',[$name,$row['order']??'',$row['request']??'',$row['product']??'',$row['supplier']??'',$row['buyer']??'',$row['society']??'',$row['requester']??'']));
             $ok=true;foreach(preg_split('/\s+/u',$q) as $token)if(!str_contains($hay,$token)){$ok=false;break;}
             if($ok)$matched[$id]=true;
         }
         foreach($p['rows'] as $row){
             $id=$row['picking_id']??null;if(!isset($matched[$id]))continue;
-            if(!isset($docs[$id]))$docs[$id]=['doc_type'=>'receipt','doc_id'=>$row['document'],'picking_id'=>$id,'fecha'=>'','comprador'=>'','sociedad'=>'','proveedor'=>'','solicitante'=>'','orders'=>[],'requests'=>[],'buyers'=>[],'societies'=>[],'suppliers'=>[]];
+            if(!isset($docs[$id]))$docs[$id]=['doc_type'=>'receipt','doc_id'=>$row['document'],'picking_id'=>$id,'fecha'=>'','comprador'=>'','sociedad'=>'','proveedor'=>'','solicitante'=>'','orders'=>[],'requests'=>[],'buyers'=>[],'societies'=>[],'suppliers'=>[],'requesters'=>[]];
             $d=&$docs[$id];$d['fecha']=max($d['fecha'],(string)($row['date']??''));
-            foreach(['order'=>'orders','request'=>'requests','buyer'=>'buyers','society'=>'societies','supplier'=>'suppliers'] as $key=>$field){$v=trim((string)($row[$key]??''));if($v!=='')$d[$field][$v]=true;}
+            foreach(['order'=>'orders','request'=>'requests','buyer'=>'buyers','society'=>'societies','supplier'=>'suppliers','requester'=>'requesters'] as $key=>$field){$v=trim((string)($row[$key]??''));if($v!=='')$d[$field][$v]=true;}
             unset($d);
         }
-        foreach($docs as &$d){foreach(['orders','requests','buyers','societies','suppliers'] as $k)$d[$k]=array_keys($d[$k]);$d['comprador']=implode(' / ',$d['buyers']);$d['sociedad']=implode(' / ',$d['societies']);$d['proveedor']=implode(' / ',$d['suppliers']);}unset($d);
+        foreach($docs as &$d){foreach(['orders','requests','buyers','societies','suppliers','requesters'] as $k)$d[$k]=array_keys($d[$k]);$d['comprador']=implode(' / ',$d['buyers']);$d['sociedad']=implode(' / ',$d['societies']);$d['proveedor']=implode(' / ',$d['suppliers']);$d['solicitante']=implode(' / ',$d['requesters']);}unset($d);
         return ['rows'=>array_values($docs),'total'=>count($docs),'exact'=>array_values($exact),'published_at_utc'=>$p['published_at_utc']??null];
     }
 }

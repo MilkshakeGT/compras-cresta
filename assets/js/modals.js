@@ -401,7 +401,7 @@ async function openGlobalSearchModal(query) {
 
     titleEl.textContent = `Resultados para "${query}"`;
     subEl.textContent = 'Buscando documentos relacionados...';
-    tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Consultando líneas de productos...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Consultando líneas de productos...</td></tr>`;
     const more=document.getElementById('gsReceiptMore');if(more)more.hidden=true;
     updateGlobalSearchTabButtons();
     modal.classList.remove('hidden');
@@ -521,6 +521,9 @@ function highlightMatchText(text, query) {
         : escapeHtml(part)).join('');
 }
 
+function globalDocumentDate(value){
+    const s=String(value??'');return /^\d{4}-\d{2}-\d{2}(?:$|[ T])/.test(s)?s.slice(0,10):s;
+}
 function globalDocumentLinks(r){
     const list=v=>Array.isArray(v)?v.filter(Boolean):String(v||'').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
     return {pr:r.doc_type==='receipt'?list(r.requests):r.doc_type==='sol'?[r.doc_id]:list(r.related_doc),
@@ -533,7 +536,7 @@ function renderGlobalSearchTable(){
         pager.hidden=true;sub.textContent='Selecciona el documento exacto';
         for(const doc of exactSearchDocuments){
             if(globalSearchTab!=='ALL'&&globalSearchTab!==doc.type)continue;
-            const cell=tbody.insertRow().insertCell();cell.colSpan=8;
+            const cell=tbody.insertRow().insertCell();cell.colSpan=9;
             const button=document.createElement('button');button.type='button';button.className='p-3 font-bold underline';
             button.textContent=(doc.type==='receipt'?'Recepción: ':doc.type==='oc'?'Orden de compra: ':'Solicitud: ')+(doc.document||doc.id);
             button.onclick=()=>doc.type==='receipt'?window.ReceiptTraceUI.open('picking',doc.id):openDocumentDetail(doc.type,doc.id);cell.append(button);
@@ -553,16 +556,16 @@ function renderGlobalSearchTable(){
         cell(tr,r.doc_type==='receipt'?'REC':r.doc_type==='oc'?'OC':'PR');
         const d=globalDocumentLinks(r);links(tr,d.pr,'sol');links(tr,d.oc,'oc');
         const rec=cell(tr,'—');if(r.doc_type==='receipt'){rec.replaceChildren();const b=document.createElement('button');b.type='button';b.className='underline font-bold text-cresta-blue dark:text-sky-300';b.textContent=r.doc_id;b.onclick=()=>ReceiptTraceUI.open('picking',r.picking_id);rec.append(b);}
-        cell(tr,r.fecha);cell(tr,r.comprador);cell(tr,r.sociedad);cell(tr,r.proveedor);
+        cell(tr,globalDocumentDate(r.fecha));cell(tr,r.comprador);cell(tr,r.solicitante);cell(tr,r.sociedad);cell(tr,r.proveedor);
     }
-    if(!rows.length){const c=tbody.insertRow().insertCell();c.colSpan=8;c.className='p-8 text-center text-slate-500';c.textContent='No se encontraron documentos.';}
+    if(!rows.length){const c=tbody.insertRow().insertCell();c.colSpan=9;c.className='p-8 text-center text-slate-500';c.textContent='No se encontraron documentos.';}
 }
 function changeGlobalDocumentPage(delta){globalDocumentPage=Math.max(0,globalDocumentPage+delta);renderGlobalSearchTable();}
 function exportGlobalSearchExcel(){
     if(exactSearchDocuments.length){alert('Selecciona un documento para consultar su detalle.');return;}
     const rows=getSortedFilteredGlobalSearchRows();if(!rows.length)return;
-    const headers=['Tipo','PR','OC','Recepción','Fecha documental','Comprador','Sociedad','Proveedor'];
-    const data=rows.map(r=>{const d=globalDocumentLinks(r);return [r.doc_type==='receipt'?'Recepción':r.doc_type==='oc'?'Orden de compra':'Solicitud',d.pr.join(' / '),d.oc.join(' / '),r.doc_type==='receipt'?r.doc_id:'',r.fecha||'',r.comprador||'',r.sociedad||'',r.proveedor||''];});
+    const headers=['Tipo','PR','OC','Recepción','Fecha documental','Comprador','Solicitante','Sociedad','Proveedor'];
+    const data=rows.map(r=>{const d=globalDocumentLinks(r);return [r.doc_type==='receipt'?'Recepción':r.doc_type==='oc'?'Orden de compra':'Solicitud',d.pr.join(' / '),d.oc.join(' / '),r.doc_type==='receipt'?r.doc_id:'',globalDocumentDate(r.fecha),r.comprador||'',r.solicitante||'',r.sociedad||'',r.proveedor||''];});
     exportToExcel(headers,data,'busqueda_documental.xlsx','Documentos');
 }
 
@@ -820,7 +823,7 @@ function renderModalTable() {
         document.getElementById('modalSubtitle').textContent = `${rows.length.toLocaleString()} OCs · Total: ${formatMoney(sumMonto)}`;
 
         if (!rows.length) {
-            tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 dark:text-gray-400">No hay órdenes de compra con este filtro.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 dark:text-gray-400">No hay órdenes de compra con este filtro.</td></tr>`;
             return;
         }
 

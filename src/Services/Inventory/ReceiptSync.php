@@ -28,22 +28,37 @@ final class ReceiptSync
             try{$last=self::status($directory)['last_success']??null;}catch(Throwable $e){$last=null;}
             CacheWriter::write($statusPath,['state'=>'running','started_at_utc'=>gmdate('Y-m-d H:i:s'),'last_success'=>$last]);
             try{
+                $phase='read_previous';
+                $reserve=str_repeat(' ',262144);
+                $finished=false;
+                register_shutdown_function(static function()use(&$reserve,&$finished,&$phase,$statusPath,$last):void{
+                    $reserve=null;if($finished)return;
+                    $e=error_get_last();if(!$e||!in_array($e['type'],[E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR,E_USER_ERROR],true))return;
+                    $code=str_contains($e['message'],'Allowed memory size')?'MEMORY':(str_contains($e['message'],'Maximum execution time')?'TIMEOUT':'FATAL');
+                    error_log('ReceiptSync '.$code.' phase='.$phase.' peak='.memory_get_peak_usage(true));
+                    try{CacheWriter::write($statusPath,['state'=>'error','phase'=>$phase,'code'=>$code,'last_success'=>$last]);}catch(Throwable $ignored){}
+                });
                 $old=null;
                 if(!$rebuild&&is_file($path)){
                     $old=json_decode((string)file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
                     if(!is_array($old)) throw new RuntimeException('Caché de recepciones inválida.');
                 }
+                $phase='refresh';
                 $payload=ReceiptSnapshot::refresh($read,$old);unset($old);
+                $phase='normalize';
                 $payload['normalized']=(new ReceiptNormalizer())->normalize($payload);
                 $payload['meta']['normalization']=$payload['normalized']['summary'];
                 $meta=$payload['meta'];
-                $dashboard=ReceiptDashboard::project($payload);
-                CacheWriter::write($path,$payload);unset($payload);
-                try { CacheWriter::write($directory.'/'.ReceiptDashboard::FILE,$dashboard); } catch(Throwable $e) { error_log('Receipt dashboard publication failed: '.get_class($e)); $meta['dashboard_error']=true; }
-                unset($dashboard);
-                CacheWriter::write($statusPath,['state'=>'ok','last_success'=>$meta]);
-                return ['ok'=>true,'message'=>'Recepciones: '.$meta['counts']['stock.picking']['total'].' documentos vinculados/candidatos, '.$meta['counts']['stock.move']['total'].' movimientos.','meta'=>$meta];
+                $phase='publish_raw';
+                CacheWriter::write($path,$payload);
+                $phase='publish_dashboard';
+                try { ReceiptDashboard::publish($directory,$payload); } catch(Throwable $e) { error_log('Receipt dashboard publication failed: '.get_class($e)); $meta['dashboard_error']=true; }
+                unset($payload);
+                CacheWriter::write($statusPath,['state'=>empty($meta['dashboard_error'])?'ok':'error','last_success'=>$meta,'phase'=>$phase]);
+                $finished=true;
+                return ['ok'=>empty($meta['dashboard_error']),'message'=>(empty($meta['dashboard_error'])?'Recepciones: ':'Recepciones: proyección no actualizada. ').$meta['counts']['stock.picking']['total'].' documentos vinculados/candidatos, '.$meta['counts']['stock.move']['total'].' movimientos.','meta'=>$meta];
             }catch(Throwable $e){
+                $finished=true;
                 error_log('ReceiptSync failed: '.get_class($e));
                 try{CacheWriter::write($statusPath,['state'=>'error','failed_at_utc'=>gmdate('Y-m-d H:i:s'),'last_success'=>$last]);}catch(Throwable $ignored){}
                 return ['ok'=>false,'message'=>'Recepciones: error de sincronización; se conserva la última publicación válida.'];

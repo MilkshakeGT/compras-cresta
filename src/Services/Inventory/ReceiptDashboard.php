@@ -14,17 +14,45 @@ final class ReceiptDashboard
         $d=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$v,new DateTimeZone('UTC'));
         return $d&&$d->format('Y-m-d H:i:s')===$v?$d->setTimezone(new DateTimeZone('America/Guatemala'))->format('Y-m-d H:i:s'):null;
     }
-    public static function project(array $s): array {
+    private static function projectedRows(array $s): iterable {
         $m=[];foreach(['stock.move','stock.picking','purchase.order','stock.picking.type','uom.uom'] as $k)$m[$k]=array_column($s['models'][$k],null,'id');
-        $lines=array_column($s['normalized']['lines'],null,'line_id');$rows=[];
+        $lines=array_column($s['normalized']['lines'],null,'line_id');
         foreach($s['normalized']['events'] as $e){
             $move=$m['stock.move'][$e['move_id']];$p=$m['stock.picking'][$e['picking_id']??0]??[];$o=$m['purchase.order'][$e['order_id']??0]??[];$l=$lines[$e['line_id']??0]??[];
             $type=$m['stock.picking.type'][self::id($p['picking_type_id']??null)??0]??[];
             $done=self::local($e['date_done_utc']);$planned=self::local($p['scheduled_date']??null);$created=self::local($p['create_date']??$move['create_date']??null);
             $date=$e['kind']==='receipt'||$e['kind']==='return'?$done:($done??$planned??$created);
-            $rows[]=['move_id'=>$e['move_id'],'picking_id'=>$e['picking_id'],'document'=>$p['name']??'','order_id'=>$e['order_id'],'order'=>$o['name']??'','line_id'=>$e['line_id'],'product'=>self::label($move['product_id']),'supplier'=>self::label($p['partner_id']??null),'warehouse'=>self::label($type['warehouse_id']??null),'kind'=>$e['kind'],'issue'=>$e['issue'],'date'=>$date,'date_basis'=>$date===null?'none':($date===$done?'done':($date===$planned?'scheduled':'created')),'quantity'=>$e['qty_purchase_uom'],'original'=>$e['qty_original'],'uom'=>$m['uom.uom'][$e['purchase_uom']??0]['name']??'','original_uom'=>$m['uom.uom'][$e['uom_original']??0]['name']??'','ordered'=>$l['ordered']??null,'gross'=>$l['gross']??null,'returned'=>$l['returned']??null,'net'=>$l['net']??null,'odoo_received'=>$l['odoo_received']??null,'reconciliation'=>$l['reconciliation']??null,'documentary_status'=>$l['documentary_status']??null,'location_exception'=>$e['customer_destination_exception'],'origin'=>self::label($move['location_id']),'destination'=>self::label($move['location_dest_id']),'backorder_id'=>$e['backorder_id'],'return_move_id'=>$e['origin_returned_move_id']];
+            yield ['move_id'=>$e['move_id'],'picking_id'=>$e['picking_id'],'document'=>$p['name']??'','order_id'=>$e['order_id'],'order'=>$o['name']??'','line_id'=>$e['line_id'],'product'=>self::label($move['product_id']),'supplier'=>self::label($p['partner_id']??null),'warehouse'=>self::label($type['warehouse_id']??null),'kind'=>$e['kind'],'issue'=>$e['issue'],'date'=>$date,'date_basis'=>$date===null?'none':($date===$done?'done':($date===$planned?'scheduled':'created')),'quantity'=>$e['qty_purchase_uom'],'original'=>$e['qty_original'],'uom'=>$m['uom.uom'][$e['purchase_uom']??0]['name']??'','original_uom'=>$m['uom.uom'][$e['uom_original']??0]['name']??'','ordered'=>$l['ordered']??null,'gross'=>$l['gross']??null,'returned'=>$l['returned']??null,'net'=>$l['net']??null,'odoo_received'=>$l['odoo_received']??null,'reconciliation'=>$l['reconciliation']??null,'documentary_status'=>$l['documentary_status']??null,'location_exception'=>$e['customer_destination_exception'],'origin'=>self::label($move['location_id']),'destination'=>self::label($move['location_dest_id']),'backorder_id'=>$e['backorder_id'],'return_move_id'=>$e['origin_returned_move_id']];
         }
-        return ['source'=>'odoo_api','schema_v'=>1,'published_at_utc'=>$s['meta']['published_at_utc'],'rows'=>$rows];
+    }
+
+    /** Stream rows into a temporary file, then atomically replace the previous projection. */
+    public static function publish(string $directory,array $s): void {
+        $path=$directory.'/'.self::FILE;
+        $temp=tempnam($directory,'.cache-');
+        if($temp===false)throw new RuntimeException('No se pudo preparar proyección.');
+        $h=null;
+        try {
+            if(realpath(dirname($temp))!==realpath($directory))throw new RuntimeException('Directorio temporal inválido.');
+            $h=fopen($temp,'wb');
+            if(!$h)throw new RuntimeException('No se pudo abrir proyección.');
+            $write=static function(string $value)use($h):void{
+                if(fwrite($h,$value)!==strlen($value))throw new RuntimeException('Escritura incompleta.');
+            };
+            $header=json_encode(['source'=>'odoo_api','schema_v'=>1,'published_at_utc'=>$s['meta']['published_at_utc']],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+            $write(substr($header,0,-1).',"rows":[');
+            $first=true;
+            foreach(self::projectedRows($s) as $row){
+                $write(($first?'':',').json_encode($row,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));$first=false;
+            }
+            $write(']}');
+            if(!fflush($h))throw new RuntimeException('No se pudo vaciar proyección.');
+            fclose($h);$h=null;
+            if(!rename($temp,$path))throw new RuntimeException('No se pudo publicar proyección.');
+        }finally{
+            if(is_resource($h))fclose($h);
+            if(is_file($temp))unlink($temp);
+        }
     }
     private static function owners(array $rows,array $main): array {
         $names=[];$owners=[];

@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 11: reducción de memoria de publicación
+
+Action #70 aprobada; primer intento de sincronización posterior al deploy devolvió HTTP 500. Causa exacta no confirmada sin log PHP. Se elimina materialización simultánea de toda la proyección y su JSON; se publica primero la caché normalizada y después se escribe la proyección por fila en archivo temporal con reemplazo atómico. Se agrega diagnóstico de fase y código de fatal PHP cuando el shutdown puede ejecutarse. No se modifica límite PHP ni fórmula. Pruebas de publicación de proyección añadidas; CI y validación Devs pendientes. Producción intacta.
+
 ## D3.0 — Etapa 11: módulo Recepciones
 
 Action #69 confirmada; captura Devs 08/12/2026 11:55:00: 21,730 movimientos, 20,788/20,793 líneas coincidentes, cinco indeterminadas, ninguna diferencia determinada. Sexta aplicación Manager, sin acceso de comprador hasta validar atribución entre publicaciones independientes. Proyección documental compacta generada tras normalización; publicación atómica separada con fecha propia, posible desfase si falla segunda publicación. Filtros rango Guatemala, mes actual/YTD, comprador, sociedad, tercero del documento, producto, almacén, tipo y estado histórico. Conteos de movimientos/documentos distintos, gráficos y detalle paginado, Excel completo y PDF resumen. Acumulados de línea históricos no aditivos entre movimientos. Atribución desde caché de compras disponible; desconocida o ambigua queda sin atribución. Tercero no equivale a proveedor OC confirmado. No mide cumplimiento ni existencias. CI, Devs, memoria/exportación, cron, conciliación individual y fuentes ZIP pendientes. Producción intacta.

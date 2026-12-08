@@ -83,7 +83,7 @@
                     class="px-3 py-1 rounded-md font-bold text-slate-700 dark:text-gray-300 hover:opacity-80 transition whitespace-nowrap">
                     Líneas de Solicitud (0)
                 </button>
-                <?php if ($isManager): ?><button id="gsTabReceipt" type="button" class="px-3 py-1 rounded-md font-bold whitespace-nowrap" onclick="ReceiptTraceUI.searchTab()">Recepciones</button><?php endif; ?>
+                <?php if ($isManager): ?><button id="gsTabReceipt" type="button" class="px-3 py-1 rounded-md font-bold whitespace-nowrap" onclick="setGlobalSearchTab('receipt')">Recepciones (0)</button><?php endif; ?>
                 <button id="gsTabOc" type="button" onclick="setGlobalSearchTab('oc')"
                     class="px-3 py-1 rounded-md font-bold text-slate-700 dark:text-gray-300 hover:opacity-80 transition whitespace-nowrap">
                     Líneas de OC (0)
@@ -115,7 +115,7 @@
                     <tr>
                         <th class="py-2.5 px-3">Tipo</th>
                         <th class="py-2.5 px-3">Documento</th>
-                        <th class="py-2.5 px-3">Fecha Creación</th>
+                        <th class="py-2.5 px-3">Fecha documental</th>
                         <th class="py-2.5 px-3">Producto / Descripción</th>
                         <th class="py-2.5 px-3 text-right">Cantidad</th>
                         <th class="py-2.5 px-3 text-right">Monto</th>
@@ -126,6 +126,7 @@
                 </thead>
                 <tbody id="gsTableBody" class="divide-y divide-slate-200 dark:divide-gray-800"></tbody>
             </table>
+            <?php if ($isManager): ?><button id="gsReceiptMore" hidden type="button" onclick="ReceiptTraceUI.searchTab()" class="mt-3 px-3 py-2 border rounded font-bold text-cresta-blue dark:text-sky-300"></button><?php endif; ?>
         </div>
     </div>
 </div>

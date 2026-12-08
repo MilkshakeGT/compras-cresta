@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 12: integración de recepciones en búsqueda inicial
+
+Tras evidencia Devs de Action #77, se corrige búsqueda exacta de recepción que inicialmente mostraba cero resultados. Se consulta endpoint de recepciones automáticamente después de compras, solo Manager, se combina coincidencia exacta por tipo/ID y abre recepción única; ambigüedades muestran selección. Todos y Recepciones incluyen movimientos y contador real, con límite inicial de 100 movimientos y acceso al listado paginado restante. Exportación de búsqueda incluye recepciones mostradas; bloquea exportación si la selección excede el límite para no entregar archivo incompleto. Error de recepciones se informa sin ocultar resultados de compras. No cambia caché, cron ni permisos; no requiere sincronización. CI y validación Devs pendientes.
+
 ## D3.0 — Etapa 12: trazabilidad documental inicial
 
 Se amplía el buscador global con pestaña Recepciones de consulta independiente Manager, búsqueda por documento/OC/producto/proveedor/comprador y PR cuando figure en proyección. Endpoint protegido y paginado, sin cargar simultáneamente cachés de compras. Modal corporativo de movimientos por documento, enlaces a OC/PR mediante detalle existente, referencias de backorder y devolución; OC muestra sección de recepciones vinculadas. Proyección conserva request_id y referencia PR tras próxima sincronización; anteriores siguen legibles. No se altera autorización de compras ni se abre acceso a compradores. La búsqueda de recepciones es pestaña independiente, no fusiona automáticamente resultados PR/OC. Detalles de OC/PR fuera de caché de compras pueden no estar disponibles; no se inventan registros. No incorpora chatter de recepciones ni indicadores de cumplimiento. Pruebas CI y Devs pendientes; fuentes ZIP y validaciones complementarias pendientes. Producción intacta.

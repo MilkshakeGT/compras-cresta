@@ -2,12 +2,12 @@
 declare(strict_types=1);
 $allowedModules = $auth->getAllowedModules();
 $apps = [
-    'cycle' => ['01', 'Ciclo operativo y SLA', 'Seguimiento de solicitudes, órdenes y tiempos de atención.', 'M4 19V5m0 14h16M8 15l4-5 4 3 4-7'],
-    'spend' => ['02', 'Gestión del gasto', 'Análisis de compras, productos y evolución del gasto.', 'M4 19h16M7 16V9m5 7V5m5 11v-5'],
-    'supplier' => ['03', 'Proveedores 360°', 'Inteligencia comercial y análisis de proveedores.', 'M3 20h18M5 20V8l7-4 7 4v12M9 12h6m-6 4h6'],
-    'reports' => ['05', 'Constructor de reportes', 'Diseña consultas de compras y explora sus resultados.', 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h8'],
-    'receipts' => ['06','Recepciones','Trazabilidad documental y excepciones de recepción.','M3 7l9-4 9 4v13H3zM3 7l9 5 9-5M12 12v8'],
-    'config' => ['04', 'Configuración', 'Usuarios, permisos y parámetros de operación.', 'M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4'],
+    'cycle' => ['Ciclo operativo y SLA', 'Seguimiento de solicitudes, órdenes y tiempos de atención.', 'M4 19V5m0 14h16M8 15l4-5 4 3 4-7'],
+    'spend' => ['Gestión del gasto', 'Análisis de compras, productos y evolución del gasto.', 'M4 19h16M7 16V9m5 7V5m5 11v-5'],
+    'supplier' => ['Proveedores 360°', 'Inteligencia comercial y análisis de proveedores.', 'M3 20h18M5 20V8l7-4 7 4v12M9 12h6m-6 4h6'],
+    'reports' => ['Constructor de reportes', 'Diseña consultas de compras y explora sus resultados.', 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h8'],
+    'receipts' => ['Recepciones','Trazabilidad documental y excepciones de recepción.','M3 7l9-4 9 4v13H3zM3 7l9 5 9-5M12 12v8'],
+    'config' => ['Configuración', 'Usuarios, permisos y parámetros de operación.', 'M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4'],
 ];
 ?>
 <!doctype html>
@@ -37,9 +37,16 @@ $apps = [
 <form id="portal-search" role="search"><label for="quickDocInput">Búsqueda global</label><div class="search-row"><input id="quickDocInput" name="q" type="search" minlength="2" required placeholder="Solicitud, orden, producto o proveedor"><button>Buscar</button></div></form>
 
 <section class="apps" aria-label="Aplicaciones disponibles">
-<?php foreach ($apps as $id => [$number,$title,$description,$path]): ?>
+<?php
+$configApp = $apps['config'];
+unset($apps['config']);
+$apps['config'] = $configApp;
+$sequence = 0;
+foreach ($apps as $id => [$title,$description,$path]):
+    $number = $id === 'config' ? null : sprintf('%02d', ++$sequence);
+?>
 <?php if (!in_array($id,$allowedModules,true)) continue; ?>
-<a class="app" href="?module=<?= $id ?>"><div class="app-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<?= $path ?>"/></svg><span><?= $number ?></span></div><h2><?= $title ?></h2><p><?= $description ?></p><strong>Abrir aplicación →</strong></a>
+<a class="app" href="?module=<?= $id ?>"><div class="app-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="<?= $path ?>"/></svg><?php if ($number !== null): ?><span><?= $number ?></span><?php endif; ?></div><h2><?= $title ?></h2><p><?= $description ?></p><strong>Abrir aplicación →</strong></a>
 <?php endforeach; ?>
 <?php if (!$allowedModules): ?><p>No tienes aplicaciones asignadas. Contacta al administrador.</p><?php endif; ?>
 </section>

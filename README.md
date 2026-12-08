@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 13: cobertura documental de Proveedores 360°
+
+Validación Devs PAMARCO: cohorte de seis OC de compras omitía P16472, conocida por recepción y detalle directo. Se añade cohorte suplementaria de OC confirmadas purchase/done vinculadas a recepciones, con fecha real de creación, moneda, proveedor, comprador, sociedad, solicitante y exclusión intercompany; deduplicación por referencia, ambigüedad conservadora del servicio existente. No se alteran indicadores financieros ni cohorte original. Con exclusión de caja chica activa, se omite suplemento porque no hay clasificación equivalente comprobada fuera de caché; se informa explícitamente. Se mueve sección al final. Requiere sincronización incremental para nuevos metadatos. CI y validación Devs pendientes.
+
 ## D3.0 — Etapa 13: validación del constructor de recepciones
 
 El responsable confirma las tres pruebas en Devs tras Action #89: consulta general sin filtros con 13 columnas y orden por fecha descendente, consulta P16472 filtrada por recepción efectiva y exportación Excel. GitHub Actions del commit b01b9035d06da20340093aed0804f534d7603bea completado con éxito (run 48159873394), incluida prueba sintética bajo 64 MiB. Corrección de memoria validada funcionalmente para las consultas ensayadas. No se registra un conteo real nuevo no comunicado. Pendiente confirmación funcional de Proveedores 360°, diseños de recepción, permisos y regresión del nuevo modelo; cumplimiento no evaluable sin cobertura operativa. Producción intacta. Registro exclusivamente documental.

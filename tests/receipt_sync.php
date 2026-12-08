@@ -9,7 +9,7 @@ $models['stock.move']=[row('stock.move',1,['purchase_line_id'=>[10,'L'],'picking
 $models['stock.move.line']=[row('stock.move.line',30,['move_id'=>[1,'M']])];
 $models['stock.picking']=[row('stock.picking',20),row('stock.picking',21,['return_id'=>[20,'P']])];
 $models['purchase.order.line']=[row('purchase.order.line',10,['order_id'=>[40,'OC']])];
-$models['purchase.order']=[array_replace(row('purchase.order',40),['request_id'=>false,'follower_id'=>[1,'Ana'],'user_id'=>false,'company_select'=>[1,'Sociedad'],'partner_id'=>[1,'Proveedor']])];
+$models['purchase.order']=[array_replace(row('purchase.order',40),['request_id'=>false,'follower_id'=>[1,'Ana'],'user_id'=>false,'company_select'=>[1,'Sociedad'],'partner_id'=>[1,'Proveedor'],'currency_id'=>[1,'GTQ'],'create_date'=>'2026-01-01 12:00:00','sap_date'=>'2026-01-02 12:00:00'])];
 $orderReads=0;
 $read=function($model,$domain,$fields)use(&$models,&$orderReads){
     if($model==='purchase.order')$orderReads++;

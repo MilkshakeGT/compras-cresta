@@ -48,7 +48,12 @@ if ($action !== '') {
                 if(!is_string($raw)||strlen($raw)>524288)throw new InvalidArgumentException();
                 $q=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
                 if(!is_array($q['orders']??null))throw new InvalidArgumentException();
-                $result=SupplierReceiptSummary::build(ReceiptTrace::load(__DIR__.'/data',$currentUser),$q['orders']);
+                $scope=$q['scope']??null;
+                if($scope!==null&&!is_array($scope))throw new InvalidArgumentException();
+                require_once __DIR__.'/src/Services/IntercompanyExclusions.php';
+                $excluded=(new IntercompanyExclusions(__DIR__.'/data'))->names();
+                if($scope!==null&&empty($statusConfigMgr->getConfig()['po_included']['Orden de compra']))$scope=null;
+                $result=SupplierReceiptSummary::build(ReceiptTrace::load(__DIR__.'/data',$currentUser),$q['orders'],$scope,$excluded);
                 echo json_encode(['ok'=>true,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
             }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Selección inválida.']);}
             catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Recepciones no disponibles.']);}

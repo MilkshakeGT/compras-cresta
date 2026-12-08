@@ -26,7 +26,16 @@ async function renderSupplier360View() {
     const baseProvSpend = filterSpendRecordsBase(RAW_DATA.spend_records || [], selectedProv).filter(r => r.is_firm);
     const periodProvOcs = filterByActivePeriod(baseProvSpend).sort((a, b) => b.fecha.localeCompare(a.fecha));
     cachedSup360Ocs = periodProvOcs;
-    if(typeof SupplierReceipts!=='undefined')SupplierReceipts.load(periodProvOcs);
+    if(typeof SupplierReceipts!=='undefined'){
+        let from,to;
+        const monthEnd=ym=>{const [y,m]=ym.split('-').map(Number);return ym+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0');};
+        if(periodMode==='custom')[from,to]=customRange();
+        else if(periodMode==='quarter'||periodMode==='compare_q'){
+            const [y,q]=periodMode==='compare_q'?document.getElementById('filterCompareQ1').value.split('-'):[selectedYear,selectedQ];
+            const months=QUARTER_DEFS.find(x=>x.id===q).months;from=y+'-'+months[0]+'-01';to=monthEnd(y+'-'+months[2]);
+        }else{from=(periodMode==='month'?selectedYm:selectedYear+'-01')+'-01';to=monthEnd(selectedYm);}
+        SupplierReceipts.load(periodProvOcs,{provider:selectedProv,buyer:document.getElementById('filterComprador').value,society:document.getElementById('filterSociedad').value,requester:document.getElementById('filterSolicitante').value,currency:activeCurrency,from,to,hide_petty:document.getElementById('chkExcludePettyCash').checked});
+    }
 
     const totalMonto = periodProvOcs.reduce((s, r) => s + r.monto, 0);
     const ocsCount   = periodProvOcs.length;

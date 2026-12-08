@@ -13,7 +13,7 @@ $users['buyer']['modules']=['spend']; file_put_contents($d.'/users.json',json_en
 check($a->canAccessModule('spend')&&!$a->canAccessModule('cycle'),'live update');
 $users['buyer']['modules']=[]; file_put_contents($d.'/users.json',json_encode($users));
 check($a->getAllowedModules()===[],'revocation');
-$_SESSION['cresta_user']['username']='evelasquez'; check(count($a->getAllowedModules())===5,'manager');
+$_SESSION['cresta_user']['username']='evelasquez'; check(count($a->getAllowedModules())===6,'manager');
 $users['buyer']['active']=false; file_put_contents($d.'/users.json',json_encode($users));
 $_SESSION['cresta_user']['username']='buyer'; check(!$a->isAuthenticated(),'disabled');
 } finally {unlink($d.'/users.json');rmdir($d);}

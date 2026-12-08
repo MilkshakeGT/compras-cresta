@@ -31,11 +31,11 @@ final class CacheRepository
     }
 
     /** Read only owner columns without materializing the analytical cache. */
-    public function readReportOwners(): array
+    public function readReportOwners(bool $includeSociety=false): array
     {
         $handle=$this->openSnapshotFile($this->mainPath);
         try {
-            return (new ReportOwnerReader($handle))->read();
+            return (new ReportOwnerReader($handle,$includeSociety))->read();
         } catch (Throwable $e) {
             throw new CacheReadException('Atribución de compradores no disponible.',0,$e);
         } finally { fclose($handle); }

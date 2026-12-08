@@ -6,6 +6,7 @@ $apps = [
     'spend' => ['02', 'Gestión del gasto', 'Análisis de compras, productos y evolución del gasto.', 'M4 19h16M7 16V9m5 7V5m5 11v-5'],
     'supplier' => ['03', 'Proveedores 360°', 'Inteligencia comercial y análisis de proveedores.', 'M3 20h18M5 20V8l7-4 7 4v12M9 12h6m-6 4h6'],
     'reports' => ['05', 'Constructor de reportes', 'Diseña consultas de compras y explora sus resultados.', 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h8'],
+    'receipts' => ['06','Recepciones','Trazabilidad documental y excepciones de recepción.','M3 7l9-4 9 4v13H3zM3 7l9 5 9-5M12 12v8'],
     'config' => ['04', 'Configuración', 'Usuarios, permisos y parámetros de operación.', 'M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4'],
 ];
 ?>

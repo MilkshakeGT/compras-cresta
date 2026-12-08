@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/ReceiptSnapshot.php';
 require_once __DIR__.'/ReceiptNormalizer.php';
+require_once __DIR__.'/ReceiptDashboard.php';
 require_once __DIR__.'/../../CacheWriter.php';
 
 /** Independent lock and atomic publication; purchases remain published if this fails. */
@@ -36,7 +37,10 @@ final class ReceiptSync
                 $payload['normalized']=(new ReceiptNormalizer())->normalize($payload);
                 $payload['meta']['normalization']=$payload['normalized']['summary'];
                 $meta=$payload['meta'];
+                $dashboard=ReceiptDashboard::project($payload);
                 CacheWriter::write($path,$payload);unset($payload);
+                try { CacheWriter::write($directory.'/'.ReceiptDashboard::FILE,$dashboard); } catch(Throwable $e) { error_log('Receipt dashboard publication failed: '.get_class($e)); $meta['dashboard_error']=true; }
+                unset($dashboard);
                 CacheWriter::write($statusPath,['state'=>'ok','last_success'=>$meta]);
                 return ['ok'=>true,'message'=>'Recepciones: '.$meta['counts']['stock.picking']['total'].' documentos vinculados/candidatos, '.$meta['counts']['stock.move']['total'].' movimientos.','meta'=>$meta];
             }catch(Throwable $e){

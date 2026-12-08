@@ -1,0 +1,78 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../../CacheRepository.php';
+require_once __DIR__.'/../Reports/ReportBuyerAttribution.php';
+
+/** Compact documentary projection; no physical balances or cross-product sums. */
+final class ReceiptDashboard
+{
+    public const FILE='odoo_receipts_dashboard.json';
+    private static function id(mixed $v): ?int {if(is_array($v))$v=$v[0]??null;return is_int($v)&&$v>0?$v:null;}
+    private static function label(mixed $v): string {return is_array($v)&&is_string($v[1]??null)?$v[1]:'';}
+    private static function local(mixed $v): ?string {
+        if(!is_string($v)||!preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$v))return null;
+        $d=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$v,new DateTimeZone('UTC'));
+        return $d&&$d->format('Y-m-d H:i:s')===$v?$d->setTimezone(new DateTimeZone('America/Guatemala'))->format('Y-m-d H:i:s'):null;
+    }
+    public static function project(array $s): array {
+        $m=[];foreach(['stock.move','stock.picking','purchase.order','stock.picking.type','uom.uom'] as $k)$m[$k]=array_column($s['models'][$k],null,'id');
+        $lines=array_column($s['normalized']['lines'],null,'line_id');$rows=[];
+        foreach($s['normalized']['events'] as $e){
+            $move=$m['stock.move'][$e['move_id']];$p=$m['stock.picking'][$e['picking_id']??0]??[];$o=$m['purchase.order'][$e['order_id']??0]??[];$l=$lines[$e['line_id']??0]??[];
+            $type=$m['stock.picking.type'][self::id($p['picking_type_id']??null)??0]??[];
+            $done=self::local($e['date_done_utc']);$planned=self::local($p['scheduled_date']??null);$created=self::local($p['create_date']??$move['create_date']??null);
+            $date=$e['kind']==='receipt'||$e['kind']==='return'?$done:($done??$planned??$created);
+            $rows[]=['move_id'=>$e['move_id'],'picking_id'=>$e['picking_id'],'document'=>$p['name']??'','order_id'=>$e['order_id'],'order'=>$o['name']??'','line_id'=>$e['line_id'],'product'=>self::label($move['product_id']),'supplier'=>self::label($p['partner_id']??null),'warehouse'=>self::label($type['warehouse_id']??null),'kind'=>$e['kind'],'issue'=>$e['issue'],'date'=>$date,'date_basis'=>$date===null?'none':($date===$done?'done':($date===$planned?'scheduled':'created')),'quantity'=>$e['qty_purchase_uom'],'original'=>$e['qty_original'],'uom'=>$m['uom.uom'][$e['purchase_uom']??0]['name']??'','original_uom'=>$m['uom.uom'][$e['uom_original']??0]['name']??'','ordered'=>$l['ordered']??null,'gross'=>$l['gross']??null,'returned'=>$l['returned']??null,'net'=>$l['net']??null,'odoo_received'=>$l['odoo_received']??null,'reconciliation'=>$l['reconciliation']??null,'documentary_status'=>$l['documentary_status']??null,'location_exception'=>$e['customer_destination_exception'],'origin'=>self::label($move['location_id']),'destination'=>self::label($move['location_dest_id']),'backorder_id'=>$e['backorder_id'],'return_move_id'=>$e['origin_returned_move_id']];
+        }
+        return ['source'=>'odoo_api','schema_v'=>1,'published_at_utc'=>$s['meta']['published_at_utc'],'rows'=>$rows];
+    }
+    private static function owners(array $rows,array $main): array {
+        $names=[];$owners=[];
+        foreach($rows as $row)if($row['order_id']!==null&&$row['order']!=='')$names[$row['order']][$row['order_id']]=true;
+        foreach($main['spend_records']??[] as $r){
+            $name=$r['oc_odoo']??'';if(!isset($names[$name])||count($names[$name])!==1)continue;
+            foreach(['comprador','sociedad'] as $field){$v=trim((string)($r[$field]??''));$owners[$name][$field][ReportBuyerAttribution::norm($v)]=$v;}
+        }
+        $result=[];
+        foreach($owners as $name=>$fields)foreach($fields as $field=>$values)if(count($values)===1)$result[$name][$field]=reset($values);
+        return $result;
+    }
+    private static function day(mixed $v): string {
+        if(!is_string($v)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$v))throw new InvalidArgumentException();
+        $d=DateTimeImmutable::createFromFormat('!Y-m-d',$v);
+        if(!$d||$d->format('Y-m-d')!==$v)throw new InvalidArgumentException();return $v;
+    }
+    public static function filter(array $payload,array $main,array $q): array {
+        $from=self::day($q['from']??null);$to=self::day($q['to']??null);if($from>$to)throw new InvalidArgumentException();
+        $fields=['buyer','society','supplier','product','warehouse','kind','reconciliation','documentary_status'];$filters=[];
+        foreach($fields as $k){$v=$q[$k]??'';if(!is_string($v)||strlen($v)>1024)throw new InvalidArgumentException();$filters[$k]=$v;}
+        $offset=$q['offset']??0;if(!is_int($offset)||$offset<0)throw new InvalidArgumentException();
+        $export=$q['export']??false;if(!is_bool($export))throw new InvalidArgumentException();
+        $undated=$q['undated']??false;if(!is_bool($undated))throw new InvalidArgumentException();
+        $owners=self::owners($payload['rows'],$main);$options=[];$rows=[];$counts=[];$months=[];$docs=[];$orders=[];$total=0;$exceptions=0;
+        foreach($payload['rows'] as $row){
+            $row['buyer']=($owners[$row['order']]['comprador']??'')?:'Sin atribución';
+            $row['society']=($owners[$row['order']]['sociedad']??'')?:'Sin atribución';
+            foreach($fields as $k){$v=$row[$k]??'';if($v!=='')$options[$k][$v]=true;}
+            $day=substr($row['date']??'',0,10);
+            if($day===''?!$undated:($day<$from||$day>$to))continue;
+            foreach($filters as $k=>$v)if($v!==''&&($row[$k]??'')!==$v)continue 2;
+            $counts[$row['kind']]=($counts[$row['kind']]??0)+1;
+            if($day!==''){$month=substr($day,0,7);$months[$month][$row['kind']]=($months[$month][$row['kind']]??0)+1;}
+            if($row['picking_id']!==null)$docs[$row['picking_id']]=true;
+            if($row['order_id']!==null)$orders[$row['order_id']]=true;
+            if($row['location_exception'])$exceptions++;
+            if($export||($total>=$offset&&count($rows)<100))$rows[]=$row;
+            $total++;
+        }
+        foreach($options as &$v){$v=array_map('strval',array_keys($v));sort($v,SORT_NATURAL|SORT_FLAG_CASE);}unset($v);ksort($months);
+        return ['published_at'=>self::local($payload['published_at_utc']),'total'=>$total,'counts'=>$counts,'months'=>$months,'documents'=>count($docs),'orders'=>count($orders),'exceptions'=>$exceptions,'rows'=>$rows,'options'=>$options,'attribution_available'=>!empty($main['spend_records'])];
+    }
+    public static function query(string $dir,array $q,array $user): array {
+        if(($user['role']??null)!=='manager'||(isset($user['active'])&&!$user['active']))throw new DomainException();
+        $raw=file_get_contents($dir.'/'.self::FILE);$payload=json_decode($raw,true,512,JSON_THROW_ON_ERROR);unset($raw);
+        if(($payload['source']??null)!=='odoo_api'||($payload['schema_v']??null)!==1||!is_array($payload['rows']??null))throw new RuntimeException();
+        try{$main=(new CacheRepository($dir.'/cache.json',$dir.'/details_cache.json'))->readReportOwners(true);}catch(Throwable $e){$main=[];}
+        return self::filter($payload,$main,$q);
+    }
+}

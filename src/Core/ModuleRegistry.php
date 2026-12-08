@@ -14,6 +14,7 @@ final class ModuleRegistry
             'supplier' => 'Proveedores 360°',
             'config' => 'Configuración',
             'reports' => 'Constructor de reportes',
+            'receipts' => 'Recepciones',
         ];
     }
 

@@ -13,7 +13,7 @@ final class ReportOwnerReader
     private const CHUNK=65536;
     private const MAX_DEPTH=128;
 
-    public function __construct(private mixed $handle) {}
+    public function __construct(private mixed $handle,private bool $includeSociety=false) {}
 
     private function peek(): ?string
     {
@@ -101,7 +101,7 @@ final class ReportOwnerReader
             if ($this->peek()==='}') $this->take();
             else while (true) {
                 $this->ws();$field=$this->string(true);$this->expect(':');
-                if ($field===$key || $field==='comprador') {
+                if ($field===$key || $field==='comprador' || ($this->includeSociety && $field==='sociedad')) {
                     if (isset($seen[$field])) throw new RuntimeException('Campo de atribución duplicado.');
                     $seen[$field]=true;$row[$field]=$this->value(true);
                     if (!is_string($row[$field]) && $row[$field]!==null && $row[$field]!==false) throw new RuntimeException('Atribución inválida.');

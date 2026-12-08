@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (in_array($_GET['action'] ?? null,['report_query','report_options','report_export','report_designs'],true)) {
+if (in_array($_GET['action'] ?? null,['report_query','report_options','report_export','report_designs','receipts_query'],true)) {
     require_once __DIR__ . '/src/Services/Reports/ReportResponseGuard.php';
     ReportResponseGuard::register();
     ini_set('display_errors','0');
@@ -38,6 +38,19 @@ if ($action !== '') {
         exit;
     }
     try {
+        if ($action==='receipts_query') {
+            require_once __DIR__.'/src/Services/Inventory/ReceiptDashboard.php';
+            if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+            try {
+                $body=file_get_contents('php://input',false,null,0,65537);
+                if(!is_string($body)||strlen($body)>65536)throw new InvalidArgumentException();
+                $q=json_decode($body,true,32,JSON_THROW_ON_ERROR);
+                if(!is_array($q)||array_is_list($q))throw new InvalidArgumentException();
+                echo json_encode(['ok'=>true,'result'=>ReceiptDashboard::query(__DIR__.'/data',$q,$currentUser)],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+            }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Filtros inválidos.']);}
+            catch(Throwable $e){http_response_code(503);error_log('Receipt dashboard: '.get_class($e));echo json_encode(['ok'=>false,'error'=>'Recepciones no disponibles. Verifica la sincronización.']);}
+            exit;
+        }
         if ($action==='inventory_discovery') {
             if (!$isManager) { http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Acceso denegado.']);exit; }
             $model=$_POST['model']??null;
@@ -365,7 +378,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 try {
     // Las consultas ordinarias no solicitan reconstrucciones forzadas.
     // La actualización de datos corresponde a la integración con Odoo.
-    $rawPayload = $activeModule === 'reports' ? [] : $processor->getProcessedData(false, in_array($activeModule, ['cycle','spend','supplier'], true));
+    $rawPayload = in_array($activeModule,['reports','receipts'],true) ? [] : $processor->getProcessedData(false, in_array($activeModule, ['cycle','spend','supplier'], true));
 
     $allOdooBuyers = $rawPayload['filters']['compradores'] ?? [];
 
@@ -404,7 +417,7 @@ try {
     }
 }
 
-if (in_array($activeModule, ['config','reports'], true)) $payload = ['user_context'=>['role'=>$currentUser['role'], 'username'=>$currentUser['username'], 'display_name'=>$currentUser['display_name'], 'allowed_buyers'=>[]]];
+if (in_array($activeModule, ['config','reports','receipts'], true)) $payload = ['user_context'=>['role'=>$currentUser['role'], 'username'=>$currentUser['username'], 'display_name'=>$currentUser['display_name'], 'allowed_buyers'=>[]]];
 $allUsersList   = $isManager && $activeModule === 'config' ? $auth->getAllUsers() : [];
 $odooConfigured = $odooConnector->isConfigured();
 $odooSyncInfo   = $odooConnector->getLastSyncInfo();
@@ -423,6 +436,7 @@ $assetFiles = [
     __DIR__ . '/assets/css/app.css',
     __DIR__ . '/assets/js/app.js',
     __DIR__ . '/assets/js/report_builder.js',
+    __DIR__ . '/assets/js/module_receipts.js',
     __DIR__ . '/assets/js/config.js',
     __DIR__ . '/assets/js/export.js',
     __DIR__ . '/assets/js/modals.js',
@@ -515,6 +529,8 @@ foreach ($assetFiles as $af) {
     <?php
     if ($activeModule === 'reports') {
         require __DIR__ . '/views/tab_reports.php';
+    } elseif ($activeModule === 'receipts') {
+        require __DIR__.'/views/tab_receipts.php';
     } elseif ($activeModule !== 'config') {
     $view = ['cycle'=>'tab_cycle.php','spend'=>'tab_spend.php','supplier'=>'tab_supplier.php'][$activeModule];
     require __DIR__ . '/views/' . $view;
@@ -557,6 +573,7 @@ foreach ($assetFiles as $af) {
     <?php if ($activeModule === 'cycle'): ?><script src="assets/js/cycle_rejections.js?v=<?= $assetVer ?>"></script><script src="assets/js/rejection_audit.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_cycle.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/product_spend.js?v=<?= $assetVer ?>"></script><script src="assets/js/product_spend_view.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'supplier'): ?><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
+    <?php if ($activeModule === 'receipts'): ?><script src="assets/js/module_receipts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if ($activeModule === 'reports'): ?><script src="assets/js/report_builder.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 
@@ -576,7 +593,7 @@ foreach ($assetFiles as $af) {
                     }
                 }
 
-                if (['config','reports'].includes(CRESTA_MODULE)) { initTheme(); return; }
+                if (['config','reports','receipts'].includes(CRESTA_MODULE)) { initTheme(); return; }
                 if (typeof renderDashboard === 'function') {
                     initTheme();
                     if (['cycle', 'spend', 'supplier'].includes(CRESTA_MODULE)) {

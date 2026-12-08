@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 13: validación del constructor de recepciones
+
+El responsable confirma las tres pruebas en Devs tras Action #89: consulta general sin filtros con 13 columnas y orden por fecha descendente, consulta P16472 filtrada por recepción efectiva y exportación Excel. GitHub Actions del commit b01b9035d06da20340093aed0804f534d7603bea completado con éxito (run 48159873394), incluida prueba sintética bajo 64 MiB. Corrección de memoria validada funcionalmente para las consultas ensayadas. No se registra un conteo real nuevo no comunicado. Pendiente confirmación funcional de Proveedores 360°, diseños de recepción, permisos y regresión del nuevo modelo; cumplimiento no evaluable sin cobertura operativa. Producción intacta. Registro exclusivamente documental.
+
 ## D3.0 — Etapa 13: optimización de memoria del constructor de recepciones
 
 Dev reporta REPORT_MEMORY tras Action #88. Se sustituye carga JSON completa por lector incremental de la publicación atómica existente, se proyectan únicamente campos usados por columnas/filtros/orden/opciones y se evita índice relacional redundante para modelo plano. Se conservan universo, orden, filtros, paginación, fechas y límite de exportación existente. Prueba sintética de 21730 movimientos bajo 64 MiB incorporada (CI pendiente). No requiere sincronización ni cambios de límites PHP. Causa exacta del pico en servidor pendiente de confirmación funcional. Producción intacta.

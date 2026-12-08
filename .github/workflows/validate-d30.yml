@@ -1,0 +1,42 @@
+name: D3.0 technical validation
+on:
+  push:
+    branches: ['D3.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: JavaScript syntax
+        run: find . -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
+      - name: Unit tests (no live authentication)
+        run: |
+          php tests/module_permissions.php
+          php tests/router.php
+          php tests/document_actions.php
+          php tests/module_payload.php
+          php tests/decision_history.php
+          php tests/document_history.php
+          php tests/intercompany.php
+          node tests/cycle_rejections.js
+          node tests/supplier_picker.js
+          node tests/chart_product_label.js
+          php tests/product_line_metadata.php
+          node tests/product_spend.js
+          node tests/global_search_contract.js
+          php tests/relation_resolver.php
+          php tests/relational_snapshot.php
+          php tests/relational_refresh.php

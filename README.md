@@ -1,0 +1,316 @@
+# Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
+
+## D3.0 — Etapa 3, integración relacional incremental (2026-12-08)
+
+Base autorizada: `68d62141a149993efcdf3770c487a3ef4e8a179e`. Producción 2.0 permanece intacta. Se incorpora un catálogo técnico, resolución por ID y una caché privada `odoo_relational.json` de esquema 1, publicada con la generación existente. Incluye cuatro modelos de compras; inventario no cargado. Los cambios de ventana invalidan la lectura relacional hasta sincronizar. No existe endpoint público ni cambio de permisos. La carga inicial reconstruye el universo de la ventana; las siguientes sincronizaciones concilian manifiestos de ID y write_date y descargan registros nuevos o modificados. Los campos calculados sin cambios de write_date y el rendimiento real requieren validación en staging; no se autoriza uso productivo. La publicación conjunta no equivale a una transacción de lectura en Odoo. Las tres pruebas relacionales se ejecutaron satisfactoriamente en la revisión previa a publicación. La regresión completa requiere mbstring. Se añade un workflow exclusivo de D3.0 que conserva las pruebas de D2.0 e incorpora las tres pruebas relacionales. Prueba real, cobertura multisociedad y conciliación pendientes. Pendiente de publicación y validación en GitHub Actions. OTIF y tiempos de entrega excluidos.
+
+
+## Estado consolidado D2.0 — 2026-12-04
+
+Base funcional final validada en staging: `64a020f`, GitHub Actions #48 y nueve de nueve pruebas finales confirmadas por el responsable, incluido modo oscuro. La rama productiva 2.0 ya existe; su actualización requiere autorización expresa. No se fusiona main.
+
+- Portal modular, permisos por módulo, búsqueda documental global y filtros independientes por sesión.
+- Odoo único origen; cron automático cada 30 minutos confirmado por el responsable. Cachés por generaciones y conservación de última generación válida.
+- Rechazos PR/OC: decisiones verificables del chatter, atribución al actor autorizado, cancelaciones operativas separadas, mínimo cinco decisiones. Nivel 1 por asignación, nivel 2 configurable. Excepciones auditables sin inferir incumplimiento.
+- Historial PR/OC bajo demanda, paginado, soportes directos permitidos hasta 5 MiB, sin persistencia local. Consulta real de OC y soportes confirmada.
+- Exclusiones intercompany privadas por nombre exacto, reversibles y transversales a los tres módulos y líneas firmes. PR exclusivamente intercompany fuera del análisis; PR mixtas conservan OC externas y recalculan tiempos derivados. Búsqueda documental conserva universo original.
+- Filtros buscables compartidos de sociedad, comprador, solicitante y proveedor donde aplica; fechas y moneda intactas. Validación funcional conjunta confirmada por responsable.
+- Exportaciones Excel/PDF confirmadas por responsable. Dos exclusiones persistentes; gasto y 360° coincidieron en 78 OC y Q1,350,368.68 para el corte probado.
+
+- Inteligencia de precios por producto en Gestión del gasto: búsqueda por SKU, descripción e ID; identidad por ID Odoo, separación por moneda y unidad, precio neto ponderado por proveedor, brecha y evolución mensual. Importes de gasto exclusivos del producto con impuestos; RFQ y cancelaciones no disponibles en modo producto. Auditoría de OC, Excel/PDF, persistencia de sesión y presentación corporativa responsive en ambos temas.
+- Validación real confirmada por el responsable: M031517 KIT DE CLUTCH ID 11843, distinto de ESCALERILLA ID 23543 con igual SKU. Corte probado: 15 OC firmes, seis proveedores, Q79,644.05 de gasto, precios netos ponderados Q2,602.80 a Q10,763.39 y brecha 313.53%. Listado de siete OC de Clutches, detalle y exportaciones confirmados. No implica equivalencia técnica de todos los artículos bajo un mismo ID ni auditoría exhaustiva de todas las combinaciones de filtros.
+- Metadatos de líneas incorporados mediante sincronización histórica en staging. Producción deberá completar sincronización histórica tras desplegar la versión actualizada para disponer de esos metadatos; preservar configuración y última generación válida.
+
+### Límites y pendientes de liberación
+Comparación cuantitativa SLA antes/después omitida por autorización; PR mixtas probadas sintéticamente, no auditadas exhaustivamente con datos reales. Pruebas manuales de permisos de comprador dispensadas previamente; no se certifican pruebas negativas independientes del chatter. Historial parcial y asignación actual no equivalen a prueba histórica completa. Exclusiones por nombre pueden requerir revisión ante renombrados; fechas de caché con precisión de minutos. Peso PDF posterior no medido. Se detectó posible defecto preexistente de mutación por referencia sobre expresiones temporales en DataProcessor::applyStatusRulesToCache; no corregido fuera de alcance. No se certifica limpieza del árbol del servidor ni saneamiento del historial Git. Retirar diagnósticos temporales del servidor si aún existen. Preservar configuraciones privadas. Pendientes: CI del cierre documental, ZIP exacto y actualización/verificación de fuentes; autorización productiva independiente.
+
+Las notas de etapas anteriores son históricas; este estado prevalece sobre sus pendientes ya resueltos.
+
+
+> **URL de Producción:** `[https://compras-cresta.mksbox.com](https://compras-cresta.mksbox.com)`  
+> **App Instalable (PWA):** **Compras Cresta** (Nombre corto: **Compras**)  
+> **Versión de desarrollo:** `D2.0` (estabilización en staging; pendiente de liberación) (Arquitectura Modular · Odoo 17 API + RBAC + Justificaciones por Solicitud + PWA Móvil)  
+> **Autor y Arquitecto:** **Elder Juan Velásquez Vela** · Gerente de Supply Chain, Grupo Cresta  
+> **Infraestructura:** Shared Hosting 20i (StackCP · PHP 8.4 · HTTPS · Despliegue continuo vía Git/GitHub)
+
+---
+
+## 1. Descripción General y Propósito
+
+El **Portal Ejecutivo de Control de Compras y Proveedores (**Compras Cresta**)** es una plataforma web y **Progressive Web App (PWA)** de inteligencia de negocios (*Procurement Analytics*) diseñada para auditar, medir y gestionar el desempeño integral del departamento de Compras y Suministros de **Grupo Cresta** (incluyendo sus distintas sociedades operativas) tanto desde escritorio como instalada en teléfonos móviles (Android e iOS).
+
+El sistema se conecta directamente mediante **JSON-RPC API a Odoo 17** (única fuente de alimentación, con sincronización incremental por ventana de fechas), consolidando solicitudes de compra (`purchase.request`), órdenes de compra (`purchase.order`), líneas de detalle e integración con **SAP Business One (HANA)** en indicadores clave de desempeño (KPIs), análisis de tiempos de ciclo (SLA), seguimiento de gasto, control de precios unitarios por SKU, trazabilidad documental y registro operativo de justificaciones por solicitud.
+
+---
+
+## 2. Stack Tecnológico
+
+* **Backend:** PHP `8.4` (`declare(strict_types=1)`), zona horaria fijada explícitamente en **`America/Guatemala` (`UTC-6`)**, sin dependencias de Composer ni bases de datos externas (arquitectura *Zero-DB* respaldada por caché JSON indexada por `schema_v` y `filemtime`).
+* **Integración Odoo 17:** `OdooConnector.php` vía JSON-RPC (`/jsonrpc`) con autenticación por API Key, paginación por lotes, sincronización incremental mediante marca de agua (`last_watermark`) y purga automática fuera de ventana.
+* **Progressive Web App (PWA):** `manifest.json` + `sw.js` (estrategia *Network-Only* para garantizar seguridad de sesiones PHP, filtros RBAC y datos en tiempo real sin caché obsoleta) + iconos estandarizados en `assets/pwa/`.
+* **Persistencia Operativa Independiente:** `StatusConfig.php` (`data/status_config.json`) y `SolNotesManager.php` (`data/sol_notes.json`) desacoplados de la caché de sincronización para que las reglas y justificaciones sobrevivan intactas a cualquier reimportación de Odoo.
+* **Frontend & UI:** HTML5, **Tailwind CSS** (vía CDN con soporte nativo para modo claro y modo oscuro `darkMode: 'class'`), encabezado ejecutivo compacto responsivo y tipografía corporativa `Verdana`.
+* **Motor de Visualización:** **ApexCharts** (gráficas interactivas de líneas, barras apiladas, barras horizontales, donas y gráficos combinados).
+* **Motor de Exportación:**
+  * **SheetJS (`xlsx@0.18.5`):** Exportación nativa a libros de Microsoft Excel (`.xlsx`) con autoajuste de ancho de columnas, tipos numéricos/moneda y columnas de justificación de compradores.
+  * **jsPDF (`jspdf@2.5.1` UMD) + `ApexCharts.dataURI()`:** Generación de informes ejecutivos vectoriales en PDF tamaño **Carta Vertical (`Letter` Portrait)** con encabezado corporativo, resumen de filtros activos, tarjetas KPI, gráficas en alta resolución y tablas consolidadas.
+
+---
+
+## 3. Arquitectura y Estructura de Directorios
+
+El proyecto sigue una separación modular estricta entre controlador frontal, capa de seguridad RBAC, conector Odoo, gestores de configuración/notas, manifiesto PWA, vistas HTML parciales y motores JavaScript por dominio funcional:
+
+```text
+compras-cresta/
+├── index.php                     # Controlador frontal: RBAC, endpoints AJAX, arranque UI y registro PWA
+├── manifest.json                 # Manifiesto estándar PWA ("Compras Cresta" / "Compras")
+├── sw.js                         # Service Worker ligero (Network-Only seguro para sesiones PHP)
+├── cron_sync.php                 # Solo servidor: script privado, no incluido en Git
+├── README.md                     # Documentación técnica y manual de operación
+├── src/
+│   ├── bootstrap.php             # Arranque compartido
+│   ├── Core/                     # Rutas, registro de módulos, acciones y payloads
+│   ├── Services/                 # Trazabilidad, chatter y exclusiones intercompany
+│   ├── Security/                 # Permisos por módulo y CSRF
+│   ├── Auth.php                  # Autenticación multiusuario, roles (manager/buyer), CRUD de usuarios y aislamiento
+│   ├── OdooConnector.php         # Cliente JSON-RPC Odoo 17, ventana de fechas, purga y sync incremental
+│   ├── StatusConfig.php          # Persistencia de estatus PR/OC incluidos y aliases de ex compradores (Caja Chica)
+│   ├── SolNotesManager.php       # Gestor de estatus/justificaciones por solicitud (máx. 280 car.) con RBAC
+│   ├── CacheWriter.php           # Publicación transaccional y retención de generaciones
+│   ├── CacheRepository.php       # Lectura protegida de generaciones
+│   └── DataProcessor.php         # Motor analítico, limpieza de dualidad ERP, aislamiento RBAC y caché JSON
+├── views/
+│   ├── portal/index.php          # Lanzador de aplicaciones
+│   ├── components/              # Encabezado corporativo y búsqueda global
+│   ├── login.php                 # Pantalla de inicio de sesión con soporte de instalación PWA
+│   ├── header.php                # Encabezado ejecutivo compacto (2 filas): estado, módulos, búsqueda y filtros
+│   ├── tab_cycle.php             # Vista Módulo 1: Ciclo Operativo (SLA) y Carga Operativa
+│   ├── tab_spend.php             # Vista Módulo 2: Gestión de Gasto, Compradores y Productos
+│   ├── tab_supplier.php          # Vista Módulo 3: Portal 360° de Proveedores (OCs en Firme)
+│   ├── modals.php                # Modales de Auditoría por KPI, Ficha + Línea de Tiempo + Notas y Búsqueda Global
+│   └── admin_users.php           # Aplicación de Configuración (exclusivo Manager)
+├── assets/
+│   ├── pwa/
+│   │   ├── icon-192.png          # Icono estándar PWA 192x192 px (Android / iOS / Favicon)
+│   │   └── icon-512.png          # Icono estándar PWA 512x512 px (Splash screen / Alta resolución)
+│   ├── css/
+│   │   └── app.css               # Variables corporativas Cresta y estilos de scrollbar/transiciones
+│   └── js/
+│       ├── app.js                # Estado global, formateadores, shortName(), tema oscuro y filtros
+│       ├── export.js             # Motor de exportación a Excel (.xlsx) y PDF vectorial Carta Vertical
+│       ├── modals.js             # Lógica de modales de auditoría, edición de notas (280 car.) y línea de tiempo
+│       ├── supplier_picker.js    # Búsqueda compartida en filtros analíticos
+│       ├── document_history.js   # Historial y soportes temporales
+│       ├── cycle_rejections.js   # Agregación de decisiones verificadas
+│       ├── rejection_audit.js    # Auditoría de rechazos y excepciones
+│       ├── module_cycle.js       # Renderizado de KPIs, gráficas y tablas del Módulo 1 (Ciclo y SLA)
+│       ├── module_spend.js       # Renderizado de KPIs, gráficas y rastreador de precios del Módulo 2 (Gasto)
+│       └── module_supplier.js    # Renderizado de KPIs, catálogo de artículos e historial del Módulo 3 (360°)
+└── data/                         # Directorio de datos y configuración (excluido de Git público)
+    ├── odoo.config.php           # URL de Odoo 17, base de datos, usuario y API Key
+    ├── auth.config.php           # Catálogo de usuarios, contraseñas hasheadas, roles y compradores asignados
+    ├── intercompany_exclusions.json # Exclusiones privadas por proveedor
+    ├── sync_config.json          # Rango de fechas de importación, modo día en curso y last_watermark
+    ├── status_config.json        # Reglas activas de estatus PR/OC y aliases de ex compradores de Caja Chica
+    ├── sol_notes.json            # Base persistente de justificaciones/estatus por solicitud (280 caracteres)
+    ├── odoo_sync_meta.json       # Metadatos de última sincronización (fecha/hora Guatemala y conteos)
+    ├── cache.json                # Caché procesada principal (generada automáticamente)
+    └── details_cache.json        # Caché indexada de líneas de Solicitudes y OCs
+```
+
+---
+
+## 4. Instalación como App Móvil (PWA · "Compras Cresta")
+
+Cualquier comprador o manager puede instalar el portal directamente en su teléfono inteligente sin pasar por tiendas de aplicaciones, manteniendo el nombre estándar **Compras** y el icono corporativo:
+
+### 4.1 En Android (Google Chrome / Edge)
+1. Abre **`[https://compras-cresta.mksbox.com](https://compras-cresta.mksbox.com)`** en Google Chrome.
+2. Toca el menú de opciones (**⋮**) arriba a la derecha.
+3. Selecciona **"Instalar aplicación"** o **"Agregar a la pantalla principal"**.
+4. Confirma tocando **Instalar**. El icono **Compras** aparecerá en tu cajón de aplicaciones y pantalla de inicio en modo pantalla completa (`standalone`).
+
+### 4.2 En iPhone / iPad (Safari)
+1. Abre **`[https://compras-cresta.mksbox.com](https://compras-cresta.mksbox.com)`** en **Safari** *(requerido por iOS para instalar PWAs)*.
+2. Toca el botón **Compartir** (cuadro con flecha hacia arriba en la barra inferior).
+3. Desliza hacia abajo y selecciona **"Agregar a inicio"** (*Add to Home Screen*).
+4. Verifica que aparezca el icono corporativo y el nombre **Compras**, luego toca **Agregar**.
+
+### 4.3 En Computadora (Chrome / Edge Desktop)
+1. Abre **`[https://compras-cresta.mksbox.com](https://compras-cresta.mksbox.com)`**.
+2. Haz clic en el icono de **Instalar Compras Cresta** ubicado al extremo derecho de la barra de direcciones del navegador.
+
+---
+
+## 5. Fuentes de Datos, Sincronización y Reglas de Negocio
+
+### 5.1 Sincronización Directa con Odoo 17 (`src/OdooConnector.php`)
+* **Extracción por API JSON-RPC:** Consulta directamente los modelos `purchase.request`, `purchase.request.line`, `purchase.order` y `purchase.order.line`, normalizando fechas UTC de Odoo hacia hora local de Guatemala (`America/Guatemala`).
+* **Ventana de Importación e Incrementalidad (`data/sync_config.json`):**
+  * Importa la totalidad de registros creados dentro del rango configurado (`date_from` a `date_to`) para garantizar trazabilidad completa en búsquedas y fichas documentales.
+  * En ejecuciones posteriores utiliza `write_date >= last_watermark` (con margen de seguridad de 15 minutos) para actualizar únicamente documentos nuevos o modificados sin re-descargar históricos sin cambios.
+  * Si el Manager adelanta la fecha `date_from`, `purgeRecordsBeforeDate()` elimina automáticamente de `cache.json` y `details_cache.json` cualquier registro anterior a esa fecha.
+* **Automatización vía Cron (`cron_sync.php`):** Ejecutable desde CLI / Scheduled Tasks de 20i para mantener sincronizado el portal en segundo plano.
+
+### 5.2 Control de Estatus y Limpieza de Ruido Histórico (`src/StatusConfig.php` + `src/DataProcessor.php`)
+* **Separación entre Importación y Análisis:** Todos los documentos dentro de la ventana de fechas se conservan en caché para consulta documental, mientras que `applyStatusRulesToCache()` determina qué cuenta en los cálculos de KPIs y gráficas según las reglas configuradas en `data/status_config.json`.
+* **Exclusión de Solicitudes Cerradas (`hecho` / `done`) sin SAP (`isLegacyDoneWithoutSap`):** Toda solicitud marcada en Odoo como **`hecho` / `done`** que no posee folio ni fecha de ingreso en SAP (tenga o no RFQ/OC en Odoo, producto de cierres administrativos o dualidad ERP histórica) se excluye automáticamente (`excluida = true`) y sus tiempos abiertos se anulan (`null`) para no inflar el indicador de **Rezago Sin SAP** ni castigar el cumplimiento de **En SAP ≤14 días**.
+* **Blindaje de Rechazadas y Borradores:** Las solicitudes con estatus `Rechazado` o `Borrador` quedan excluidas tanto en backend (`DataProcessor.php`) como en frontend (`isCycleRecordExcluded()` en `module_cycle.js` y `modals.js`), garantizando coincidencia exacta entre las tarjetas KPI y los modales de auditoría.
+* **Detección Global de Caja Chica (Activos + Ex Compradores):** Identifica órdenes emitidas a nombre de compradores internos comparando el nombre normalizado del proveedor contra los compradores activos y contra la lista de **Ex Compradores / Cajas Chicas Históricas** (`petty_cash_aliases` en `status_config.json`). El checkbox global **`Sin Caja Chica`** en la barra superior excluye estas operaciones en los **3 módulos** (`Ciclo SLA`, `Gasto y Productos` y `Proveedor 360°`).
+* **Exclusión de Sesgo de Corte (Ventana de Madurez):** Los porcentajes de cumplimiento (`≤ 7 días`, `≤ 14 días`, `≤ 30 días`) se calculan exclusivamente sobre solicitudes cuya antigüedad respecto a la fecha de corte (`cutoff_date`) sea mayor o igual a la ventana evaluada.
+
+### 5.3 Estatus Breve / Justificaciones por Solicitud (`src/SolNotesManager.php`)
+* **Persistencia Desacoplada (`data/sol_notes.json`):** Cada solicitud puede almacenar un comentario o justificación breve de hasta **280 caracteres** (`MAX_LENGTH = 280`), junto con el autor (`updated_by`) y marca de tiempo (`updated_at` en hora de Guatemala). Al residir fuera de `cache.json`, las justificaciones nunca se pierden al sincronizar Odoo.
+* **Control de Permisos (RBAC):**
+  * Los usuarios con rol **`buyer`** solo pueden crear o modificar justificaciones de las solicitudes asignadas a sus nombres de comprador vinculados (`odoo_buyers`).
+  * Los usuarios con rol **`manager`** pueden visualizar todas las notas en cualquier modal y editarlas si lo requieren.
+* **Visibilidad Omnicanal:** Las justificaciones se muestran y editan directamente en:
+  * **Modal de Auditoría (`#auditModal`):** Columna dedicada con edición rápida inline (`💬 + Justificar` / `✏️`) sin perder filtros ni cerrar la tabla.
+  * **Ficha Detallada (`#docDetailModal`):** Caja editable con contador de caracteres en vivo (`0 / 280`) tanto al abrir la Solicitud como al consultar una Orden de Compra vinculada.
+  * **Buscador Global (`#globalSearchModal`) y Exportaciones Excel (`.xlsx`):** Incluye la columna `Justificacion Comprador` en las descargas.
+
+---
+
+## 6. Guía Rápida de Mantenimiento (¿Dónde modificar cada cosa?)
+
+| Necesidad de Cambio | Archivo(s) a Modificar |
+| :--- | :--- |
+| **Cambiar nombre o iconos de la App Móvil (PWA)** | `manifest.json`, `assets/pwa/icon-192.png` y `assets/pwa/icon-512.png` |
+| **Ajustar mapeo de campos o estados desde Odoo 17** | `src/OdooConnector.php` (`mapPrState`, `mapPoState`, `syncFromOdoo`) |
+| **Modificar reglas de exclusión de análisis o limpieza ERP** | `src/DataProcessor.php` (`applyStatusRulesToCache`, `isLegacyDoneWithoutSap`) |
+| **Agregar nuevos estatus o ajustar Caja Chica histórica** | `src/StatusConfig.php` (`PR_OPTIONS`, `PO_OPTIONS`) y `views/admin_users.php` |
+| **Ajustar validación o límite de caracteres de notas** | `src/SolNotesManager.php` (`MAX_LENGTH`, `saveNote`) |
+| **Cambiar lógica de aislamiento de datos para Compradores** | `src/DataProcessor.php` (`scopePayloadForUser`) y `src/Auth.php` |
+| **Ajustar diseño del encabezado compacto o barra de filtros** | `views/header.php` y `assets/js/app.js` |
+| **Modificar KPIs, gráficas o tablas del Ciclo SLA** | `views/tab_cycle.php` y `assets/js/module_cycle.js` |
+| **Modificar KPIs o rastreador de precios de Gasto y Productos** | `views/tab_spend.php` y `assets/js/module_spend.js` |
+| **Modificar vista del Portal 360° de Proveedores** | `views/tab_supplier.php` y `assets/js/module_supplier.js` |
+| **Ajustar modales de auditoría, notas inline o línea de tiempo** | `views/modals.php` y `assets/js/modals.js` |
+| **Personalizar formato de exportación Excel o PDF** | `assets/js/export.js` |
+
+---
+
+## 7. Despliegue en 20i (GitHub)
+
+1. Realizar cambios en el módulo correspondiente (`src/`, `views/`, `assets/` o raíz).
+2. Hacer `git commit` y `git push` hacia la branch activa configurada en **20i Git Version Control**.
+3. Ejecutar **Deploy / Pull** desde StackCP en 20i. El versionado automático `$assetVer` en `index.php` invalida la caché de CSS/JS en los navegadores de todos los usuarios al recargar.
+4. Configurar en **StackCP → Scheduled Tasks** la ejecución periódica de `/usr/bin/php /ruta/al/sitio/cron_sync.php` cada 30 minutos para sincronización automática con Odoo 17.
+
+---
+
+## 8. Autoría
+
+* **Diseño, Arquitectura Funcional, Reglas de Negocio y Desarrollo:** **Elder Juan Velásquez Vela** (Gerente de Supply Chain · Grupo Cresta).
+* **Soporte de Desarrollo Web:** [mksbox.com](https://mksbox.com).
+
+## 9. Persistencia D1.17 y estado de validación
+
+Odoo es la única fuente de alimentación. No existe interfaz de importación manual. SheetJS y jsPDF se conservan para exportaciones.
+
+CacheWriter publica los cuatro JSON de sincronización en data/odoo_generations/<id>/ y actualiza atómicamente data/odoo_generation.json. Se conservan la generación activa y la anterior; la limpieza puede diferirse mientras existan lectores. CacheRepository protege las lecturas. Los JSON heredados de la raíz solo sirven para compatibilidad inicial cuando no existe manifiesto. Las notas, reglas de estados y usuarios permanecen independientes. El cron y las credenciales son privados y no deben incorporarse al repositorio.
+
+Validación en devs.mksbox.com: arranque, tres sincronizaciones manuales, rotación, marcador incremental y comparación visual del módulo Ciclo SLA confirmados. Los demás módulos y exportaciones se aceptaron como supuesto por el responsable, sin pruebas exhaustivas registradas. Pendientes: regresión posterior al saneamiento, comprobación HTTP efectiva, cron y ensayo de reversión. Ver docs/rollback-cache.md. No se autoriza despliegue productivo por esta documentación.
+
+
+## D2.0 — Portal modular y estabilización
+
+El inicio de sesión conduce al portal de aplicaciones. Las rutas cycle, spend, supplier y config tienen autorización por módulo; Manager conserva acceso completo. Los compradores existentes conservan los tres módulos analíticos salvo asignación explícita. La búsqueda documental es transversal y respeta el alcance de datos del usuario. Los filtros se conservan por aplicación durante la sesión.
+
+Los informes PDF usan compresión, ajuste proporcional de imágenes, tablas con encabezados repetidos y normalización de símbolos incompatibles con Helvetica. Excel incorpora autofiltros, formatos numéricos, fechas ISO convertidas a fechas nativas y una hoja adicional de órdenes en Proveedores 360°. SheetJS Community no garantiza estilos avanzados de celda; no se añade una dependencia nueva. El objetivo de 2 MB por PDF requiere medición real.
+
+Validación: los escenarios iniciales de carga, búsqueda, filtros y sincronización manual fueron confirmados en staging antes de estas correcciones. El responsable confirmó navegación y exportaciones de los bloques 2–5 sobre 402438f. Permisos individuales aceptados por decisión del responsable, no certificados mediante pruebas exhaustivas. Cron automático pendiente; auditoría de las tres duplicidades observadas concluida sin anomalías. No desplegar a producción hasta cerrar la validación. Reversión: desplegar el commit previo de D2.0 conservando los archivos privados y datos del servidor.
+
+### Encabezado corporativo compartido
+El portal y las cuatro aplicaciones reutilizan `views/components/corporate_header.php`: azul corporativo, línea roja, identidad y menú de cuenta. Las aplicaciones añaden un segundo nivel neutro con título, búsqueda global, estado de Odoo y filtros propios. El responsable confirmó el funcionamiento de los bloques 2–5, incluidas las exportaciones, en staging sobre 402438f; el peso exacto de los PDF no se ha documentado. La homologación sobre 21b97ad fue confirmada por el responsable y su CI terminó satisfactoriamente.
+
+### Validación de integridad y cierre (2026-12-03)
+Se contrastaron CYE002, P14657 y P14655 con Odoo: seis líneas legítimas por documento, 600 unidades por línea. P14655 está cancelada y tiene precio cero. La revisión estática confirma que los indicadores de gasto firme y proveedores utilizan is_firm y que getFirmOcLines excluye registros no firmes. No se aplicó deduplicación ni se alteraron fórmulas. Alcance limitado a los casos observados, no auditoría histórica exhaustiva. El cron de staging fue configurado el 3 de diciembre; ejecución automática aún pendiente de evidencia. Ver docs/staging-d20.md. No se autoriza producción.
+
+### Saneamiento y preparación de entrega — 2026-12-03
+El árbol D2.0 en 29b01513 excluye data/DB.xlsx y data/auth.config.php; conserva data/.gitkeep y data/.htaccess. CI satisfactoria. Mantener la firma histórica de DataProcessor y preservar users.json y configuración privada del servidor mediante respaldo antes de desplegar. La eliminación no sanea el historial Git; rotar credenciales expuestas vigentes. El responsable confirmó ejecución manual desde Scheduled Tasks de 20i a las 08:59, con actualización correcta; tarea activa, ejecución automática aún pendiente de confirmación. Esta entrega es candidata, no liberación productiva. No se fusiona main.
+
+## Política de ramas y liberación
+Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de autorización expresa de liberación; cron automático confirmado por el responsable.
+
+### Portal compacto responsivo
+Cuadrícula de tres columnas desde 1024 px, dos entre 640 y 1023 px y una por debajo de 640 px. Ancho máximo 1400 px, títulos de tarjetas 16 px, descripción 13 px e iconos 36 px. Cambio exclusivamente visual en portal.css; pendiente comprobación visual en staging.
+
+### Rechazo por autorizador
+Indicador independiente de exclusiones SLA: rechazadas / (aprobadas + rechazadas), mínimo cinco decisiones por autorizador asignado, solicitudes únicas, filtros existentes y Caja Chica. Fecha de aprobación preservada permite contar decisiones aunque estén excluidas del SLA. Sin cambios de Odoo ni de fórmulas existentes. Incluido en PDF. Cron automático confirmado por el responsable; portal compacto validado en escritorio. Pendiente validación real del nuevo indicador y exportación.
+
+### Comparación de rechazos PR y OC
+Dos filas de dos gráficos. OC cancelada por estado real (no exclusión configurable) se considera rechazo por regla autorizada; ambos autorizadores asignados, deduplicación por OC y persona. Aprobadas con fecha y estado final, mínimo cinco decisiones; porcentaje general por OC única con autorizador. Proyección mínima de datos con alcance de comprador. Requiere reconstrucción histórica de caché para autorizador 2; se advierte cobertura parcial. Rankings de tiempos intactos. Pendiente validación staging y PDF.
+
+### Trazabilidad de decisiones (D2.0)
+Sustituye la atribución por estado/asignación de los dos rankings de rechazo. Consulta por lotes de chatter y metadatos state; identifica autor por partner y usuario. Solicitudes por ID asignado, OC por coincidencia exacta normalizada del nombre asignado. Cancelación por tercero no cuenta como rechazo; conserva aprobación previa. Última decisión verificable por documento y usuario; porcentaje general por decisiones individuales, no por OC única. Historial faltante o ambiguo se marca parcial, sin inferir rechazos. Requiere reconstrucción histórica; rendimiento y cobertura pendientes de staging. No altera indicadores SLA/gasto.
+
+### Corrección de autorización asignada
+El campo purchase.order.assigned_to identifica nivel 1 por ID; nivel 2 se configura por Manager en Reglas de autorización, ID validado contra Odoo. No se fija identidad corporativa en Git. Guardar conserva fechas y reinicia watermark. Sin configuración, cancelaciones no atribuibles se marcan indeterminadas. P17026 confirmó autorizador_2 vacío al rechazar; P17030 y TM1761 son controles adicionales. Pruebas sintéticas de ocho escenarios y configuración ausente añadidas a CI. Pendiente configurar ID en staging y reconstruir histórico. La regla actual se aplica a toda la ventana; cambios históricos de responsables requieren revisión antes de modificarla.
+
+### Consulta de rechazos por autorizador
+Las barras y enlaces de cantidad abren el modal de auditoría existente con los documentos exactos del numerador, sin recalcular ni aplicar exclusiones SLA adicionales. Búsqueda, detalle habitual y Excel reutilizados; sin cambios de sincronización ni de fórmulas. Se añade fecha de creación a la proyección OC ya limitada por permisos. Pruebas de correspondencia numerador/listado añadidas; validación visual y funcional pendiente. Configuración nivel 2 y reconstrucción histórica confirmadas en staging; cobertura parcial aún pendiente de análisis.
+
+### Auditoría de excepciones de trazabilidad
+Se conserva la clasificación y los denominadores vigentes. Los eventos indeterminados incluyen motivo, autor observado, asignación actual, fecha y transición; aprobaciones por tercero se distinguen de autor desconocido o asignación ausente. El botón de excepciones cuenta documentos únicos y abre filas por incidencia con búsqueda, detalle y Excel. No interpreta justificaciones ni certifica incumplimiento. Caché anterior compatible con aviso de reconstrucción. Borradores con historial vacío no generan incidencia; ausencia de historial en caché no prueba ausencia de decisiones y sigue marcada. Requiere reconstrucción histórica mediante guardar regla vigente y sincronizar. Validación staging de consulta de rechazos confirmada por usuario; excepciones pendientes de validación. P17127 es control real de aprobación extraordinaria documentada.
+
+### Presentación de excepciones
+Nombre del nivel 2 obtenido de la regla validada en Odoo, nivel 1 conserva asignación del documento. Modal y Excel incluyen nivel; ausencia de historial no presupone nivel. Barras muestran solo porcentaje, cantidades consultables debajo. Sin cambios de clasificación. Staging confirmó P17127 y cinco rechazos de nivel 2; reconstrucción del detalle y validación de esta presentación pendientes.
+
+### Historial documental bajo demanda (backend)
+Endpoint POST document_history con CSRF y autorización documental existente; exige metadatos autorizados y resolución única en Odoo. Lectura paginada por ID descendente, texto plano, fechas Guatemala y conteo de adjuntos sin descargar archivos. No escribe caché. Frontend, adjuntos y validación real pendientes. Las pruebas sintéticas no certifican acceso real ni cifras.
+
+### Historial documental: interfaz
+Botón compartido en ficha PR/OC, consulta POST explícita, paginación manual, texto mediante textContent, cancelación y limpieza al cerrar historial/ficha, cambiar documento o salir de página. No persiste ni exporta chatter. Adjuntos solo conteo hasta etapa de soportes. CI backend confirmado por usuario; interfaz y acceso real pendientes de pruebas.
+
+### Soportes del chatter bajo demanda
+POST document_attachment protegido por CSRF y ámbito documental. Verifica relación mensaje-documento y adjunto-documento antes de leer binario. Solo PNG/JPEG/GIF/WebP/PDF hasta 5 MiB, verifica MIME real, no URLs externas ni descargas automáticas. Un soporte visible a la vez, Blob temporal revocado al cerrar o cambiar consulta. PDF aislado en iframe sandbox, compatibilidad depende del navegador. Archivos vinculados indirectamente o formatos distintos no se abren. CI de interfaz confirmado por usuario; pruebas nuevas y staging pendientes.
+
+### Exclusiones intercompany: núcleo (etapa 1)
+Servicio de proyección analítica reversible por nombre exacto de proveedor, con reconstrucción de fechas de PR mixtas a partir de OC restantes. Opt-in interno aún no activado en rutas; configuración administrativa, líneas, selector y validación integral pendientes. Las fechas de caché tienen precisión de minutos; no se modifica Odoo ni la caché original.
+
+### Exclusiones intercompany: configuración (etapa 2)
+Pestaña Manager con catálogo de proveedores de caché y exclusiones previas, búsqueda local, casillas de inclusión y guardado POST con CSRF. Configuración privada JSON, escritura atómica, validación de nombres y nuevos proveedores incluidos por defecto. Activación analítica y pruebas de staging pendientes; no desplegar todavía.
+
+### Exclusiones intercompany: integración analítica (etapa 3)
+Activación en carga de ciclo, gasto y proveedores antes de RBAC; endpoint firm_lines aplica la misma proyección. Búsqueda, detalle, notas y chatter mantienen universo documental original. PR mixtas recalculadas con fechas de caché y caja chica de OC restantes. Pruebas reales y selector pendientes. No se altera la sincronización.
+
+### Proveedores 360°: selector con búsqueda en vivo
+Selector accesible con búsqueda parcial sin distinción de acentos ni mayúsculas, teclado, retorno a Todos y select nativo como fuente de estado. Conserva restauración de filtros y navegación por proveedor elegible. Pruebas unitarias de coincidencias incorporadas; interacción real pendiente de staging.
+
+### Filtros analíticos con búsqueda compartida
+Controlador único para sociedad, comprador, solicitante y proveedor en los módulos aplicables. Selectores nativos conservan IDs, eventos, opciones y valores; fechas y moneda sin cambios. Lista flotante fuera del contenedor desplazable del encabezado. Sin dependencias nuevas. Validación preliminar intercompany en staging y exportaciones confirmadas por usuario; comparación cuantitativa SLA omitida por autorización. Validación visual y funcional del nuevo controlador pendiente.
+
+### 2026-12-04 — Ajuste visual 2.0 (D2.0)
+Etiquetas de productos en gráficas Top 10 de Gasto y Proveedores 360° y título de evolución de precio sin prefijo de código entre corchetes. Formateador compartido, truncamiento posterior; categorías originales y tooltip completo conservados, sin alterar agrupación, selectores, modales ni datos. Pruebas unitarias añadidas; validación visual y PDF pendientes. Rama 2.0 permanece en la base liberada f4b6263 hasta autorización de promoción.
+
+### Ajuste de robustez de etiquetas
+Se limpia el prefijo antes de entregar categorías a ApexCharts, evitando depender del orden interno de truncamiento/formateo. Se admiten códigos con espacios internos y separación opcional o invisible. Los tooltips recuperan el nombre original por índice; las agrupaciones y datos originales permanecen intactos. La causa exacta del caso observado no está confirmada sin la cadena original de Odoo. Validación visual pendiente.
+
+### Prefijos múltiples en etiquetas gráficas
+Staging confirmó mediante tooltip que el caso residual contiene dos códigos iniciales consecutivos: se eliminan todos los bloques iniciales entre corchetes, conservando corchetes internos y la descripción original en tooltip y datos. Cinco casos adicionales de regresión. Validación visual pendiente; producción intacta.
+
+### Inteligencia de precios — etapa de datos (D2.0)
+Contrato aditivo de líneas OC: product_id, product_name, uom_id, uom_name y subtotal neto original de Odoo. Se conservan descripción de línea, cantidad, precio unitario e importe total históricos. Metadatos ausentes se proyectan como null, incluso líneas sintéticas sin detalle; no se infieren identidad, unidad ni subtotal. La futura comparación excluirá datos incompletos y separará unidades y monedas. Requiere sincronización completa de la ventana histórica para rellenar caché anterior. Sin cambios de cron, permisos ni indicadores. Pruebas unitarias incorporadas; validación Odoo real pendiente.
+
+### Inteligencia de precios — núcleo analítico (D2.0)
+Servicio JavaScript independiente para catálogo por ID, selección, proyección de importes de línea por OC firme y comparación neta ponderada por proveedor, producto, moneda y unidad. Excluye líneas no comparables y conserva conteo de OC únicas y precios mensuales. Pruebas sintéticas añadidas a CI. Aún no conectado a la interfaz ni exportaciones; no cambia comportamiento visible. Validación funcional pendiente.
+
+### Inteligencia de precios — integración visual (D2.0)
+Filtro buscable por ID en Gasto, catálogo de líneas firmes autorizadas, proyección por OC y comparación neta por unidad. Indicadores RFQ y cancelación no disponibles al seleccionar producto. Comparativo con barras, evolución mensual, tabla y Excel independiente. PDF integral, persistencia del producto y auditoría específica de proveedor pendientes; no desplegar hasta completar. Validación visual pendiente.
+
+### Inteligencia de precios — cierre de integración (D2.0)
+Persistencia de producto por usuario y módulo, auditoría de OC comparables con detalle y Excel, PDF con gráficas y tablas específicas del producto sin gráficas históricas generales. Pendiente CI y validación funcional en devs. Sin cambios de producción.
+
+### Refinamiento visual de inteligencia de precios (D2.0)
+Indicadores generales primero, tarjetas comparativas corporativas, gráficas responsive, etiquetas monetarias a dos decimales, eje mensual de doce meses con valores ausentes nulos, identificación del producto y modal de auditoría corporativo con modo oscuro. RFQ no auditable en modo producto. Sin cambios en fórmulas ni integración. Pendiente CI y regresión visual.
+
+### Corrección de búsqueda global y detalle móvil (D2.0)
+El portal omitía document_history.js, dependencia requerida por openDocumentDetail antes de mostrar el modal. Se incorpora en el mismo orden que los módulos, se unifica la pulsación documental mediante delegación de eventos y se conservan resultados detrás del detalle, incluso en coincidencias exactas. Modal de búsqueda ampliado, columnas fijas y referencias multilínea; detalle con área vertical desplazable. Sin cambios de API, permisos ni indicadores. GitHub Actions #50 y siete de siete pruebas de regresión confirmadas por el responsable en devs: distribución en escritorio, apertura de OC en navegador móvil y PWA, búsqueda exacta P17623, solicitud IO1591, conservación de resultados, historial y Excel. Pendiente promoción autorizada y validación productiva.
+
+### Ajuste final de proporciones del buscador (D2.0)
+Actions #51 confirmado por el responsable. Redistribución exclusivamente visual de las nueve columnas: 4/14/8/20/6/10/10/10/18%, total 100%. Mayor espacio para proveedor; se conserva ancho del modal y comportamiento documental. Actions #52 aprobado por el responsable y comprobación visual en devs confirmada mediante captura: nueve columnas visibles, referencias legibles y proveedor completo en el caso probado. Promoción a 2.0 autorizada; pendiente comprobación del CI documental y despliegue productivo. No requiere sincronización histórica.
+
+### D3.0: actualización relacional incremental (en desarrollo)
+La carga inicial conserva los cuatro modelos de compras. Las siguientes sincronizaciones consultan manifiestos de ID y write_date de la ventana vigente y descargan campos completos únicamente para registros nuevos o modificados. La ausencia en el manifiesto elimina el registro de la cobertura visible, sin implicar necesariamente eliminación en Odoo. La generación se publica mediante la transacción existente. Los manifiestos todavía recorren la ventana completa; su coste y la coherencia de campos calculados que no actualizan write_date requieren validación real. No se habilitan módulos nuevos en esta etapa.

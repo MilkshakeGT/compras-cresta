@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-if (in_array($_GET['action'] ?? null,['report_query','report_options'],true)) {
+if (in_array($_GET['action'] ?? null,['report_query','report_options','report_export','report_designs'],true)) {
     require_once __DIR__ . '/src/Services/Reports/ReportResponseGuard.php';
     ReportResponseGuard::register();
     ini_set('display_errors','0');
@@ -38,12 +38,25 @@ if ($action !== '') {
         exit;
     }
     try {
-        if (in_array($action,['report_query','report_options'],true)) {
+        if (in_array($action,['report_query','report_options','report_export','report_designs'],true)) {
             require_once __DIR__ . '/src/Services/Reports/ReportController.php';
             if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
             $body = file_get_contents('php://input', false, null, 0, 65537);
-            [$status, $result] = ReportController::preview($currentUser, $body, static fn() =>
-                (new CacheRepository(__DIR__.'/data/cache.json', __DIR__.'/data/details_cache.json'))->readRelational(), $action==='report_options');
+            if ($action==='report_designs') {
+                require_once __DIR__.'/src/Services/Reports/ReportDesignStore.php';
+                try {
+                    if (!is_string($body)||strlen($body)>65536) throw new InvalidArgumentException();
+                    $input=json_decode($body,true,32,JSON_THROW_ON_ERROR);
+                    if (!is_array($input)||array_is_list($input)) throw new InvalidArgumentException();
+                    $result=['ok'=>true,'result'=>(new ReportDesignStore(__DIR__.'/data'))->handle($currentUser,$input)];
+                    $status=200;
+                } catch (InvalidArgumentException|JsonException $e) {
+                    $status=400;$result=['ok'=>false,'error'=>'Diseño o solicitud inválidos.'];
+                }
+            } else {
+                $repository=new CacheRepository(__DIR__.'/data/cache.json', __DIR__.'/data/details_cache.json');
+                [$status,$result]=ReportController::preview($currentUser,$body,fn()=>$repository->readRelational(),$action==='report_options',fn()=>$repository->readMain(),$action==='report_export');
+            }
             http_response_code($status);
             echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
             exit;

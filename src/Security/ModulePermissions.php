@@ -23,7 +23,7 @@ final class ModulePermissions
             return [];
         }
         return array_values(array_filter(
-            ModuleRegistry::ANALYTICAL,
+            ModuleRegistry::BUYER_ASSIGNABLE,
             static fn(string $module): bool => in_array($module, $user['modules'], true)
         ));
     }

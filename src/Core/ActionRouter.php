@@ -10,6 +10,8 @@ final class ActionRouter
         'search' => ['GET', null],
         'report_query' => ['POST', 'reports'],
         'report_options' => ['POST', 'reports'],
+        'report_export' => ['POST', 'reports'],
+        'report_designs' => ['POST', 'reports'],
         'detail' => ['GET', null],
         'document_history' => ['POST', null],
         'document_attachment' => ['POST', null],

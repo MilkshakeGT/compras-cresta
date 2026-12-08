@@ -50,7 +50,7 @@
             join.disabled=i===0;if(i===0)join.value='and';
         });
     }
-    function addFilter(){
+    function addFilter(saved=null,hints=[]){
         const list=el('reportFilters');if(list.children.length>=20)return;
         const row=node('div',undefined,'grid grid-cols-1 sm:grid-cols-[70px_1fr_145px_2fr_auto] gap-2 items-start report-filter border-b border-slate-200 dark:border-gray-700 pb-2');
         const join=select([['and','Y'],['or','O']],'Conector lógico');join.classList.add('report-join');
@@ -59,6 +59,7 @@
         const valueBox=node('div',undefined,'min-w-0');
         let values=new Map(), pending=null, epoch=0, timer=null, input=null;
         const stop=()=>{epoch++;pending?.abort();clearTimeout(timer);};
+        row.readLabels=()=>[...values.values()];
         row.readFilter=()=>{
             const item={join:join.value,field:field.value,op:op.value};
             if(op.value==='is_null')return item;
@@ -96,6 +97,10 @@
                     }
                 }
                 let available=[];
+                if(saved && saved.op===op.value && Array.isArray(saved.value)) {
+                    for(const v of saved.value){const hint=hints.find(x=>x&&x.value===v&&typeof x.label==='string');values.set(JSON.stringify(v),{value:v,label:hint?.label??String(v)});}
+                    showSelected();
+                }
                 function drawChoices(){
                     choices.replaceChildren();
                     for(const entry of available){
@@ -131,6 +136,8 @@
             input.setAttribute('aria-label','Valor de filtro');
             input.type=type==='number'?'number':type==='datetime'?'datetime-local':'text';
             input.step=type==='datetime'?'1':'any';input.placeholder=type==='datetime'?'Fecha y hora de Guatemala':'Valor';
+            if(saved&&saved.op===op.value&&saved.value!==undefined)input.value=String(saved.value).replace(' ','T');
+            if(saved&&type!=='datetime'&&saved.op===op.value)input.value=String(saved.value??'');
             input.addEventListener('input',invalidate);valueBox.append(input);
         }
         function update(){
@@ -143,15 +150,17 @@
             updateValue();
         }
         join.addEventListener('change',invalidate);field.addEventListener('change',update);op.addEventListener('change',updateValue);
-        row.append(join,field,op,valueBox,button('Quitar',()=>{stop();row.remove();refreshJoins();invalidate();}));list.append(row);refreshJoins();update();
+        row.append(join,field,op,valueBox,button('Quitar',()=>{stop();row.remove();refreshJoins();invalidate();}));list.append(row);
+        if(saved){field.value=saved.field;join.value=saved.join||'and';}
+        refreshJoins();update();if(saved){op.value=saved.op;updateValue();saved=null;}
     }
-    function addSort(){
+    function addSort(saved=null){
         const list=el('reportSort');if(list.children.length>=5)return;
         const row=node('div',undefined,'grid grid-cols-1 sm:grid-cols-3 gap-2');
         const field=select(fieldOptions(),'Campo de orden');
         const direction=select([['asc','Ascendente'],['desc','Descendente']],'Dirección');
         field.addEventListener('change',invalidate);direction.addEventListener('change',invalidate);
-        row.append(field,direction,button('Quitar',()=>{row.remove();invalidate();}));list.append(row);invalidate();
+        row.append(field,direction,button('Quitar',()=>{row.remove();invalidate();}));list.append(row);if(saved){field.value=saved.field;direction.value=saved.direction;}invalidate();
     }
     function build(){
         if(!selected.length)throw Error('Selecciona al menos una columna.');
@@ -189,6 +198,60 @@
             invalidate();el('reportStatus').textContent=e.message||'No fue posible consultar.';
         }
     }
+    async function api(action,body){
+        const response=await fetch('?action='+action,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify(body),cache:'no-store',credentials:'same-origin'});
+        const data=await response.json();if(!response.ok||!data?.ok)throw Error(data?.error||'Operación no disponible.');return data.result;
+    }
+    let designs=[];
+    function drawDesigns(items,id=''){
+        designs=items;const s=el('reportDesign');s.replaceChildren();
+        const first=node('option','Nuevo diseño');first.value='';s.append(first);
+        for(const item of items){const o=node('option',item.name);o.value=item.id;s.append(o);}
+        s.value=id;
+    }
+    async function designAction(op){
+        const status=el('reportDesignStatus'),id=el('reportDesign').value;
+        const buttons=['reportLoadDesign','reportSaveDesign','reportDeleteDesign'].map(el);
+        buttons.forEach(b=>b.disabled=true);
+        try{
+            if(op==='load'){
+                const item=designs.find(x=>x.id===id);if(!item)throw Error('Selecciona un diseño.');
+                const q=item.query;model.value=q.model;reset();selected=[...q.fields];renderFields();
+                (q.filters||[]).forEach((filter,i)=>addFilter(filter,item.labels?.[i]||[]));
+                (q.sort||[]).forEach(addSort);el('reportDesignName').value=item.name;status.textContent='Diseño cargado.';return;
+            }
+            if(op==='delete'&&(!id||!window.confirm('¿Eliminar este diseño?')))return;
+            const body={op};
+            if(id&&op!=='list')body.id=id;
+            if(op==='save'){body.name=el('reportDesignName').value;body.query=build();body.labels=[...el('reportFilters').children].map(row=>row.readLabels());}
+            const data=await api('report_designs',body);drawDesigns(data.items,op==='save'?data.id:'');
+            if(op==='delete')el('reportDesignName').value='';
+            status.textContent=op==='save'?'Diseño guardado.':op==='delete'?'Diseño eliminado.':'';
+        }catch(e){status.textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);}
+    }
+    el('reportDesign').addEventListener('change',()=>{el('reportDesignName').value=designs.find(x=>x.id===el('reportDesign').value)?.name||'';});
+    el('reportLoadDesign').addEventListener('click',()=>designAction('load'));
+    el('reportSaveDesign').addEventListener('click',()=>designAction('save'));
+    el('reportDeleteDesign').addEventListener('click',()=>designAction('delete'));
+    el('reportExport').addEventListener('click',async()=>{
+        const b=el('reportExport');b.disabled=true;
+        try{
+            const query=build();el('reportStatus').textContent='Preparando Excel…';
+            const r=await api('report_export',query);
+            if(r.rows.length!==r.total)throw Error('Exportación incompleta.');
+            if(typeof XLSX==='undefined')throw Error('Biblioteca Excel no disponible.');
+            if(r.total>1048575)throw Error('El resultado supera el límite de filas de Excel.');
+            const data=[r.fields.map(label),...r.rows.map(row=>r.fields.map(f=>{
+                const v=row.cells[f];if(v===null)return null;if(typeof v==='number')return v;
+                const map=valueLabels[query.model]?.[f];
+                return typeof v==='object'?v.label:map?(map[v]??('Estado o tipo sin traducción ('+v+')')):String(v);
+            }))];
+            const sheet=XLSX.utils.aoa_to_sheet(data);
+            const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,'Reporte');
+            XLSX.writeFile(book,'Reporte-Cresta.xlsx');el('reportStatus').textContent='Excel generado: '+r.total+' registros.';
+        }catch(e){el('reportStatus').textContent=e.message;}finally{b.disabled=false;}
+    });
+    designAction('list');
     model.addEventListener('change',reset);el('reportReset').addEventListener('click',reset);
     el('reportFieldSearch').addEventListener('input',renderFields);
     el('reportAddFilter').addEventListener('click',addFilter);el('reportAddSort').addEventListener('click',addSort);

@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 7: exportación, diseños y permisos
+
+Action #60 y 7/7 pruebas de zona horaria confirmadas. Exportación XLSX con SheetJS existente, consulta completa en una generación, columnas ordenadas, fechas Guatemala y estados traducidos. La respuesta completa se materializa en PHP y navegador: volumen real pendiente de prueba; no se truncan resultados silenciosamente. Diseños privados por nombre de usuario, máximo 50, persistencia JSON atómica y bloqueo independiente bajo data; no guarda resultados. Permiso reports explícito para compradores, no asignado por defecto. Alcance conservador mediante referencias documentales únicas y atribución comprador de caché principal de la misma generación; documentos sin atribución o ambiguos se excluyen, líneas heredan permiso del padre, relaciones fuera del alcance se muestran nulas. No cambia autenticación ni cron. Validación CI, despliegue, reconciliación real y fuentes ZIP pendientes. Producción intacta.
+
 ## D3.0 — Etapa 6: fechas del constructor en Guatemala
 
 Action #59 y 15/15 pruebas funcionales de filtros confirmadas por el responsable. Ajuste previo a etapa 7: el controlador fija America/Guatemala para resultados, opciones, cobertura y filtros de fecha, incluidos campos relacionados y selección múltiple. El motor conserva UTC como contrato interno por defecto; convierte filtros locales a UTC antes de comparar y proyecta fechas locales solo en la respuesta. No depende de la zona del navegador. La caché original y sincronización no cambian. Pruebas añadidas de cruces de día/año, igualdad, exclusión, comparación, relaciones y opciones. Validación CI y Devs de este ajuste pendiente; conciliación cuantitativa y fuentes ZIP pendientes. Producción intacta.

@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/QueryFieldCatalog.php';
 require_once __DIR__ . '/ReportValueLabels.php';
 require_once __DIR__ . '/ReportDateTime.php';
+require_once __DIR__ . '/ReportScope.php';
 
 /** Manager-only query service. No arbitrary expressions or writes. */
 final class ReportQuery
@@ -12,11 +13,12 @@ final class ReportQuery
     private array $coverage;
     private const MAX_ROWS = 10000;
 
-    public function __construct(array $snapshot, array $user)
+    public function __construct(array $snapshot, array $user, ?array $main=null)
     {
-        if (($user['role'] ?? null)!=='manager' || (array_key_exists('active',$user) && !$user['active'])) {
+        if (!ModulePermissions::allows($user,'reports') || (($user['role']??null)!=='manager' && $main===null)) {
             throw new DomainException('Consulta interna restringida a Manager.');
         }
+        if (($user['role']??null)!=='manager') $snapshot=ReportScope::apply($snapshot,$main,$user);
         $this->resolver=RelationalSnapshot::validate($snapshot);
         if (!empty($snapshot['coverage']['stale'])) throw new RuntimeException('Cobertura pendiente de sincronización.');
         $this->models=$snapshot['models'];
@@ -24,7 +26,7 @@ final class ReportQuery
     }
 
     /** AND has precedence over OR; legacy filters without connectors are ANDed. */
-    public function execute(array $query): array
+    public function execute(array $query, bool $all=false): array
     {
         $model=$query['model']??null;
         $fields=$query['fields']??null;
@@ -102,9 +104,9 @@ final class ReportQuery
                     ? ReportDateTime::toLocal($v) : $v;
             }
             return ['id'=>$r['id'],'cells'=>$cells];
-        },array_slice($matches,$offset,$limit));
-        return ['model'=>$model,'fields'=>$fields,'rows'=>$rows,'total'=>$total,'offset'=>$offset,'limit'=>$limit,
-            'has_more'=>$offset+count($rows)<$total,'unresolved_values'=>$missing,'timezone'=>$timezone,'coverage'=>ReportDateTime::coverage($this->coverage)];
+        },$all?$matches:array_slice($matches,$offset,$limit));
+        return ['model'=>$model,'fields'=>$fields,'rows'=>$rows,'total'=>$total,'offset'=>$all?0:$offset,'limit'=>$all?$total:$limit,
+            'has_more'=>!$all && $offset+count($rows)<$total,'unresolved_values'=>$missing,'timezone'=>$timezone,'coverage'=>ReportDateTime::coverage($this->coverage)];
     }
 
     /** Distinct values from the root universe, including related fields. Bounded response. */

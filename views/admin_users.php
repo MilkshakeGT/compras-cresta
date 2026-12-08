@@ -160,7 +160,7 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                         <fieldset id="ua_modules_wrapper" class="space-y-2 border rounded-lg p-3 dark:border-gray-700">
                             <legend class="font-bold">Aplicaciones autorizadas</legend>
                             <input type="hidden" name="modules_present" value="1">
-                            <?php foreach (ModuleRegistry::ANALYTICAL as $module): ?>
+                            <?php foreach (ModuleRegistry::BUYER_ASSIGNABLE as $module): ?>
                                 <label class="flex gap-2 items-center"><input type="checkbox" class="ua-module-chk" name="modules[]" value="<?= htmlspecialchars($module) ?>"> <?= htmlspecialchars(ModuleRegistry::all()[$module]) ?></label>
                             <?php endforeach; ?>
                             <p class="text-slate-500">El Manager tiene acceso permanente a todas las aplicaciones. Sin selección, el comprador solo conserva la búsqueda global.</p>

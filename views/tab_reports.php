@@ -11,6 +11,12 @@ foreach ($reportCatalog as $m=>$fields) foreach ($fields as $path=>$type) {
     <section class="rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
         <h2 class="text-lg font-bold text-cresta-navy dark:text-white">Diseña tu consulta</h2>
         <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">Una fila por documento o línea del modelo elegido. Datos originales de Odoo; no aplica exclusiones analíticas ni conversiones de moneda. Fechas y horas de Guatemala.</p>
+        <section class="mt-4 flex flex-wrap gap-2 items-end border-b pb-3">
+            <label class="flex-1 min-w-[180px]">Diseños guardados<select id="reportDesign" class="block w-full rounded border p-2 bg-white dark:bg-gray-800"><option value="">Nuevo diseño</option></select></label>
+            <label class="flex-1 min-w-[180px]">Nombre<input id="reportDesignName" maxlength="100" class="block w-full rounded border p-2 bg-white dark:bg-gray-800"></label>
+            <button type="button" id="reportLoadDesign" class="border rounded px-3 py-2">Cargar</button><button type="button" id="reportSaveDesign" class="border rounded px-3 py-2">Guardar</button><button type="button" id="reportDeleteDesign" class="border rounded px-3 py-2">Eliminar</button>
+            <p id="reportDesignStatus" role="status" class="w-full text-xs"></p>
+        </section>
         <form id="reportForm" class="space-y-4 mt-4">
             <label class="block font-bold">Modelo
                 <select id="reportModel" class="block w-full sm:w-72 mt-1 rounded border p-2 bg-white dark:bg-gray-800">
@@ -30,7 +36,7 @@ foreach ($reportCatalog as $m=>$fields) foreach ($fields as $path=>$type) {
         </form>
     </section>
     <section class="rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
-        <h2 class="text-lg font-bold">Vista previa</h2><p id="reportCoverage" class="text-xs mt-1"></p><p id="reportWarning" class="text-xs text-amber-700 dark:text-amber-300 mt-1"></p>
+        <div class="flex flex-wrap justify-between gap-2"><h2 class="text-lg font-bold">Vista previa</h2><button type="button" id="reportExport" class="bg-emerald-700 text-white rounded px-4 py-2 font-bold">Exportar Excel completo</button></div><p id="reportCoverage" class="text-xs mt-1"></p><p id="reportWarning" class="text-xs text-amber-700 dark:text-amber-300 mt-1"></p>
         <div class="overflow-auto mt-3 max-h-[65vh]"><table class="w-full text-xs text-left whitespace-nowrap"><thead id="reportHead" class="bg-slate-100 dark:bg-gray-800 sticky top-0"></thead><tbody id="reportBody"></tbody></table></div>
         <div class="flex flex-wrap items-center gap-3 mt-4"><button type="button" id="reportPrev" disabled class="border rounded px-3 py-1 disabled:opacity-40">Anterior</button><span id="reportPage">Sin consulta</span><button type="button" id="reportNext" disabled class="border rounded px-3 py-1 disabled:opacity-40">Siguiente</button></div>
     </section>

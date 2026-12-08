@@ -292,7 +292,7 @@ class Auth
 
         $hasModules = array_key_exists('modules', $input);
         $modules = $hasModules ? $input['modules'] : [];
-        if (!is_array($modules) || array_filter($modules, static fn($m) => !is_string($m) || !in_array($m, ModuleRegistry::ANALYTICAL, true))) {
+        if (!is_array($modules) || array_filter($modules, static fn($m) => !is_string($m) || !in_array($m, ModuleRegistry::BUYER_ASSIGNABLE, true))) {
             return ['ok' => false, 'message' => 'Módulos inválidos.'];
         }
         if ($role === 'buyer' && ($mode === 'create' || ($users[$username]['role'] ?? '') === 'manager') && !$hasModules) {

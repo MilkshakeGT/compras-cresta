@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../src/Core/ActionRouter.php';
 require_once __DIR__.'/../src/Services/Reports/ReportController.php';
 function check(bool $ok):void {if(!$ok)throw new RuntimeException('Report controller test failed');}
-session_start();$token=CsrfProtection::token();$manager=['role'=>'manager'];$buyer=['role'=>'buyer','modules'=>['reports','cycle']];
+session_start();$token=CsrfProtection::token();$manager=['role'=>'manager'];$buyer=['role'=>'buyer','modules'=>['cycle']];
 check(ActionRouter::authorize($manager,'report_query','POST',$token)===200);
 check(ActionRouter::authorize($manager,'report_query','POST',null)===403);
 check(ActionRouter::authorize($manager,'report_query','GET',$token)===405);

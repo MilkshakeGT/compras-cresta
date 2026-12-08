@@ -9,10 +9,12 @@ assert.match(view,/<colgroup>/);
 assert.match(js,/data-document-type="sol"/);
 assert.match(js,/data-document-type="oc"/);
 assert.match(js,/button\.dataset\.documentType, button\.dataset\.documentId/);
-assert.match(js,/exactSearchDocuments = exact;\s*renderGlobalSearchTable\(\);\s*if\(exact\[0\]\.type==='receipt'\)/);
+assert.match(js,/renderGlobalSearchTable\(\);\s*if\(exact\[0\]\.type==='receipt'\)/);
 assert.match(js,/await window\.ReceiptTraceUI\.search\(query\)/);
 assert.match(js,/receiptSearchTotal=rec\.total/);
 assert.match(js,/globalDocumentLinks/);
 assert.match(js,/globalDocumentPage/);
 assert.doesNotMatch(js,/whitespace-nowrap">\$\{docLinkHtml\}/);
 console.log('Global search contract: 8 assertions passed');
+
+assert.match(js,/rec\.linked_orders/);

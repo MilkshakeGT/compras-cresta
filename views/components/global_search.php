@@ -108,9 +108,9 @@
 
         <div class="overflow-auto min-h-0 flex-1 p-2 sm:p-3">
             <table class="w-full min-w-[1000px] table-fixed text-xs text-left border-collapse break-words">
-                <colgroup><col style="width:5%"><col style="width:10%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:14%"><col style="width:13%"><col style="width:10%"><col style="width:15%"></colgroup>
+                <colgroup><col style="width:6%"><col style="width:12%"><col style="width:12%"><col style="width:16%"><col style="width:13%"><col style="width:15%"><col style="width:10%"><col style="width:16%"></colgroup>
                 <thead class="bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-gray-200 sticky top-0 z-10"><tr>
-                <?php foreach(['Tipo','Solicitud PR','Orden OC','Recepción','Fecha documental','Comprador','Solicitante','Sociedad','Proveedor'] as $label): ?><th class="p-2"><?= htmlspecialchars($label) ?></th><?php endforeach; ?>
+                <?php foreach(['Tipo','Solicitud PR','Orden OC','Recepción','Fecha documental','Comprador','Sociedad','Proveedor'] as $label): ?><th class="p-2"><?= htmlspecialchars($label) ?></th><?php endforeach; ?>
                 </tr></thead>
                 <tbody id="gsTableBody" class="divide-y divide-slate-200 dark:divide-gray-800"></tbody>
             </table>

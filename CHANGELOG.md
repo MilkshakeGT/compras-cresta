@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 12: OC exacta presente en su categoría
+
+Evidencia Devs Action #80: P16472 figuraba en PR y dos recepciones, pero no como OC propia. El modo documental conserva búsqueda de relacionados aunque exista coincidencia exacta y añade cabecera autorizada aunque no tenga líneas. Para Manager, una OC exacta comprobada por ID en la proyección de recepciones se incorpora si falta en compras; no se usa fecha de recepción como fecha OC. Próxima sincronización incluye date_order Guatemala; proyección anterior deja fecha vacía. La fila de respaldo no garantiza detalle de compras fuera de cobertura; se conserva control de permisos y modal existente. Coincidencia exacta única abre detalle y conserva listado relacionado debajo. Sin cambios de cron ni indicadores. CI y Devs pendientes.
+
 ## D3.0 — Etapa 12: fecha uniforme y solicitante documental
 
 Tras validación visual de búsqueda por botas en Devs (37 documentos: 10 PR, 6 OC, 21 recepciones), se unifica presentación/exportación de fecha documental a YYYY-MM-DD sin alterar fecha/hora Guatemala de origen ni ordenamiento. Columna Solicitante en resultados y Excel. Recepciones recuperan requested_by de PR vinculada durante la misma consulta existente de atribución, sin consultas adicionales, agrupan solicitantes distintos por documento y permiten búsqueda por ese nombre. Sin PR o dato disponible queda vacío, sin inferir comprador como solicitante. Requiere próxima sincronización incremental para poblar la proyección compatible. Permisos, cron y fórmulas intactos. CI y Devs pendientes.

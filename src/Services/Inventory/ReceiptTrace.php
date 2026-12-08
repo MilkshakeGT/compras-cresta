@@ -39,10 +39,14 @@ final class ReceiptTrace
     }
 
     private static function documents(array $p,string $value): array {
-        $q=self::norm($value);$matched=[];$exact=[];$docs=[];
+        $q=self::norm($value);$matched=[];$exact=[];$docs=[];$linkedOrders=[];
         foreach($p['rows'] as $row){
             $id=$row['picking_id']??null;if(!$id)continue;
             $name=(string)($row['document']??'');
+            $oid=$row['order_id']??null;$oname=(string)($row['order']??'');
+            if($oid&&self::norm($oname)===$q){
+                $linkedOrders[$oid]=['doc_type'=>'oc','doc_id'=>$oname,'related_doc'=>$row['request']??'','fecha'=>$row['order_date']??'','comprador'=>$row['buyer']??'','solicitante'=>$row['requester']??'','sociedad'=>$row['society']??'','proveedor'=>$row['supplier']??'','receipt_source'=>true];
+            }
             if(self::norm($name)===$q)$exact[$id]=['id'=>(string)$id,'document'=>$name];
             $hay=self::norm(implode(' ',[$name,$row['order']??'',$row['request']??'',$row['product']??'',$row['supplier']??'',$row['buyer']??'',$row['society']??'',$row['requester']??'']));
             $ok=true;foreach(preg_split('/\s+/u',$q) as $token)if(!str_contains($hay,$token)){$ok=false;break;}
@@ -56,6 +60,6 @@ final class ReceiptTrace
             unset($d);
         }
         foreach($docs as &$d){foreach(['orders','requests','buyers','societies','suppliers','requesters'] as $k)$d[$k]=array_keys($d[$k]);$d['comprador']=implode(' / ',$d['buyers']);$d['sociedad']=implode(' / ',$d['societies']);$d['proveedor']=implode(' / ',$d['suppliers']);$d['solicitante']=implode(' / ',$d['requesters']);}unset($d);
-        return ['rows'=>array_values($docs),'total'=>count($docs),'exact'=>array_values($exact),'published_at_utc'=>$p['published_at_utc']??null];
+        return ['rows'=>array_values($docs),'total'=>count($docs),'linked_orders'=>array_values($linkedOrders),'exact'=>array_values($exact),'published_at_utc'=>$p['published_at_utc']??null];
     }
 }

@@ -511,7 +511,7 @@ class DataProcessor
             fn(?array $record): bool => $allowedLookup === null ||
                 ($record !== null && $this->isBuyerAllowed($allowedLookup, (string)($record['comprador'] ?? '')))
         );
-        if ($exact !== []) {
+        if ($exact !== [] && !$documents) {
             return ['query'=>$qTrim, 'total'=>0, 'results'=>[], 'exact_documents'=>$exact];
         }
         $allNotes = $this->notesMgr->getAllNotes();
@@ -640,10 +640,21 @@ class DataProcessor
             }
         }
 
+        if ($documents) {
+            $seen=[];
+            foreach($results as $row)$seen[$row['doc_type'].':'.$row['doc_id']]=true;
+            foreach($exact as $doc){
+                $type=$doc['type'];$id=$doc['id'];
+                if(isset($seen[$type.':'.$id]))continue;
+                $meta=($type==='oc'?$ocMetaMap[$id]??null:$solMetaMap[$id]??null)??[];
+                $results[]=['doc_type'=>$type,'doc_id'=>$id,'related_doc'=>$type==='oc'?($meta['solicitud']??''):($meta['oc_odoo']??''),'fecha'=>$meta['fecha']??'','comprador'=>$meta['comprador']??'','solicitante'=>$meta['solicitado_por']??'','sociedad'=>$meta['sociedad']??'','proveedor'=>$type==='oc'?($meta['proveedor']??''):''];
+            }
+        }
         return [
             'query'   => $qTrim,
             'total'   => count($results),
             'results' => $results,
+            'exact_documents'=>$documents?$exact:[],
         ];
     }
 

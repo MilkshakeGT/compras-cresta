@@ -421,13 +421,15 @@ async function openGlobalSearchModal(query) {
                 receiptSearchTotal=rec.total;
                 for(const d of rec.exact)exact.push({type:'receipt',id:d.id,document:d.document});
                 globalSearchResults.push(...rec.rows);
+                for(const order of (rec.linked_orders||[])){
+                    if(!globalSearchResults.some(r=>r.doc_type==='oc'&&String(r.doc_id).trim().toUpperCase()===String(order.doc_id).trim().toUpperCase()))globalSearchResults.push(order);
+                }
             }catch(e){receiptSearchWarning='Recepciones no disponibles en esta consulta.';}
         }
         if(version!==searchRequestVersion)return;
         for(const d of exact)if(d.type!=='receipt'&&!globalSearchResults.some(r=>r.doc_type===d.type&&r.doc_id===d.id))globalSearchResults.push({doc_type:d.type,doc_id:d.id});
         updateGlobalSearchTabButtons();
         if (exact.length === 1) {
-            exactSearchDocuments = exact;
             renderGlobalSearchTable();
             if(exact[0].type==='receipt')window.ReceiptTraceUI.open('picking',exact[0].id);
             else await openDocumentDetail(exact[0].type, exact[0].id);

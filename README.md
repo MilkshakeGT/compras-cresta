@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 12: detalle OC bajo demanda
+
+Evidencia Devs posterior a Action #82: búsqueda P16472 correcta, modal OC no encontrado; PR y recepciones operativos. Si el detalle habitual no encuentra OC, Manager puede recuperar cabecera exacta y líneas completas mediante API Odoo de solo lectura, sin modificar cachés ni cobertura analítica. Se verifica unicidad y vínculo por ID, importes y moneda reales; fecha Guatemala. Se reutiliza modal/exportación y sección de recepciones. Historial y edición de notas deshabilitados para respaldo directo hasta homologar su autorización; compradores conservan controles existentes. Prueba sintética añadida; CI y Devs pendientes. No requiere sincronización. Producción intacta.
+
 ## D3.0 — Etapa 12: restaurar alineación del buscador documental
 
 Captura Devs posterior a Action #81 confirma cuatro documentos para P16472 (1 PR, 1 OC, 2 recepciones), pero revela regresión de encabezado de ocho columnas frente a nueve celdas. Se restaura Solicitante y se genera colgroup y encabezado desde una sola definición de nueve columnas con anchos que suman 100%. Se añade prueba de contrato de estructura y orden. Corrección exclusivamente visual; sin cambios de lógica, datos, sincronización o permisos. CI y validación visual Devs pendientes.

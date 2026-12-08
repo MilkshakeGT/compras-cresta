@@ -110,15 +110,13 @@ if ($action !== '') {
                 exit;
             }
 
-            echo json_encode(
-                $processor->getDocumentDetail(
-                    $type,
-                    $id,
-                    $allowedBuyers,
-                    $currentUser
-                ),
-                JSON_UNESCAPED_UNICODE
-            );
+            $detail=$processor->getDocumentDetail($type,$id,$allowedBuyers,$currentUser);
+            if($type==='oc'&&$isManager&&empty($detail['found'])){
+                if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+                try{$detail=$odooConnector->getReceiptOrderDetail($id,$currentUser);}
+                catch(Throwable $e){error_log('OC on demand: '.get_class($e));$detail=['found'=>false,'error'=>'No fue posible recuperar la OC directamente de Odoo.'];}
+            }
+            echo json_encode($detail,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);
             exit;
         }
 

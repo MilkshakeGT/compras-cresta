@@ -1332,12 +1332,12 @@ async function openDocumentDetail(type, id) {
         if (version !== detailRequestVersion) return;
         if (!data.found) {
             subBadgeEl.textContent = 'No encontrado';
-            metaBox.innerHTML = `<div class="col-span-4 text-cresta-red font-semibold">No se encontraron líneas de detalle para "${escapeHtml(id)}" en los archivos sincronizados.</div>`;
+            metaBox.innerHTML = `<div class="col-span-4 text-cresta-red font-semibold">${escapeHtml(data.error || ('No se encontraron líneas de detalle para "'+id+'" en los archivos sincronizados.'))}</div>`;
             return;
         }
 
         activeDocDetail = data;
-        DocumentHistory.bind(type,data.id);
+        if(data.source!=='odoo_on_demand')DocumentHistory.bind(type,data.id);
         window.ReceiptTraceUI?.related(type,data.id);
 
         if (type === 'sol') {
@@ -1387,7 +1387,7 @@ async function openDocumentDetail(type, id) {
             const prov = d.proveedor || m.proveedor || 'Sin proveedor';
             const divisa = d.divisa || m.divisa || 'GTQ';
 
-            subBadgeEl.textContent = `${lines.length} línea(s) · Divisa ${divisa}`;
+            subBadgeEl.textContent = `${lines.length} línea(s) · Divisa ${divisa}`+(data.source==='odoo_on_demand'?' · Odoo directo':'');
             titleEl.textContent = `Orden de Compra ${data.id}`;
 
             metaBox.innerHTML = `

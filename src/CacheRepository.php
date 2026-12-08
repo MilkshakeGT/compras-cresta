@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/CacheWriter.php';
 require_once __DIR__ . '/Services/Reports/RelationalSnapshot.php';
+require_once __DIR__ . '/Services/Reports/ReportOwnerReader.php';
 
 class CacheReadException extends RuntimeException {}
 
@@ -29,16 +30,15 @@ final class CacheRepository
         ]);
     }
 
-    /** Compact projection; release large analytical arrays before loading relational data. */
+    /** Read only owner columns without materializing the analytical cache. */
     public function readReportOwners(): array
     {
-        $main=$this->readMain();
-        $result=[];
-        foreach (['records'=>'id','spend_records'=>'oc_odoo'] as $collection=>$key) {
-            $result[$collection]=[];
-            foreach ($main[$collection] as $row) $result[$collection][]=array_intersect_key($row,[$key=>true,'comprador'=>true]);
-        }
-        return $result;
+        $handle=$this->openSnapshotFile($this->mainPath);
+        try {
+            return (new ReportOwnerReader($handle))->read();
+        } catch (Throwable $e) {
+            throw new CacheReadException('Atribución de compradores no disponible.',0,$e);
+        } finally { fclose($handle); }
     }
 
     public function readDetails(): array
@@ -58,7 +58,7 @@ final class CacheRepository
         return $payload;
     }
 
-    private function read(string $path, array $schemas, array $required): array
+    private function openSnapshotFile(string $path)
     {
         try {
             $this->readerLock ??= CacheWriter::readerLock(dirname($this->mainPath));
@@ -71,14 +71,18 @@ final class CacheRepository
         if ($handle === false) {
             throw new CacheReadException('Datos de Odoo no disponibles. Solicita una sincronización de Odoo.');
         }
-        try {
-            if (!flock($handle, LOCK_SH)) {
-                throw new CacheReadException('No fue posible leer los datos de Odoo. Intenta nuevamente.');
-            }
-            $raw = stream_get_contents($handle);
-        } finally {
+        if (!flock($handle, LOCK_SH)) {
             fclose($handle);
+            throw new CacheReadException('No fue posible leer los datos de Odoo. Intenta nuevamente.');
         }
+        return $handle;
+    }
+
+    private function read(string $path, array $schemas, array $required): array
+    {
+        $handle=$this->openSnapshotFile($path);
+        try { $raw=stream_get_contents($handle); }
+        finally { fclose($handle); }
         $data = is_string($raw) ? json_decode($raw, true) : null;
         if (!is_array($data) || ($data['source'] ?? null) !== 'odoo_api'
             || !in_array($data['schema_v'] ?? null, $schemas, true)) {

@@ -35,12 +35,12 @@ final class ReceiptOrderDetail
         $a=ReceiptOrderAttribution::resolve($o,$pr);
         $lines=[];$last=0;
         do{
-            $batch=$read('purchase.order.line',[['order_id','=',$id],['id','>',$last]],['id','order_id','name','product_id','product_qty','price_unit','price_total','price_subtotal'],500);
+            $batch=$read('purchase.order.line',[['order_id','=',$id],['id','>',$last]],['id','order_id','name','product_id','product_qty','price_unit','price_total','price_subtotal','qty_received','product_uom'],500);
             foreach($batch as $l){
                 if(($l['order_id'][0]??null)!==$id||!is_int($l['id']??null)||$l['id']<=$last)throw new RuntimeException('Línea inválida.');
                 $last=$l['id'];
                 foreach(['product_qty','price_unit','price_total'] as $k)if(!is_numeric($l[$k]??null))throw new RuntimeException('Importe o cantidad no disponible.');
-                $lines[]=['producto'=>trim((string)($l['name']??''))?:self::label($l['product_id']??null),'cantidad'=>round((float)$l['product_qty'],4),'precio_unitario'=>round((float)$l['price_unit'],4),'total'=>round((float)$l['price_total'],2)];
+                $lines[]=['producto'=>trim((string)($l['name']??''))?:self::label($l['product_id']??null),'cantidad'=>round((float)$l['product_qty'],4),'cantidad_recibida'=>is_numeric($l['qty_received']??null)?round((float)$l['qty_received'],4):null,'line_id'=>$l['id'],'uom_name'=>self::label($l['product_uom']??null),'precio_unitario'=>round((float)$l['price_unit'],4),'total'=>round((float)$l['price_total'],2)];
                 if(count($lines)>10000)throw new RuntimeException('Documento demasiado extenso.');
             }
         }while(count($batch)===500);

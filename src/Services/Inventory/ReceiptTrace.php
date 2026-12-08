@@ -12,6 +12,30 @@ final class ReceiptTrace
         if(($p['source']??null)!=='odoo_api'||($p['schema_v']??null)!==2||!is_array($p['rows']??null))throw new RuntimeException('Proyección no disponible.');
         return $p;
     }
+    public static function stream(Generator $source,string $mode,string $value,int $offset=0): array {
+        if(!in_array($mode,['search','documents','picking','order','move'],true)||trim($value)===''||strlen($value)>512||$offset<0)throw new InvalidArgumentException();
+        if(in_array($mode,['picking','move'],true)&&(!ctype_digit($value)||(int)$value<=0))throw new InvalidArgumentException();
+        $q=self::norm($value);$selected=[];
+        foreach($source as $row){
+            $pid=$row['picking_id']??null;$doc=(string)($row['document']??'');$order=(string)($row['order']??'');
+            $hay=self::norm(implode(' ',[$doc,$order,$row['product']??'',$row['supplier']??'',$row['buyer']??'',$row['request']??'',$row['society']??'',$row['requester']??'']));
+            if($mode==='documents'){
+                // Compact subset of fields; keep all rows of each picking for relationship aggregation.
+                if($pid)$selected[]=array_intersect_key($row,array_flip(['picking_id','document','order_id','order','order_date','request','product','supplier','buyer','society','requester','date']));
+                continue;
+            }
+            $match=match($mode){
+                'picking'=>$pid===(int)$value,'move'=>($row['move_id']??null)===(int)$value,'order'=>self::norm($order)===$q,
+                default=>str_contains(self::norm(implode(' ',[$doc,$order,$row['product']??'',$row['supplier']??'',$row['buyer']??'',$row['request']??''])),$q)
+            };
+            if($match){
+                if(count($selected)<$offset+100||$mode==='documents')$selected[]=$row;
+                else $selected[]=array_intersect_key($row,array_flip(['move_id','picking_id','document','order_id','order','line_id','kind','date','date_basis','documentary_status','reconciliation','product','supplier','buyer','request']));
+            }
+        }
+        $meta=$source->getReturn();$meta['rows']=$selected;
+        return self::find($meta,$mode,$value,$offset);
+    }
     private static function norm(string $v): string {return mb_strtolower(trim($v),'UTF-8');}
     public static function find(array $p,string $mode,string $value,int $offset=0): array {
         if(!in_array($mode,['search','documents','picking','order','move'],true)||trim($value)===''||strlen($value)>512||$offset<0)throw new InvalidArgumentException();

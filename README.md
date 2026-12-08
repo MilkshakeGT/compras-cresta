@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 13 reabierta: detalle OC, memoria y cantidades recibidas
+
+Dev reporta REPORT_MEMORY en recepciones relacionadas de P16472 tras Action #93; la interfaz confundía fallo de lectura con recepción indeterminada. Se migra endpoint receipt_trace al lector incremental de la misma publicación y se conserva índice de líneas para ciclo. Error se muestra como consulta no disponible, sin cero ficticio. Se añade cantidad pedida y cantidad recibida Odoo (qty_received, misma UDM de OC) al modal y Excel; se recupera en sincronización ordinaria y detalle directo, con respaldo directo Manager para cachés antiguas, sin asociación por SKU. Compradores mantienen permisos y dato ausente se muestra vacío hasta actualización de su línea. Modal OC max-w-6xl, PR mantiene ancho, desplazamiento móvil existente. Pruebas sintéticas de memoria y cantidad añadidas. CI y Devs pendientes; producción intacta.
+
 ## D3.0 — Etapa 13 aprobada; inicio de etapa 14
 
 8 diciembre 2026: responsable confirma 11/11 pruebas funcionales en Devs de Action #93 (b7d3292); CI success verificado, run 48164522386. PAMARCO: 8 OC evaluadas, 2 parciales (P16472: 7 movimientos, P16306: 48), 6 sin recepción documentada, 2 documentos efectivos, 55 movimientos, una OC fuera de período. Se inicia validación integral con ejecución de suite existente más integración de sesión y matriz de autorización negativa. Sin cambios ejecutables de aplicación. Pendientes: cobertura operativa, validaciones complementarias 8–10, pruebas reales integrales y reversión, ZIP y liberación autorizada. No se afirma cumplimiento universal.

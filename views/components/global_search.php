@@ -4,7 +4,7 @@
             <div class="min-w-0">
                 <div class="flex items-center gap-2">
                     <span id="docModalBadge" class="px-2 py-0.5 text-[10px] font-bold rounded bg-cresta-red uppercase shrink-0">DETALLE DOCUMENTO</span>
-                    <span id="docModalSubBadge" class="text-xs text-slate-200 truncate">Cargando...</span>
+                    <span id="docModalSubBadge" class="text-xs text-slate-200 break-words">Cargando...</span>
                 </div>
                 <h3 id="docModalTitle" class="text-sm sm:text-lg font-bold mt-1 leading-snug">Documento</h3>
             </div>

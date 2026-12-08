@@ -66,7 +66,8 @@ if ($action !== '') {
             try{
                 $mode=$_GET['mode']??'';$value=$_GET['value']??'';$offset=filter_var($_GET['offset']??0,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
                 if(!is_string($mode)||!is_string($value)||$offset===false)throw new InvalidArgumentException();
-                $result=ReceiptTrace::find(ReceiptTrace::load(__DIR__.'/data',$currentUser),$mode,$value,$offset);
+                require_once __DIR__.'/src/Services/Reports/ReceiptProjectionReader.php';
+                $result=ReceiptTrace::stream(ReceiptProjectionReader::rows(__DIR__.'/data',$currentUser,$mode==='order'),$mode,$value,$offset);
                 echo json_encode(['ok'=>true,'result'=>$result],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
             }catch(InvalidArgumentException|DomainException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Consulta documental inválida o ambigua.']);}
             catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Recepciones no disponibles.']);}
@@ -137,6 +138,15 @@ if ($action !== '') {
                 if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
                 try{$detail=$odooConnector->getReceiptOrderDetail($id,$currentUser);}
                 catch(Throwable $e){error_log('OC on demand: '.get_class($e));$detail=['found'=>false,'error'=>'No fue posible recuperar la OC directamente de Odoo.'];}
+            }
+            if($type==='oc'&&$isManager&&!empty($detail['found'])&&($detail['source']??'')!=='odoo_on_demand'){
+                $missing=false;
+                foreach($detail['detail']['lineas']??[] as $line)if(!array_key_exists('cantidad_recibida',$line)||$line['cantidad_recibida']===null){$missing=true;break;}
+                if($missing){
+                    if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+                    try{$fresh=$odooConnector->getReceiptOrderDetail($id,$currentUser);if(!empty($fresh['found'])&&isset($fresh['detail']['lineas'])){$detail['detail']=$fresh['detail'];$detail['lines_source']='odoo_on_demand';}}
+                    catch(Throwable $e){error_log('OC quantities: '.get_class($e));}
+                }
             }
             echo json_encode($detail,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE);
             exit;

@@ -23,5 +23,8 @@ try{
  $scope=['provider'=>'Proveedor','buyer'=>'ALL','society'=>'ALL','requester'=>'ALL','currency'=>'GTQ','from'=>'2026-01-01','to'=>'2026-12-31'];
  $summary=SupplierReceiptSummary::stream(ReceiptProjectionReader::rows($dir,$user,true),['P200'],$scope);
  if($summary['orders']!==2||$summary['additional_orders']!==1||$summary['counts']['complete']!==1||$summary['receipt_movements']!==21730||$summary['receipt_documents']!==1)throw new RuntimeException('Supplier memory');
+ unset($summary);
+ $trace=ReceiptTrace::stream(ReceiptProjectionReader::rows($dir,$user,true),'order','P100');
+ if($trace['total']!==21730||$trace['cycle']['state']!=='complete'||count($trace['rows'])!==100)throw new RuntimeException('Trace memory');
  echo 'Receipt report and supplier memory OK; peak '.memory_get_peak_usage(true)."\n";
 }finally{unlink($dir.'/'.ReceiptDashboard::FILE);rmdir($dir);}

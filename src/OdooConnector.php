@@ -754,7 +754,7 @@ class OdooConnector
                 ['display_type', '=', false]
             ], [
                 'id', 'order_id', 'product_id', 'name', 'product_qty',
-                'price_unit', 'price_total', 'price_subtotal', 'product_uom'
+                'price_unit', 'price_total', 'price_subtotal', 'product_uom', 'qty_received'
             ])
             : [];
 
@@ -842,6 +842,8 @@ class OdooConnector
                 ...ProductLineMetadata::fromOdoo($ln),
                 'producto'        => $prodDesc !== '' ? $prodDesc : '(Sin descripción)',
                 'cantidad'        => $qty,
+                'line_id' => (int)$ln['id'],
+                'cantidad_recibida' => is_numeric($ln['qty_received'] ?? null) ? round((float)$ln['qty_received'], 4) : null,
                 'precio_unitario' => $pu,
                 'total'           => $tot,
             ];

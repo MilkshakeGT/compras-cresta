@@ -35,7 +35,7 @@ el('receiptTraceNext').onclick=()=>{if(offset+100<total){offset+=100;load();}};
 function resetRelated(){++relatedRequest;const box=el('receiptRelated');if(box){box.classList.add('hidden');box.replaceChildren();}}
 async function related(type,id,data){resetRelated();if(type!=='oc')return;const version=relatedRequest,box=el('receiptRelated');if(!box)return;box.classList.remove('hidden');box.append(node('p','Consultando recepciones vinculadas…'));
  try{const r=await api('order',id);if(version!==relatedRequest)return;if(data){data.receipt_cycle=r.cycle;renderDocumentTimeline(data);}box.replaceChildren(node('h4','Recepciones documentadas','font-bold mb-2'),node('p',r.documents+' documento(s) · '+r.total+' movimiento(s).'));if(r.total)box.append(button('Consultar recepciones relacionadas',()=>open('order',id)));else box.append(node('p','Sin recepción vinculada en esta publicación; no demuestra incumplimiento.','text-slate-500'));}
- catch(e){if(version===relatedRequest){if(data){data.receipt_cycle={state:'indeterminate',receipt_count:0};renderDocumentTimeline(data);}box.replaceChildren(node('p',e.message,'text-slate-500'));}}
+ catch(e){if(version===relatedRequest){if(data){data.receipt_cycle={state:'unavailable'};renderDocumentTimeline(data);}box.replaceChildren(node('p',e.message,'text-slate-500'));}}
 }
 window.ReceiptTraceUI={open,related,resetRelated,search:(q)=>api('documents',q),searchTab:()=>{const q=typeof globalSearchQuery==='string'?globalSearchQuery:'';if(q)open('search',q);}};
 })();

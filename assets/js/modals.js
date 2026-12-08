@@ -1124,9 +1124,9 @@ function renderDocumentTimeline(data) {
 
     if(data.type==='oc'&&window.ReceiptTraceUI){
         const c=data.receipt_cycle;
-        const labels={complete:'Recepción completa',partial:'Recepción parcial',none:'Sin recepción documentada',indeterminate:'Recepción indeterminada'};
+        const labels={complete:'Recepción completa',partial:'Recepción parcial',none:'Sin recepción documentada',indeterminate:'Recepción indeterminada',unavailable:'Recepción no consultada'};
         const date=c?.completion_date||c?.last_receipt||null;
-        steps.push({state:c?.state==='complete'?'done':'pending',title:'5. '+(labels[c?.state]||'Recepción documentada'),date:date?(c.completion_date?date:'Última recepción: '+date):(c?'Sin fecha de cierre comprobada':'Consultando…'),actor:c?(c.has_returns?'Con devoluciones · cierre histórico no determinado':c.receipt_count+' movimientos efectivos'):'',delta:''});
+        steps.push({state:c?.state==='complete'?'done':'pending',title:'5. '+(labels[c?.state]||'Recepción documentada'),date:date?(c.completion_date?date:'Última recepción: '+date):(c?.state==='unavailable'?'Consulta no disponible':c?'Sin fecha de cierre comprobada':'Consultando…'),actor:c&&c.state!=='unavailable'?(c.has_returns?'Con devoluciones · cierre histórico no determinado':c.receipt_count+' movimientos efectivos'):'',delta:''});
         if(c?.completion_date){
             const m=data.meta||{},sm=data.sol_meta||{};
             const days=(a,b)=>{if(!a||!b)return null;const parse=v=>Date.parse(v.replace(' ','T')+'-06:00');const d=(parse(b)-parse(a))/86400000;return Number.isFinite(d)&&d>=0?d.toFixed(1):null;};
@@ -1344,6 +1344,7 @@ async function openDocumentDetail(type, id) {
     thead.innerHTML = '';
     tbody.innerHTML = '';
     tfoot.innerHTML = '';
+    const panel=modal.firstElementChild;if(panel){panel.classList.toggle('max-w-4xl',type!=='oc');panel.classList.toggle('max-w-6xl',type==='oc');}
     modal.classList.remove('hidden');
 
     try {
@@ -1424,13 +1425,14 @@ async function openDocumentDetail(type, id) {
             thead.innerHTML = `<tr>
                 <th class="py-2.5 px-3 w-10">#</th>
                 <th class="py-2.5 px-3">Producto / Descripción</th>
-                <th class="py-2.5 px-3 text-right">Cantidad</th>
+                <th class="py-2.5 px-3 text-right">Cantidad pedida</th>
+                <th class="py-2.5 px-3 text-right">Cantidad recibida (Odoo)</th>
                 <th class="py-2.5 px-3 text-right">Precio Unit. (${divisa})</th>
                 <th class="py-2.5 px-3 text-right">Subtotal (${divisa})</th>
             </tr>`;
 
             if (!lines.length) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Esta OC no tiene líneas detalladas disponibles en Odoo</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Esta OC no tiene líneas detalladas disponibles en Odoo</td></tr>`;
                 tfoot.innerHTML = '';
             } else {
                 const totalMonto = lines.reduce((s, l) => s + (Number(l.total) || 0), 0);
@@ -1439,13 +1441,14 @@ async function openDocumentDetail(type, id) {
                         <td class="py-2 px-3 text-slate-400 font-bold">${idx + 1}</td>
                         <td class="py-2 px-3 text-slate-800 dark:text-gray-200 whitespace-pre-line">${escapeHtml(l.producto)}</td>
                         <td class="py-2 px-3 text-right text-slate-700 dark:text-gray-300">${Number(l.cantidad).toLocaleString('en-US', { maximumFractionDigits: 4 })}</td>
+                        <td class="py-2 px-3 text-right font-semibold ${l.cantidad_recibida==null?'text-slate-400':Number(l.cantidad_recibida)>=Number(l.cantidad)?'text-emerald-700 dark:text-emerald-400':'text-amber-700 dark:text-amber-300'}">${l.cantidad_recibida==null?'—':Number(l.cantidad_recibida).toLocaleString('en-US',{maximumFractionDigits:4})}</td>
                         <td class="py-2 px-3 text-right text-slate-600 dark:text-gray-400">${formatMoney(l.precio_unitario, divisa)}</td>
                         <td class="py-2 px-3 text-right font-bold text-cresta-navy dark:text-sky-400">${formatMoney(l.total, divisa)}</td>
                     </tr>
                 `).join('');
 
                 tfoot.innerHTML = `<tr>
-                    <td colspan="4" class="py-2.5 px-3 text-right text-slate-600 dark:text-gray-300">Total Orden de Compra (${divisa}):</td>
+                    <td colspan="5" class="py-2.5 px-3 text-right text-slate-600 dark:text-gray-300">Total Orden de Compra (${divisa}):</td>
                     <td class="py-2.5 px-3 text-right text-cresta-red dark:text-emerald-400 text-sm">${formatMoney(totalMonto, divisa)}</td>
                 </tr>`;
             }
@@ -1504,7 +1507,7 @@ function exportDocumentDetailExcel() {
         const prov = d.proveedor || m.proveedor || '';
         const divisa = d.divisa || m.divisa || 'GTQ';
 
-        const headers = ['No. OC', 'OC SAP', 'Estado OC', 'Solicitud', 'Justificacion Comprador', 'Fecha Creacion Sol', 'Fecha Aprobacion Sol', 'Fecha Creacion OC', 'Fecha Aprobacion OC', 'Fecha SAP', 'Sociedad', 'Proveedor', 'Comprador', 'Solicitante', 'Linea', 'Producto', 'Cantidad Comprada', 'Divisa', 'Precio Unitario', 'Total Linea'];
+        const headers = ['No. OC', 'OC SAP', 'Estado OC', 'Solicitud', 'Justificacion Comprador', 'Fecha Creacion Sol', 'Fecha Aprobacion Sol', 'Fecha Creacion OC', 'Fecha Aprobacion OC', 'Fecha SAP', 'Sociedad', 'Proveedor', 'Comprador', 'Solicitante', 'Linea', 'Producto', 'Cantidad Pedida', 'Cantidad Recibida (Odoo)', 'Divisa', 'Precio Unitario', 'Total Linea'];
         const dataRows = lines.map((l, idx) => [
             activeDocDetail.id,
             m.oc_sap || '',
@@ -1523,6 +1526,7 @@ function exportDocumentDetailExcel() {
             idx + 1,
             String(l.producto).replace(/\n/g, ' '),
             Number(l.cantidad),
+            l.cantidad_recibida==null?'':Number(l.cantidad_recibida),
             divisa,
             Number(l.precio_unitario),
             Number(l.total)

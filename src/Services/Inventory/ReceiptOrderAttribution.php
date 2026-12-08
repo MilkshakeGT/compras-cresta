@@ -18,15 +18,11 @@ final class ReceiptOrderAttribution
         return ['buyer'=>$buyer?:'Sin asignar','society'=>$soc?:'Sin sociedad','supplier'=>self::name($po['partner_id']??null),'source'=>'odoo_linked_order'];
     }
     public static function collect(array $orders,callable $read): array {
-        $po=[];$pr=[];$ids=array_column($orders,'id');
-        foreach(array_chunk($ids,250) as $chunk)foreach($read('purchase.order',[['id','in',$chunk]],['id','request_id','follower_id','user_id','company_select','company_id','partner_id']) as $row){
-            if(!in_array($row['id']??null,$chunk,true)||isset($po[$row['id']]))throw new RuntimeException('Atribución OC inválida.');
-            $po[$row['id']]=$row;
-        }
-        if(count($po)!==count($ids))throw new RuntimeException('OC de recepción no accesible.');
+        $po=array_column($orders,null,'id');$pr=[];
+        foreach($po as $row)if(array_diff(['request_id','follower_id','user_id','company_select','company_id','partner_id'],array_keys($row)))throw new RuntimeException('Campos de atribución OC ausentes.');
         $requests=[];
         foreach($po as $row)if(($id=self::id($row['request_id']??null))!==null)$requests[$id]=true;
-        foreach(array_chunk(array_keys($requests),250) as $chunk)foreach($read('purchase.request',[['id','in',$chunk]],['id','follower_id','company_select','company_id']) as $row){
+        foreach(array_chunk(array_keys($requests),500) as $chunk)foreach($read('purchase.request',[['id','in',$chunk]],['id','follower_id','company_select','company_id']) as $row){
             if(!in_array($row['id']??null,$chunk,true)||isset($pr[$row['id']]))throw new RuntimeException('Atribución PR inválida.');
             $pr[$row['id']]=$row;
         }

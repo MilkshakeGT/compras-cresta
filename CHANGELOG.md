@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Etapa 11: optimización de adquisición y diagnóstico persistente
+
+Tras el segundo HTTP 500 reportado en Devs, se incorpora la atribución OC a la lectura existente de cabeceras, eliminando la segunda consulta completa de OC; PR vinculadas se consultan por lotes de 500. Lotes de relaciones pasan de 250 a 500; se descarta normalización y atribución anteriores antes de refrescar, sin cambiar esquema de lectura histórico ni fórmulas. Se registra en disco la fase/modelo antes de iniciar cada bloque y duración, aun si el servidor corta la petición sin shutdown. La causa exacta del 500 no está confirmada sin logs; no se incrementan límites ni se cambian cron/permisos. Prueba de número de consultas OC añadida. CI, Devs y fuentes ZIP pendientes; producción intacta.
+
 ## D3.0 — Etapa 11: mejoras de atribución e interfaz
 
 Dev confirma módulo operativo tras corrección HTTP 500. Atribución por ID de OC y PR vinculada sin rango de compras, con precedencia PR comprador/sociedad tal como integración existente y proveedor OC separado del tercero de recepción. PR inaccesible queda sin atribución. Proyección v2 mantiene lectura v1 hasta próxima sincronización. Excepciones de ubicación separadas en efectivas, pendientes y otras; tarjetas filtran detalle sin cambiar indicadores base. Encabezado compacto, 25 filas, columnas esenciales, detalle local del movimiento y Excel completo de la selección; colores corporativos. PDF identifica alcance base y selección. Manager únicamente; no cambia reglas de cumplimiento, cron ni producción. Pruebas CI y Devs pendientes; persistencia, fuentes ZIP y conciliación complementaria pendientes.

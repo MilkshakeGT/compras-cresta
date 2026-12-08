@@ -9,6 +9,7 @@ $receiptState=['not_run'=>'Sin ejecutar','running'=>'En curso (o interrumpida)',
     <h4 class="font-bold text-sm">Sincronización de recepciones documentadas</h4>
     <p>Histórico visible en Odoo, independiente de las fechas de compras. No representa existencias físicas ni cobertura operativa comprobada.</p>
     <p>Estado: <?= htmlspecialchars($receiptState) ?> · Última publicación (Guatemala): <?= htmlspecialchars($receiptDateLocal) ?></p>
+    <?php if(isset($receiptStatus['phase'])): ?><p>Última fase registrada: <?= htmlspecialchars($receiptStatus['phase']) ?><?= isset($receiptStatus['elapsed_seconds'])?' · '.htmlspecialchars((string)$receiptStatus['elapsed_seconds']).' s':'' ?></p><?php endif; ?>
     <?php if(isset($receiptStatus['code'])): ?><p role="alert">Diagnóstico: <?= htmlspecialchars($receiptStatus['code'].' · '.($receiptStatus['phase']??'')) ?></p><?php endif; ?>
     <?php if(!empty($receiptMeta['dashboard_error'])): ?><p role="alert">La proyección del módulo no se actualizó. Reintenta la sincronización.</p><?php endif; ?>
     <?php if($receiptMeta): ?>

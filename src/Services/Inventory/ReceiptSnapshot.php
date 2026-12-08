@@ -15,7 +15,8 @@ final class ReceiptSnapshot
         'stock.location'=>['id','name','complete_name','usage','company_id','location_id','active','scrap_location','return_location'],
         'uom.uom'=>['id','name','category_id','uom_type','factor','factor_inv','rounding','active'],
     ];
-    private const BATCH=250;
+    public const ORDER_ATTRIBUTION_FIELDS=['request_id','follower_id','user_id','company_select','partner_id'];
+    private const BATCH=500;
 
     private static function id(mixed $v): ?int
     {
@@ -129,7 +130,7 @@ final class ReceiptSnapshot
         $models['purchase.order.line']=array_values(self::rows($read,'purchase.order.line',self::domains('id',$lineIds),self::FIELDS['purchase.order.line']));
         self::completeRefs($models['purchase.order.line'],$lineIds);
         $orderIds=self::refs($models['purchase.order.line'],'order_id');
-        $models['purchase.order']=array_values(self::rows($read,'purchase.order',self::domains('id',$orderIds),self::FIELDS['purchase.order']));
+        $models['purchase.order']=array_values(self::rows($read,'purchase.order',self::domains('id',$orderIds),array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS)));
         self::completeRefs($models['purchase.order'],$orderIds);
         foreach(['stock.picking.type','stock.location','uom.uom'] as $model) $models[$model]=array_values(self::rows($read,$model,[[]],self::FIELDS[$model]));
         foreach($models as $model=>$rows) if(!isset($stats[$model])) $stats[$model]=['total'=>count($rows),'fetched'=>count($rows),'removed'=>count(array_diff(array_column($old[$model]??[],'id'),array_column($rows,'id')))];

@@ -39,31 +39,43 @@ final class ReceiptSync
                     error_log('ReceiptSync '.$code.' phase='.$phase.' peak='.memory_get_peak_usage(true));
                     try{CacheWriter::write($statusPath,['state'=>'error','phase'=>$phase,'code'=>$code,'last_success'=>$last]);}catch(Throwable $ignored){}
                 });
+                $started=microtime(true);
+                $mark=static function(string $next)use(&$phase,$statusPath,$last,$started):void{
+                    $phase=$next;
+                    CacheWriter::write($statusPath,['state'=>'running','phase'=>$phase,'elapsed_seconds'=>round(microtime(true)-$started,1),'last_success'=>$last]);
+                };
+                $mark('read_previous');
                 $old=null;
                 if(!$rebuild&&is_file($path)){
                     $old=json_decode((string)file_get_contents($path),true,512,JSON_THROW_ON_ERROR);
                     if(!is_array($old)) throw new RuntimeException('Caché de recepciones inválida.');
+                    unset($old['normalized'],$old['order_attribution']);
                 }
-                $phase='refresh';
-                $payload=ReceiptSnapshot::refresh($read,$old);unset($old);
-                $phase='normalize';
+                $mark('refresh');
+                $lastModel=null;
+                $trackedRead=static function(string $model,array $domain,array $fields)use($read,$mark,&$lastModel):iterable{
+                    if($lastModel!==$model){$lastModel=$model;$mark('refresh:'.$model);}
+                    yield from $read($model,$domain,$fields);
+                };
+                $payload=ReceiptSnapshot::refresh($trackedRead,$old);unset($old);
+                $mark('normalize');
                 $payload['normalized']=(new ReceiptNormalizer())->normalize($payload);
                 $payload['meta']['normalization']=$payload['normalized']['summary'];
                 $meta=$payload['meta'];
-                $phase='order_attribution';
+                $mark('order_attribution');
                 $payload['order_attribution']=ReceiptOrderAttribution::collect($payload['models']['purchase.order'],$read);
-                $phase='publish_raw';
+                $mark('publish_raw');
                 CacheWriter::write($path,$payload);
-                $phase='publish_dashboard';
+                $mark('publish_dashboard');
                 try { ReceiptDashboard::publish($directory,$payload); } catch(Throwable $e) { error_log('Receipt dashboard publication failed: '.get_class($e)); $meta['dashboard_error']=true; }
                 unset($payload);
-                CacheWriter::write($statusPath,['state'=>empty($meta['dashboard_error'])?'ok':'error','last_success'=>$meta,'phase'=>$phase]);
+                CacheWriter::write($statusPath,['state'=>empty($meta['dashboard_error'])?'ok':'error','last_success'=>$meta,'phase'=>$phase,'elapsed_seconds'=>round(microtime(true)-$started,1)]);
                 $finished=true;
                 return ['ok'=>empty($meta['dashboard_error']),'message'=>(empty($meta['dashboard_error'])?'Recepciones: ':'Recepciones: proyección no actualizada. ').$meta['counts']['stock.picking']['total'].' documentos vinculados/candidatos, '.$meta['counts']['stock.move']['total'].' movimientos.','meta'=>$meta];
             }catch(Throwable $e){
                 $finished=true;
                 error_log('ReceiptSync failed: '.get_class($e));
-                try{CacheWriter::write($statusPath,['state'=>'error','failed_at_utc'=>gmdate('Y-m-d H:i:s'),'last_success'=>$last]);}catch(Throwable $ignored){}
+                try{CacheWriter::write($statusPath,['state'=>'error','phase'=>$phase??'unknown','code'=>'EXCEPTION','failed_at_utc'=>gmdate('Y-m-d H:i:s'),'last_success'=>$last]);}catch(Throwable $ignored){}
                 return ['ok'=>false,'message'=>'Recepciones: error de sincronización; se conserva la última publicación válida.'];
             }
         }finally{fclose($lock);}

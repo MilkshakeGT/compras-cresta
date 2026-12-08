@@ -30,7 +30,18 @@ el('rcPeriod').addEventListener('change',period);for(const id of ['rcFrom','rcTo
 el('receiptFilters').addEventListener('submit',e=>{e.preventDefault();if(busy)return;drill='';offset=0;load(build());});
 el('rcPrev').addEventListener('click',()=>{if(!busy&&applied&&offset>=25){offset-=25;load(applied);}});el('rcNext').addEventListener('click',()=>{if(!busy&&applied&&last&&offset+25<last.total){offset+=25;load(applied);}});
 el('rcClearDrill').addEventListener('click',()=>{if(!busy&&applied){drill='';offset=0;load(applied);}});
-el('rcExcel').addEventListener('click',async()=>{if(!applied||busy)return;busy=true;try{const r=await api({...applied,drill,export:true});if(r.rows.length!==r.total)throw Error('Exportación incompleta');ReceiptPresentation.excel(r,applied,drill,columns,controls,val);}catch(e){el('rcStatus').textContent=e.message;}finally{busy=false;}});
+el('rcExcel').addEventListener('click',async()=>{if(!applied||busy)return;busy=true;try{let r=null;const rows=[];const batch=1000;
+while(true){
+    const next=await api({...applied,drill,export:true,batch,offset:rows.length,...(r?{generation:r.generation}:{})});
+    if(!r){r=next;if(!r.generation)throw Error('Publicación no identificada');}
+    if(next.generation!==r.generation||next.total!==r.total)throw Error('La publicación cambió; repite la exportación.');
+    rows.push(...next.rows);
+    if(rows.length===r.total)break;
+    if(!next.rows.length||rows.length>r.total)throw Error('Exportación incompleta');
+    el('rcStatus').textContent='Exportando '+rows.length+' de '+r.total+' movimientos…';
+}
+ReceiptPresentation.excel({...r,rows},applied,drill,columns,controls,val);
+el('rcStatus').textContent='Excel generado: '+rows.length+' movimientos.';}catch(e){el('rcStatus').textContent=e.message;}finally{busy=false;}});
 el('rcPdf').addEventListener('click',()=>{if(!last||!applied)return;try{ReceiptPresentation.pdf(last,applied,drill,controls,val);}catch(e){el('rcStatus').textContent=e.message;}});
 period();load(build());
 })();

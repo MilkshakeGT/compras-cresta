@@ -77,15 +77,19 @@ final class ReceiptDashboard
         if(!$d||$d->format('Y-m-d')!==$v)throw new InvalidArgumentException();return $v;
     }
     public static function filter(array $payload,array $main,array $q): array {
+        return self::aggregate($payload['rows'],$payload,$main,$q);
+    }
+    private static function aggregate(iterable $source,array $payload,array $main,array $q): array {
         $from=self::day($q['from']??null);$to=self::day($q['to']??null);if($from>$to)throw new InvalidArgumentException();
         $fields=['buyer','society','supplier','product','warehouse','kind','reconciliation','documentary_status'];$filters=[];
         foreach($fields as $k){$v=$q[$k]??'';if(!is_string($v)||strlen($v)>1024)throw new InvalidArgumentException();$filters[$k]=$v;}
         $offset=$q['offset']??0;if(!is_int($offset)||$offset<0)throw new InvalidArgumentException();
         $export=$q['export']??false;if(!is_bool($export))throw new InvalidArgumentException();
+        $batch=$q['batch']??null;if($batch!==null&&(!$export||!is_int($batch)||$batch<1||$batch>1000))throw new InvalidArgumentException();
         $undated=$q['undated']??false;if(!is_bool($undated))throw new InvalidArgumentException();
         $owners=($payload['schema_v']??1)===2?[]:self::owners($payload['rows'],$main);$options=[];$rows=[];$counts=[];$months=[];$docs=[];$orders=[];$total=0;$exceptions=0;$pendingExceptions=0;$otherExceptions=0;$detailTotal=0;
         $drill=$q['drill']??'';if(!in_array($drill,['','receipt','return','pending','cancelled','unresolved','documents','orders','exception_done','exception_pending','exception_other'],true))throw new InvalidArgumentException();
-        foreach($payload['rows'] as $row){
+        foreach($source as $row){
             $row['buyer']=$row['buyer']??(($owners[$row['order']]['comprador']??'')?:'Sin atribución');
             $row['society']=$row['society']??(($owners[$row['order']]['sociedad']??'')?:'Sin atribución');
             foreach($fields as $k){$v=$row[$k]??'';if($v!=='')$options[$k][$v]=true;}
@@ -110,17 +114,18 @@ final class ReceiptDashboard
                 default=>$row['kind']===$drill
             };
             if(!$match)continue;
-            if($export||($detailTotal>=$offset&&count($rows)<25))$rows[]=$row;
+            if(($export&&$batch===null)||($detailTotal>=$offset&&count($rows)<($batch??25)))$rows[]=$row;
             $detailTotal++;
         }
+        if($source instanceof Generator)$payload=$source->getReturn();
+        if(isset($q['generation'])&&(!is_string($q['generation'])||$q['generation']!==($payload['generation']??null)))throw new RuntimeException('La publicación cambió durante la exportación.');
         foreach($options as &$v){$v=array_map('strval',array_keys($v));sort($v,SORT_NATURAL|SORT_FLAG_CASE);}unset($v);ksort($months);
-        return ['published_at'=>self::local($payload['published_at_utc']),'total'=>$detailTotal,'base_total'=>$total,'counts'=>$counts,'months'=>$months,'documents'=>count($docs),'orders'=>count($orders),'exceptions'=>$exceptions,'pending_exceptions'=>$pendingExceptions,'other_exceptions'=>$otherExceptions,'rows'=>$rows,'options'=>$options,'attribution_available'=>($payload['schema_v']??1)===2||!empty($main['spend_records']),'direct_attribution'=>($payload['schema_v']??1)===2];
+        return ['generation'=>$payload['generation']??null,'published_at'=>self::local($payload['published_at_utc']),'total'=>$detailTotal,'base_total'=>$total,'counts'=>$counts,'months'=>$months,'documents'=>count($docs),'orders'=>count($orders),'exceptions'=>$exceptions,'pending_exceptions'=>$pendingExceptions,'other_exceptions'=>$otherExceptions,'rows'=>$rows,'options'=>$options,'attribution_available'=>($payload['schema_v']??1)===2||!empty($main['spend_records']),'direct_attribution'=>($payload['schema_v']??1)===2];
     }
     public static function query(string $dir,array $q,array $user): array {
         if(($user['role']??null)!=='manager'||(isset($user['active'])&&!$user['active']))throw new DomainException();
-        $raw=file_get_contents($dir.'/'.self::FILE);$payload=json_decode($raw,true,512,JSON_THROW_ON_ERROR);unset($raw);
-        if(($payload['source']??null)!=='odoo_api'||!in_array($payload['schema_v']??null,[1,2],true)||!is_array($payload['rows']??null))throw new RuntimeException();
-        $main=[];if($payload['schema_v']===1)try{$main=(new CacheRepository($dir.'/cache.json',$dir.'/details_cache.json'))->readReportOwners(true);}catch(Throwable $e){$main=[];}
-        return self::filter($payload,$main,$q);
+        require_once __DIR__.'/../Reports/ReceiptProjectionReader.php';
+        if(($q['export']??false)===true&&!isset($q['batch']))$q['batch']=1000;
+        return self::aggregate(ReceiptProjectionReader::rows($dir,$user),['schema_v'=>2],[],$q);
     }
 }

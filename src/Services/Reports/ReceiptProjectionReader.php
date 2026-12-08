@@ -15,6 +15,8 @@ final class ReceiptProjectionReader
                 $c=fgetc($h);if($c===false||strlen($prefix)>8192)throw new RuntimeException('Cabecera inválida.');$prefix.=$c;
             }
             $meta=json_decode(substr($prefix,0,-strlen($marker)).'}',true,32,JSON_THROW_ON_ERROR);
+            $stat=fstat($h);if($stat===false)throw new RuntimeException('Publicación no disponible.');
+            $meta['generation']=hash('sha256',implode(':',[$stat['dev'],$stat['ino'],$stat['size'],$stat['mtime'],$stat['ctime'],$meta['published_at_utc']??'']));
             if(($meta['source']??null)!=='odoo_api'||($meta['schema_v']??null)!==2)throw new RuntimeException('Proyección inválida.');
             $first=true;$buffer='';$depth=0;$quoted=false;$escaped=false;$started=false;$ended=false;
             while(!feof($h)&&!$ended){

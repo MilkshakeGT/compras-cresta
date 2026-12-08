@@ -26,5 +26,14 @@ try{
  unset($summary);
  $trace=ReceiptTrace::stream(ReceiptProjectionReader::rows($dir,$user,true),'order','P100');
  if($trace['total']!==21730||$trace['cycle']['state']!=='complete'||count($trace['rows'])!==100)throw new RuntimeException('Trace memory');
- echo 'Receipt report and supplier memory OK; peak '.memory_get_peak_usage(true)."\n";
+ unset($trace);
+ $q=['from'=>'2026-01-01','to'=>'2026-12-31'];
+ $dashboard=ReceiptDashboard::query($dir,$q,$user);
+ if($dashboard['total']!==21730||$dashboard['counts']['receipt']!==21730||count($dashboard['rows'])!==25||!$dashboard['generation'])throw new RuntimeException('Dashboard memory');
+ $generation=$dashboard['generation'];unset($dashboard);
+ $dashboard=ReceiptDashboard::query($dir,$q+['export'=>true,'batch'=>1000,'offset'=>21000,'generation'=>$generation],$user);
+ if(count($dashboard['rows'])!==730||$dashboard['rows'][0]['move_id']!==21001||$dashboard['rows'][729]['move_id']!==21730)throw new RuntimeException('Dashboard export');
+ unset($dashboard);
+ try{ReceiptDashboard::query($dir,$q+['export'=>true,'batch'=>1000,'generation'=>'different'],$user);throw new LogicException('Generation not checked');}catch(RuntimeException $expected){}
+ echo 'Receipt report, supplier, trace and dashboard memory OK; peak '.memory_get_peak_usage(true)."\n";
 }finally{unlink($dir.'/'.ReceiptDashboard::FILE);rmdir($dir);}

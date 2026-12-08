@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/QueryFieldCatalog.php';
 require_once __DIR__ . '/ReportValueLabels.php';
+require_once __DIR__ . '/ReportDateTime.php';
 
 /** Manager-only query service. No arbitrary expressions or writes. */
 final class ReportQuery
@@ -31,6 +32,8 @@ final class ReportQuery
         $sort=$query['sort']??[];
         $limit=$query['limit']??500;
         $offset=$query['offset']??0;
+        $timezone=$query['timezone']??'UTC';
+        if (!in_array($timezone,['UTC',ReportDateTime::ZONE],true)) throw new InvalidArgumentException('Zona horaria no admitida.');
         if (!is_string($model) || !isset(QueryFieldCatalog::FIELDS[$model]) ||
             !is_array($fields) || !array_is_list($fields) || !$fields || count($fields)>40 ||
             !is_array($filters) || !array_is_list($filters) || count($filters)>20 ||
@@ -56,6 +59,11 @@ final class ReportQuery
                 if (!is_array($list) || !array_is_list($list) || !$list || count($list)>100) throw new InvalidArgumentException('Selección múltiple inválida.');
                 foreach ($list as $v) self::validateValue($v,$def['type']);
             } elseif ($op!=='is_null') self::validateValue($f['value']??null,$def['type']);
+            if ($timezone===ReportDateTime::ZONE && $def['type']==='datetime' && $op!=='is_null') {
+                $filters[$index]['value']=in_array($op,['in','not_in'],true)
+                    ? array_map([ReportDateTime::class,'toUtc'],$f['value'])
+                    : ReportDateTime::toUtc($f['value']);
+            }
         }
         foreach ($sort as $s) {
             if (!is_array($s)) throw new InvalidArgumentException('Orden inválido.');
@@ -84,26 +92,31 @@ final class ReportQuery
             }
             return $a['id']<=>$b['id'];
         });
-        $rows=array_map(function(array $r) use ($fields,$paths,$model): array {
+        $rows=array_map(function(array $r) use ($fields,$paths,$model,$timezone): array {
             $cells=[];
             $root=$this->resolver->get($model,$r['id']);
             $ignored=0;
-            foreach ($fields as $f) $cells[$f]=$this->value($root,$paths[$f],$ignored);
+            foreach ($fields as $f) {
+                $v=$this->value($root,$paths[$f],$ignored);
+                $cells[$f]=$v!==null && $paths[$f]['type']==='datetime' && $timezone===ReportDateTime::ZONE
+                    ? ReportDateTime::toLocal($v) : $v;
+            }
             return ['id'=>$r['id'],'cells'=>$cells];
         },array_slice($matches,$offset,$limit));
         return ['model'=>$model,'fields'=>$fields,'rows'=>$rows,'total'=>$total,'offset'=>$offset,'limit'=>$limit,
-            'has_more'=>$offset+count($rows)<$total,'unresolved_values'=>$missing,'coverage'=>$this->coverage];
+            'has_more'=>$offset+count($rows)<$total,'unresolved_values'=>$missing,'timezone'=>$timezone,'coverage'=>ReportDateTime::coverage($this->coverage)];
     }
 
     /** Distinct values from the root universe, including related fields. Bounded response. */
-    public function options(string $model,string $field,string $search=''): array
+    public function options(string $model,string $field,string $search='',string $timezone='UTC'): array
     {
-        if (strlen($search)>256) throw new InvalidArgumentException('Búsqueda demasiado extensa.');
+        if (strlen($search)>256 || !in_array($timezone,['UTC',ReportDateTime::ZONE],true)) throw new InvalidArgumentException('Búsqueda o zona horaria inválida.');
         $def=QueryFieldCatalog::resolve($model,$field);
         $found=[]; $missing=0; $more=false;
         foreach ($this->models[$model] as $row) {
             $v=$this->value($row,$def,$missing);
             if ($v===null) continue;
+            if ($def['type']==='datetime' && $timezone===ReportDateTime::ZONE) $v=ReportDateTime::toLocal($v);
             $label=ReportValueLabels::label($def,$v);
             $key=is_array($v)?$v['id']:$v;
             if ($search!=='' && mb_stripos($label,$search,0,'UTF-8')===false && mb_stripos((string)$key,$search,0,'UTF-8')===false) continue;

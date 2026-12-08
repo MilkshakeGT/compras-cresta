@@ -53,4 +53,27 @@ check($q->options($ol,'order_id.partner_id','Proveedor')['options']===[['value'=
 check($q->options($ol,'order_id.partner_id','NO EXISTE')['options']===[]);
 check(ReportValueLabels::label(QueryFieldCatalog::resolve($po,'state'),'approval_2')==='Para aprobar 2');
 check(ReportValueLabels::label(QueryFieldCatalog::resolve($po,'request_id.state'),'approved')==='Aprobado');
+$dates=$snapshot;
+$dates['models'][$pr][0]['create_date']='2027-01-01 03:00:00';
+$dates['models'][$po][0]['create_date']='2026-12-08 05:30:00';
+$dates['models'][$po][1]['create_date']='2026-12-08 16:30:00';
+$dq=new ReportQuery($dates,$manager);
+$zone=ReportDateTime::ZONE;
+$r=$dq->execute(['model'=>$po,'fields'=>['id','create_date','request_id.create_date'],'timezone'=>$zone,'sort'=>[['field'=>'create_date','direction'=>'asc']]]);
+check($r['rows'][0]['cells']['create_date']==='2026-12-07 23:30:00');
+check($r['rows'][0]['cells']['request_id.create_date']==='2026-12-31 21:00:00');
+check($r['rows'][1]['cells']['create_date']==='2026-12-08 10:30:00');
+check($r['rows'][1]['cells']['request_id.create_date']===null);
+check($r['coverage']['local_from']==='2025-12-31 18:00:00');
+check($r['coverage']['local_to']==='2026-12-31 17:59:59');
+foreach (['eq'=>'2026-12-07 23:30:00','in'=>['2026-12-07 23:30:00'],'lt'=>'2026-12-08 00:00:00','not_in'=>['2026-12-08 10:30:00']] as $op=>$value) {
+    $r=$dq->execute(['model'=>$po,'fields'=>['id'],'timezone'=>$zone,'filters'=>[['field'=>'create_date','op'=>$op,'value'=>$value]]]);
+    check(array_column($r['rows'],'id')===[2]);
+}
+check($dq->options($po,'create_date','2026-12-07',$zone)['options']===[['value'=>'2026-12-07 23:30:00','label'=>'2026-12-07 23:30:00']]);
+check($dq->options($ol,'order_id.request_id.create_date','2026-12-31',$zone)['options']===[['value'=>'2026-12-31 21:00:00','label'=>'2026-12-31 21:00:00']]);
+check($dq->execute(['model'=>$po,'fields'=>['create_date']])['rows'][0]['cells']['create_date']==='2026-12-08 05:30:00');
+check(ReportDateTime::toUtc('2026-12-31 21:00:00')==='2027-01-01 03:00:00');
+reject(fn()=>ReportDateTime::toUtc('2026-02-30 12:00:00'));
+reject(fn()=>$dq->execute(['model'=>$po,'fields'=>['id'],'timezone'=>'invalid']));
 echo "ReportQuery OK\n";

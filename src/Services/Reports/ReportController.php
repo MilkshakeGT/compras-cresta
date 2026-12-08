@@ -35,12 +35,13 @@ final class ReportController
             if ($options) {
                 if (!is_string($query['model']??null)||!is_string($query['field']??null)||!is_string($query['search']??'')) throw new InvalidArgumentException();
                 QueryFieldCatalog::resolve($query['model'],$query['field']);
-                $result=(new ReportQuery($read(),$user))->options($query['model'],$query['field'],$query['search']??'');
+                $result=(new ReportQuery($read(),$user))->options($query['model'],$query['field'],$query['search']??'',ReportDateTime::ZONE);
                 return [200,['ok'=>true,'result'=>$result]];
             }
             $limit=$query['limit']??100;
             if (!is_int($limit) || $limit<1 || $limit>200) throw new InvalidArgumentException();
             $query['limit']=$limit;
+            $query['timezone']=ReportDateTime::ZONE;
             $result=(new ReportQuery($read(),$user))->execute($query);
             return [200,['ok'=>true,'result'=>$result]];
         } catch (InvalidArgumentException|JsonException $e) {

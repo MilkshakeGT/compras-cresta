@@ -4,7 +4,7 @@
     const catalog=JSON.parse(el('reportCatalog').textContent);
     const model=el('reportModel');
     const valueLabels=JSON.parse(el('reportValueLabels').textContent);
-    const labels={id:'ID Odoo',name:'Nombre / referencia',state:'Estado',create_date:'Fecha de creación (UTC)',company_id:'Compañía',company_select:'Sociedad',requested_by:'Solicitante',assigned_to:'Autorizador asignado',partner_id:'Proveedor',currency_id:'Moneda',amount_total:'Total OC',product_id:'Producto',product_qty:'Cantidad',product_uom_id:'Unidad',product_uom:'Unidad',price_unit:'Precio unitario',price_total:'Total línea',price_subtotal:'Subtotal línea',qty_received:'Cantidad recibida',display_type:'Tipo de línea',request_id:'Solicitud',order_id:'Orden'};
+    const labels={id:'ID Odoo',name:'Nombre / referencia',state:'Estado',create_date:'Fecha de creación (Guatemala)',company_id:'Compañía',company_select:'Sociedad',requested_by:'Solicitante',assigned_to:'Autorizador asignado',partner_id:'Proveedor',currency_id:'Moneda',amount_total:'Total OC',product_id:'Producto',product_qty:'Cantidad',product_uom_id:'Unidad',product_uom:'Unidad',price_unit:'Precio unitario',price_total:'Total línea',price_subtotal:'Subtotal línea',qty_received:'Cantidad recibida',display_type:'Tipo de línea',request_id:'Solicitud',order_id:'Orden'};
     const label=path=>path.split('.').map(x=>labels[x]||x).join(' · ');
     const cls='rounded border px-2 py-1 bg-white dark:bg-gray-800 min-w-0';
     let selected=[], lastQuery=null, result=null, controller=null, serial=0;
@@ -71,7 +71,7 @@
                 if(value.trim()===''||!Number.isFinite(Number(value)))throw Error('Ingresa un número válido.');
                 value=Number(value);
             }else if(fields()[field.value]==='datetime'){
-                if(!value)throw Error('Selecciona una fecha y hora UTC.');
+                if(!value)throw Error('Selecciona una fecha y hora de Guatemala.');
                 value=value.replace('T',' ');if(value.length===16)value+=':00';
             }else if(!value.trim())throw Error('Ingresa un texto de búsqueda.');
             item.value=value;return item;
@@ -130,7 +130,7 @@
             const type=fields()[field.value];input=node('input',undefined,cls+' w-full');
             input.setAttribute('aria-label','Valor de filtro');
             input.type=type==='number'?'number':type==='datetime'?'datetime-local':'text';
-            input.step=type==='datetime'?'1':'any';input.placeholder=type==='datetime'?'Fecha y hora UTC':'Valor';
+            input.step=type==='datetime'?'1':'any';input.placeholder=type==='datetime'?'Fecha y hora de Guatemala':'Valor';
             input.addEventListener('input',invalidate);valueBox.append(input);
         }
         function update(){
@@ -166,7 +166,7 @@
         const fragment=document.createDocumentFragment();
         for(const row of r.rows){const tr=node('tr',undefined,'border-b border-slate-100 dark:border-gray-800');for(const f of r.fields)tr.append(node('td',cell(row.cells[f],f),'p-2'));fragment.append(tr);}
         el('reportBody').replaceChildren(fragment);
-        el('reportCoverage').textContent='Cobertura UTC: '+(r.coverage.utc_from||'—')+' a '+(r.coverage.utc_to||'—');
+        el('reportCoverage').textContent='Cobertura (Guatemala): '+(r.coverage.local_from||'—')+' a '+(r.coverage.local_to||'—');
         el('reportWarning').textContent=r.unresolved_values?'Valores no resueltos en el universo evaluado: '+r.unresolved_values+'. Se muestran vacíos, no ceros.':'';
         el('reportPage').textContent=(r.rows.length?r.offset+1:0)+'–'+(r.rows.length?r.offset+r.rows.length:0)+' de '+r.total;
         el('reportPrev').disabled=r.offset===0;el('reportNext').disabled=!r.has_more;

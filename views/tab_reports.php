@@ -10,7 +10,7 @@ foreach ($reportCatalog as $m=>$fields) foreach ($fields as $path=>$type) {
 <main class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-5 space-y-4 text-sm">
     <section class="rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4">
         <h2 class="text-lg font-bold text-cresta-navy dark:text-white">Diseña tu consulta</h2>
-        <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">Una fila por documento o línea del modelo elegido. Datos originales de Odoo; no aplica exclusiones analíticas ni conversiones de moneda. Fechas UTC.</p>
+        <p class="text-xs text-slate-500 dark:text-gray-400 mt-1">Una fila por documento o línea del modelo elegido. Datos originales de Odoo; no aplica exclusiones analíticas ni conversiones de moneda. Fechas y horas de Guatemala.</p>
         <form id="reportForm" class="space-y-4 mt-4">
             <label class="block font-bold">Modelo
                 <select id="reportModel" class="block w-full sm:w-72 mt-1 rounded border p-2 bg-white dark:bg-gray-800">

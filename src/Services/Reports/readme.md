@@ -18,3 +18,8 @@ Nueva aplicación exclusiva de Manager, con catálogo generado en servidor, sele
 ## D3.0 — Etapa 6: filtros Y/O y selección múltiple
 
 Conectores por condición, con precedencia Y sobre O (sin grupos anidados). Igual a/Distinto de aceptan uno o varios valores reales de la generación relacional; búsqueda bajo demanda, máximo 100 opciones por respuesta y 100 valores por condición. Referencias se muestran por nombre y conservan ID internamente; estados PR/OC traducidos según claves conocidas del conector, sin fusionar estados distintos. Claves nuevas se indican sin traducción. Comparaciones numéricas/fecha mantienen entrada tipada, Contiene permite texto. Nulos se consultan con Sin valor; Distinto de no incluye nulos. Endpoint POST report_options protegido por Manager y CSRF. No altera sincronización, cachés ni fórmulas. El responsable reporta que casi todo funciona tras corrección de respuesta vacía; validación integral de estas mejoras pendiente. Producción intacta.
+
+
+## D3.0 — Etapa 6: fechas del constructor en Guatemala
+
+Action #59 y 15/15 pruebas funcionales de filtros confirmadas por el responsable. Ajuste previo a etapa 7: el controlador fija America/Guatemala para resultados, opciones, cobertura y filtros de fecha, incluidos campos relacionados y selección múltiple. El motor conserva UTC como contrato interno por defecto; convierte filtros locales a UTC antes de comparar y proyecta fechas locales solo en la respuesta. No depende de la zona del navegador. La caché original y sincronización no cambian. Pruebas añadidas de cruces de día/año, igualdad, exclusión, comparación, relaciones y opciones. Validación CI y Devs de este ajuste pendiente; conciliación cuantitativa y fuentes ZIP pendientes. Producción intacta.

@@ -51,6 +51,7 @@ jobs:
           php tests/receipt_trace.php
           php tests/receipt_order_detail.php
           php tests/receipt_analytics.php
+          php -d memory_limit=64M tests/receipt_report_memory.php
           node tests/receipt_presentation.js
           php -d memory_limit=32M tests/report_owner_reader.php
           set +e

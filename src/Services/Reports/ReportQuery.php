@@ -21,7 +21,7 @@ final class ReportQuery
         }
         if (array_key_exists(ReceiptReportSource::MODEL,$snapshot['models'])) {
             if (($user['role']??null)!=='manager'||count($snapshot['models'])!==1) throw new DomainException('Recepciones restringidas a Manager.');
-            $this->models=$snapshot['models'];$this->coverage=$snapshot['coverage'];$this->resolver=new RelationResolver($this->models,false);return;
+            $this->models=$snapshot['models'];$this->coverage=$snapshot['coverage'];return;
         }
         if ($main!==null) $this->buyers=ReportBuyerAttribution::build($snapshot['models'],$main);
         if (($user['role']??null)!=='manager') $snapshot=ReportScope::apply($snapshot,$main,$user,$this->buyers);
@@ -81,12 +81,12 @@ final class ReportQuery
         $matches=[]; $missing=0;
         $sortFields=array_fill_keys(array_column($sort,'field'),true);
         $total=0;
-        foreach ($this->models[$model] as $row) {
+        foreach ($this->models[$model] as $rowIndex=>$row) {
             $values=[];
             foreach ($paths as $path=>$def) $values[$path]=$this->value($row,$def,$missing);
             if (!self::matchesFilters($values,$filters)) continue;
             $total++;
-            $matches[]=['id'=>$row['id'],'values'=>array_intersect_key($values,$sortFields)];
+            $matches[]=['id'=>$row['id'],'values'=>array_intersect_key($values,$sortFields),'index'=>$model===ReceiptReportSource::MODEL?$rowIndex:null];
         }
         usort($matches,static function(array $a,array $b) use ($sort): int {
             foreach ($sort as $s) {
@@ -103,7 +103,7 @@ final class ReportQuery
         if($all&&$model===ReceiptReportSource::MODEL&&$total>self::MAX_ROWS)throw new InvalidArgumentException('Refina los filtros para exportar hasta 10000 movimientos por archivo.');
         $rows=array_map(function(array $r) use ($fields,$paths,$model,$timezone): array {
             $cells=[];
-            $root=$this->resolver->get($model,$r['id']);
+            $root=$model===ReceiptReportSource::MODEL?$this->models[$model][$r['index']]:$this->resolver->get($model,$r['id']);
             $ignored=0;
             foreach ($fields as $f) {
                 $v=$this->value($root,$paths[$f],$ignored);

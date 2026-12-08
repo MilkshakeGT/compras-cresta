@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 13: optimización de memoria del constructor de recepciones
+
+Dev reporta REPORT_MEMORY tras Action #88. Se sustituye carga JSON completa por lector incremental de la publicación atómica existente, se proyectan únicamente campos usados por columnas/filtros/orden/opciones y se evita índice relacional redundante para modelo plano. Se conservan universo, orden, filtros, paginación, fechas y límite de exportación existente. Prueba sintética de 21730 movimientos bajo 64 MiB incorporada (CI pendiente). No requiere sincronización ni cambios de límites PHP. Causa exacta del pico en servidor pendiente de confirmación funcional. Producción intacta.
+
 ## D3.0 — Etapa 13: integración analítica documental
 
 Constructor Manager incorpora modelo independiente de movimientos de recepción, campos PR/OC/recepción, comprador, solicitante, proveedor, cantidades normalizadas e históricas, fechas Guatemala, estados traducidos, filtros Y/O, opciones, orden, diseños y Excel. No mezcla snapshots ni expande relaciones múltiples; exportación de recepciones limitada a 10000 movimientos con error explícito para refinar. Diseños de recepción exclusivos Manager incluso compartidos. Proveedores 360° Manager incorpora cohorte de OC firmes ya filtradas (incluye divisa, exclusiones y período OC) y todo histórico disponible de recepciones relacionadas, estados de ReceiptCycle, documentos/movimientos efectivos, devoluciones, detalle paginado, tiempos SAP a cierre con fechas comprobadas y Excel independiente. No se habilita índice de cumplimiento por ausencia de cobertura operativa validada; sin recepción no equivale a incumplimiento. No se cambian cron, fórmulas existentes ni cachés. CI y Devs pendientes; producción intacta.

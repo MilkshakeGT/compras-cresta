@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/ReceiptSnapshot.php';
+require_once __DIR__.'/ReceiptNormalizer.php';
 require_once __DIR__.'/../../CacheWriter.php';
 
 /** Independent lock and atomic publication; purchases remain published if this fails. */
@@ -32,6 +33,8 @@ final class ReceiptSync
                     if(!is_array($old)) throw new RuntimeException('Caché de recepciones inválida.');
                 }
                 $payload=ReceiptSnapshot::refresh($read,$old);unset($old);
+                $payload['normalized']=(new ReceiptNormalizer())->normalize($payload);
+                $payload['meta']['normalization']=$payload['normalized']['summary'];
                 $meta=$payload['meta'];
                 CacheWriter::write($path,$payload);unset($payload);
                 CacheWriter::write($statusPath,['state'=>'ok','last_success'=>$meta]);

@@ -17,6 +17,16 @@ $receiptState=['not_run'=>'Sin ejecutar','running'=>'En curso (o interrumpida)',
     <?php endforeach; ?>
     </tbody></table></div>
     <?php endif; ?>
+    <?php if(isset($receiptMeta['normalization'])): ?>
+    <h5 class="font-bold">Normalización documental · diagnóstico</h5>
+    <p>No constituye un indicador de cumplimiento. Solo líneas vinculadas a movimientos recuperados.</p>
+    <?php foreach(['events'=>'Movimientos','reconciliation'=>'Conciliación por línea','documentary_status'=>'Estado documental por línea'] as $key=>$label): ?>
+    <p><strong><?= htmlspecialchars($label) ?>:</strong>
+    <?php foreach(($receiptMeta['normalization'][$key]??[]) as $name=>$count): ?>
+    <?= htmlspecialchars(['receipt'=>'Recepción','return'=>'Devolución','pending'=>'Pendiente','cancelled'=>'Cancelado','internal'=>'Interno','scrap'=>'Desecho','unresolved'=>'Sin resolver','matched'=>'Coincide','difference'=>'Diferencia','undetermined'=>'Indeterminado','none'=>'Sin recepción neta','partial'=>'Parcial','complete'=>'Completo','above_ordered'=>'Superior a lo ordenado'][$name]??$name) ?>: <?= (int)$count ?> ·
+    <?php endforeach; ?></p>
+    <?php endforeach; ?>
+    <?php endif; ?>
     <form method="POST" action="?module=config" class="flex flex-wrap gap-2">
         <input type="hidden" name="_csrf" value="<?= htmlspecialchars(CsrfProtection::token(),ENT_QUOTES,'UTF-8') ?>">
         <button name="action" value="sync_receipts" class="px-4 py-2 rounded-lg bg-cresta-navy text-white font-bold">Sincronizar recepciones</button>

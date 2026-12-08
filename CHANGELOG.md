@@ -1,8 +1,12 @@
 # Changelog
 
+## D3.0 — Etapa 5: núcleo interno del constructor de reportes
+
+Motor de consultas por modelo raíz (PR, OC, líneas PR u OC), campos permitidos, relaciones a uno por ID, filtros AND tipados, orden estable y paginación. Una fila por ID raíz; relaciones múltiples no se expanden, evitando duplicar importes de cabecera. Referencias conservan ID y etiqueta; relaciones ausentes devuelven null y diagnóstico. Solo Manager en esta etapa, sin endpoint ni interfaz; permisos específicos, interfaz y exportación Excel se incorporarán en etapas 6–7. Inventarios, OTIF y tiempos de entrega excluidos; qty_received es cantidad recibida de la línea. Conciliación real con Odoo y pruebas de rendimiento pendientes. Etapa 4: Action #55 y 14/14 pruebas funcionales en Devs confirmadas por el responsable. Producción intacta.
+
 ## D3.0 — Etapa 4: rango personalizado de fechas
 
-Modo Rango en SLA, Gasto y Proveedores 360°. Fechas civiles inclusivas por creación PR/OC y líneas, selección por módulo y usuario en sesión; admite cruces de mes y año. No modifica ventana de importación, cron, búsqueda global ni permisos. Gráficas y tabla mensual acotadas al rango; benchmark global SLA no disponible en modo personalizado al no existir agregado diario autorizado. Validación técnica en GitHub Actions y validación funcional en staging pendientes. Producción 2.0 intacta.
+Modo Rango en SLA, Gasto y Proveedores 360°. Fechas civiles inclusivas por creación PR/OC y líneas, selección por módulo y usuario en sesión; admite cruces de mes y año. No modifica ventana de importación, cron, búsqueda global ni permisos. Gráficas y tabla mensual acotadas al rango; benchmark global SLA no disponible en modo personalizado al no existir agregado diario autorizado. GitHub Actions #55 y 14/14 pruebas funcionales en Devs confirmadas por el responsable. Producción 2.0 intacta.
 
 ## D3.0 — Etapa 3, integración relacional incremental (2026-12-08)
 

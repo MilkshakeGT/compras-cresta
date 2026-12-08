@@ -41,3 +41,4 @@ jobs:
           php tests/relational_snapshot.php
           php tests/relational_refresh.php
           node tests/custom_range.js
+          php tests/report_query.php

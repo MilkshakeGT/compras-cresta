@@ -196,3 +196,8 @@ Configuración separa operaciones y diagnóstico de recepciones de Usuarios. Dos
 ## D3.0 — Corrección de memoria en módulo Recepciones
 
 Dev reporta REPORT_MEMORY al abrir Recepciones tras 5ace82b. La ruta receipts_query aún decodificaba el JSON completo; ahora utiliza el lector incremental compartido y conserva la misma agregación, filtros, opciones y paginación de 25 filas. Excel recupera lotes de hasta 1000 filas y verifica identidad de publicación y total antes de generar el archivo; si el cron cambia la publicación se cancela para evitar mezclar datos. No se recorta el universo ni se cambian límites PHP, cron o fórmulas. El lector requiere proyección schema 2 vigente; instalaciones antiguas deben publicar recepciones antes de consultar. Prueba sintética existente bajo 64 MiB ampliada al módulo y último lote de Excel; CI y Devs pendientes. Producción intacta.
+
+
+## D3.0 — Candidato definitivo a 3.0
+
+8 de diciembre de 2026. Responsable confirma consulta anual de recepciones y Excel completo, sincronización incremental integral y reconstrucción completa integral en Devs (3/3). Carga de Recepciones restaurada y CI del commit 876d1eb aprobado. Se mantienen las validaciones anteriores y limitaciones documentadas, incluida cobertura operativa no comprobada, publicaciones independientes y ausencia de auditoría exhaustiva de todos los consumidores de caché. Pendiente autorización expresa de rama 3.0, despliegue, validación productiva y consolidación ZIP/fuentes. Sin cambios ejecutables; producción 2.0 preservada.

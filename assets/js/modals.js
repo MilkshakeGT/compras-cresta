@@ -1048,7 +1048,7 @@ function renderDocumentTimeline(data) {
         steps.push({
             state: fCreSol ? 'done' : 'pending',
             title: '1. Creación Solicitud',
-            date: fCreSol || 'Sin fecha',
+            date: fCreSol || (m.timeline_direct ? 'Fecha no disponible' : 'Sin fecha'),
             actor: `${m.solicitud || '—'} · ${shortName(m.solicitado_por || '')}`,
             delta: ''
         });
@@ -1056,7 +1056,7 @@ function renderDocumentTimeline(data) {
         steps.push({
             state: fAprSol ? 'done' : 'pending',
             title: '2. Aprobación Solicitud',
-            date: fAprSol || 'Sin fecha aprobación',
+            date: fAprSol || (m.timeline_direct ? 'Fecha de aprobación no disponible' : 'Sin fecha aprobación'),
             actor: `Aut: ${shortName(m.autorizador_sol || sm.autorizador_sol || '—')}`,
             delta: fmtDaysPill(m.d_aprob_sol ?? sm.d_aprob_sol, 2, 5)
         });
@@ -1081,10 +1081,18 @@ function renderDocumentTimeline(data) {
             const subAut = fAprOc ? `Aprob. OC: ${fAprOc.split(' ')[0]} · ` : '';
             steps.push({
                 state: 'done',
-                title: '4. Aprobada y en SAP',
+                title: m.timeline_direct && !fAprOc ? '4. En SAP · aprobación sin fecha' : '4. Aprobada y en SAP',
                 date: fSap,
                 actor: `${subAut}SAP ${m.oc_sap || ''}`,
                 delta: fmtDaysPill(m.d_to_sap_oc, 2, 5)
+            });
+        } else if (m.timeline_direct && m.en_sap) {
+            steps.push({
+                state: 'pending',
+                title: '4. SAP registrado · fecha no disponible',
+                date: 'SAP ' + (m.oc_sap || ''),
+                actor: fAprOc ? 'Aprob. OC: ' + fAprOc : 'Fecha de aprobación no disponible',
+                delta: ''
             });
         } else if (fAprOc) {
             steps.push({
@@ -1097,9 +1105,9 @@ function renderDocumentTimeline(data) {
         } else {
             steps.push({
                 state: 'pending',
-                title: '4. Pendiente Aprob. / SAP',
+                title: m.timeline_direct ? '4. Aprobación / SAP sin fecha' : '4. Pendiente Aprob. / SAP',
                 date: `Estatus actual: ${m.estado_oc || 'En proceso'}`,
-                actor: m.autorizador_oc_1 ? `Aut. 1: ${shortName(m.autorizador_oc_1)}` : 'Sin aprobar para SAP',
+                actor: m.autorizador_oc_1 ? `Aut. 1: ${shortName(m.autorizador_oc_1)}` : (m.timeline_direct ? 'Sin fecha de aprobación disponible' : 'Sin aprobar para SAP'),
                 delta: `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">En curso</span>`
             });
         }
@@ -1179,6 +1187,7 @@ function renderDocumentNoteSection(data) {
     }
 
     const srcMeta = data.type === 'sol' ? (data.meta || {}) : (data.sol_meta || data.meta || {});
+    if(data.source==='odoo_on_demand'&&!data.sol_meta){noteBox.classList.add('hidden');noteBox.innerHTML='';return;}
     const currentNote = String(srcMeta.buyer_note || '').trim();
     const noteBy = String(srcMeta.note_by || '').trim();
     const noteAt = String(srcMeta.note_at || '').trim();

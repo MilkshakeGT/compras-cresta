@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D3.0 — Etapa 12: línea de tiempo del detalle OC directo
+
+Evidencia Devs Action #84: P16472 abre con 17 líneas y SAP 104311, pero línea de tiempo omitía fechas PR/OC/SAP. Causa comprobada en código: contrato de metadatos incompleto, no evidencia de incumplimiento operativo. Se recuperan create_date/date_start, approval_date, assigned_to y state de PR, date_approve, sap_date y autorizadores de OC; se mapean campos y duraciones conforme a integración existente, fechas Guatemala y Date sin desplazamiento (mediodía local convencional). Si SAP tiene referencia pero falta fecha, se muestra explícitamente dato no disponible sin afirmar que no está aprobado; tampoco se afirma aprobación solo por fecha SAP. Se oculta nota no consultada en respaldo directo. Pruebas sintéticas de fechas, autorizadores, SAP y faltantes añadidas. CI y cotejo real Odoo pendientes. Sin cambios de sincronización, permisos ni producción.
+
 ## D3.0 — Etapa 12: restauración de atribución y corrección Action #83
 
 Action #83 falló en tests/receipt_order_detail.php línea 13. Comparación con commit validado 158ff46 identifica regresión por árbol base anterior en la publicación 1a25fb0: ReceiptOrderAttribution y su prueba perdieron requested_by/requester. Se restauran ambos archivos íntegros desde 158ff46 sobre el árbol vigente 3443432, se separan las aserciones de detalle y se añade verificación de adquisición de solicitante durante sincronización. Se conservan las correcciones posteriores de búsqueda, columnas y detalle OC. No se relajan las pruebas ni se cambian permisos o cron. CI y Devs pendientes; sincronización incremental necesaria para recuperar solicitantes si la proyección fue regenerada durante la regresión. Producción no modificada.

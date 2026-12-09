@@ -123,7 +123,8 @@ final class ReceiptDashboard
         return ['generation'=>$payload['generation']??null,'published_at'=>self::local($payload['published_at_utc']),'total'=>$detailTotal,'base_total'=>$total,'counts'=>$counts,'months'=>$months,'documents'=>count($docs),'orders'=>count($orders),'exceptions'=>$exceptions,'pending_exceptions'=>$pendingExceptions,'other_exceptions'=>$otherExceptions,'rows'=>$rows,'options'=>$options,'attribution_available'=>($payload['schema_v']??1)===2||!empty($main['spend_records']),'direct_attribution'=>($payload['schema_v']??1)===2];
     }
     public static function query(string $dir,array $q,array $user): array {
-        if(($user['role']??null)!=='manager'||(isset($user['active'])&&!$user['active']))throw new DomainException();
+        require_once __DIR__.'/ReceiptAccess.php';
+        if(!ReceiptAccess::allowed($user))throw new DomainException();
         require_once __DIR__.'/../Reports/ReceiptProjectionReader.php';
         if(($q['export']??false)===true&&!isset($q['batch']))$q['batch']=1000;
         return self::aggregate(ReceiptProjectionReader::rows($dir,$user),['schema_v'=>2],[],$q);

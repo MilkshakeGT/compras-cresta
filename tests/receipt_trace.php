@@ -15,7 +15,7 @@ $d=ReceiptTrace::find($p,'documents','P100');check($d['total']===2&&count($d['li
 $p['rows'][0]['requester']='Solicitante A';$p['rows'][1]['requester']='Solicitante B';
 $d=ReceiptTrace::find($p,'documents','Solicitante A');check($d['total']===1&&$d['rows'][0]['solicitante']==='Solicitante A / Solicitante B');
 try{ReceiptTrace::load('/not-a-directory',['role'=>'buyer']);throw new LogicException();}catch(DomainException){}
-check(ActionRouter::authorize(['role'=>'buyer','modules'=>['receipts']],'receipt_trace','GET')===403);
+check(ActionRouter::authorize(['role'=>'buyer','modules'=>['receipts']],'receipt_trace','GET')===200);
 check(ActionRouter::authorize(['role'=>'manager'],'receipt_trace','GET')===200);
 $row=['order_id'=>10,'order'=>'P100','line_id'=>1,'kind'=>'receipt','date_basis'=>'done','date'=>'2026-12-07 12:00:00','documentary_status'=>'complete','reconciliation'=>'matched'];
 $c=ReceiptCycle::summarize([$row],[1]);check($c['state']==='complete'&&$c['completion_date']===$row['date']);

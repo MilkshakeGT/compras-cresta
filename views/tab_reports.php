@@ -25,7 +25,7 @@ foreach ($reportCatalog as $m=>$fields) foreach ($fields as $path=>$type) {
                     <option value="purchase.order">Órdenes de compra (OC)</option>
                     <option value="purchase.request.line">Líneas de solicitudes</option>
                     <option value="purchase.order.line">Líneas de órdenes</option>
-                    <?php if($isManager): ?><option value="receipt.move">Movimientos de recepción documentada</option><?php endif; ?>
+                    <?php if(isset($reportCatalog['receipt.move'])): ?><option value="receipt.move">Movimientos de recepción documentada</option><?php endif; ?>
                 </select>
             </label>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">

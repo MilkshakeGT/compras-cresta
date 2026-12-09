@@ -14,7 +14,7 @@ final class ReceiptReportSource
         $rows=[];$from=null;$to=null;
         $keys=$paths===null?self::FIELDS:array_intersect_key(self::FIELDS,array_fill_keys($paths,true));
         foreach($source as $r){
-            $row=array_intersect_key($r,$keys);$row['id']=$r['move_id'];
+            $row=array_intersect_key($r,$keys);if(isset($r['attribution_source']))$row['attribution_source']=$r['attribution_source'];$row['id']=$r['move_id'];
             if(isset($keys['location_exception']))$row['location_exception']=($r['location_exception']??false)?'yes':'no';
             $date=$r['date']??null;$utc=$date!==null?ReportDateTime::toUtc($date):null;
             if(isset($keys['date']))$row['date']=$utc;

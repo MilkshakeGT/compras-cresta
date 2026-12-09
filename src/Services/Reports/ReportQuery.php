@@ -4,6 +4,7 @@ require_once __DIR__ . '/QueryFieldCatalog.php';
 require_once __DIR__ . '/ReportValueLabels.php';
 require_once __DIR__ . '/ReportDateTime.php';
 require_once __DIR__ . '/ReportScope.php';
+require_once __DIR__ . '/../Inventory/ReceiptAccess.php';
 
 /** Authorized report queries. No arbitrary expressions or writes. */
 final class ReportQuery
@@ -16,11 +17,15 @@ final class ReportQuery
 
     public function __construct(array $snapshot, array $user, ?array $main=null)
     {
-        if (!ModulePermissions::allows($user,'reports') || (($user['role']??null)!=='manager' && $main===null)) {
+        if (!ModulePermissions::allows($user,'reports') || (($user['role']??null)!=='manager' && $main===null && !array_key_exists(ReceiptReportSource::MODEL,$snapshot['models']))) {
             throw new DomainException('Consulta interna restringida a Manager.');
         }
         if (array_key_exists(ReceiptReportSource::MODEL,$snapshot['models'])) {
-            if (($user['role']??null)!=='manager'||count($snapshot['models'])!==1) throw new DomainException('Recepciones restringidas a Manager.');
+            if (!ReceiptAccess::allowed($user)||count($snapshot['models'])!==1) throw new DomainException('Acceso denegado a Recepciones.');
+            if(($user['role']??null)!=='manager'){
+                $buyers=ReceiptAccess::buyers($user);
+                $snapshot['models'][ReceiptReportSource::MODEL]=array_values(array_filter($snapshot['models'][ReceiptReportSource::MODEL],static fn($row)=>ReceiptAccess::owns($row,$buyers)));
+            }
             $this->models=$snapshot['models'];$this->coverage=$snapshot['coverage'];return;
         }
         if ($main!==null) $this->buyers=ReportBuyerAttribution::build($snapshot['models'],$main);

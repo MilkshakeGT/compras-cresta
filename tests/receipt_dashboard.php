@@ -18,6 +18,6 @@ $a=ReceiptOrderAttribution::resolve(['follower_id'=>[1,'OC buyer'],'company_sele
 check($a['buyer']==='PR buyer'&&$a['society']==='PR society'&&$a['supplier']==='Proveedor'&&$a['requester']==='Solicitante real');
 session_start();$t=CsrfProtection::token();
 check(ActionRouter::authorize(['role'=>'manager'],'receipts_query','POST',$t)===200);
-check(ActionRouter::authorize(['role'=>'buyer','modules'=>['receipts']],'receipts_query','POST',$t)===403);
+check(ActionRouter::authorize(['role'=>'buyer','modules'=>['receipts']],'receipts_query','POST',$t)===200);
 check(ActionRouter::authorize(['role'=>'manager'],'receipts_query','POST',null)===403);
 echo "Receipt dashboard OK\n";

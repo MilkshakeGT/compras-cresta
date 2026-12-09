@@ -225,9 +225,18 @@
         try{
             if(op==='load'){
                 const item=designs.find(x=>x.id===id);if(!item)throw Error('Selecciona un diseño.');
-                const q=item.query;model.value=q.model;reset();selected=[...q.fields];renderFields();
-                (q.filters||[]).forEach((filter,i)=>addFilter(filter,item.labels?.[i]||[]));
-                (q.sort||[]).forEach(addSort);el('reportDesignName').value=item.name;el('reportDesignVisibility').value=item.editable?item.visibility:'private';status.textContent=item.editable?'Diseño cargado.':'Diseño compartido cargado. Puedes guardar una copia propia.';return;
+                const q=item.query;
+                if(!q||!Object.hasOwn(catalog,q.model)||![...model.options].some(o=>o.value===q.model))throw Error('Este diseño utiliza un modelo al que no tienes acceso.');
+                const filters=(q.filters||[]).map(f=>f.op==='eq'||f.op==='ne'?{...f,op:f.op==='eq'?'in':'not_in',value:[f.value]}:{...f});
+                const available=catalog[q.model];
+                if(!Array.isArray(q.fields)||!q.fields.length||q.fields.some(f=>!Object.hasOwn(available,f))||filters.some(f=>!Object.hasOwn(available,f.field))||(q.sort||[]).some(s=>!Object.hasOwn(available,s.field)))throw Error('El diseño contiene campos no disponibles.');
+                model.value=q.model;reset();selected=[...q.fields];renderFields();
+                filters.forEach((filter,i)=>addFilter(filter,item.labels?.[i]||[]));
+                (q.sort||[]).forEach(addSort);
+                const restored=build();
+                const normalized=f=>({join:f.join||'and',field:f.field,op:f.op,...(f.op==='is_null'?{}:{value:f.value})});
+                if(restored.model!==q.model||JSON.stringify(restored.fields)!==JSON.stringify(q.fields)||JSON.stringify(restored.filters.map(normalized))!==JSON.stringify(filters.map(normalized))||JSON.stringify(restored.sort.map(s=>[s.field,s.direction]))!==JSON.stringify((q.sort||[]).map(s=>[s.field,s.direction])))throw Error('No se pudo restaurar el diseño completo. Revisa sus filtros.');
+                el('reportDesignName').value=item.name;el('reportDesignVisibility').value=item.editable?item.visibility:'private';status.textContent=item.editable?'Diseño cargado.':'Diseño compartido cargado. Puedes guardar una copia propia.';return;
             }
             const item=designs.find(x=>x.id===id);
             if(op==='delete'&&(!item?.editable||!window.confirm('¿Eliminar este diseño?')))return;

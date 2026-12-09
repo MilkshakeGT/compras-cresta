@@ -1,5 +1,9 @@
 # Changelog
 
+## D3.0 — Corrección posterior a liberación: acceso asignable a Recepciones y diseños compartidos
+
+9 diciembre 2026. Autorizado por responsable: Recepciones se incorpora a módulos asignables desde Configuración. Manager conserva acceso completo; compradores requieren asignación explícita, sin modificar permisos existentes automáticamente. El lector incremental filtra antes de opciones, indicadores, trazabilidad y exportaciones por comprador atribuido desde OC/PR de Odoo, excluyendo movimientos sin atribución válida. El constructor requiere permisos de reportes y recepciones para este modelo; diseños públicos no conceden permisos. Se valida restauración de modelo, columnas, filtros y orden y se adapta eq/ne histórico a selección múltiple. Pruebas sintéticas de aislamiento añadidas; CI y Devs pendientes. Producción 3.0 intacta. No se incrementa versión sin autorización.
+
 ## 3.0 — Liberación productiva validada · 8 de diciembre de 2026
 
 El responsable autorizó la creación de 3.0 desde D3.0, commit exacto fe79e7690ffd68e3b1be02bb9c871d9a347c3fa3 (CI success, run 48173429562). Confirma 7/7 comprobaciones productivas: deploy, seis aplicaciones y numeración, sincronización completa integral, indicadores, búsqueda y trazabilidad PR–OC–Recepción, constructor de reportes y cron de 30 minutos. Rama 2.0 preservada en 68d62141a149993efcdf3770c487a3ef4e8a179e para reversión. Producción validada por el responsable, no mediante acceso directo al hosting. Se conservan limitaciones de cobertura documental, casos complementarios no comprobados y riesgos residuales de memoria. Registro documental en D3.0; rama productiva permanece en el commit desplegado y aprobado. Pendiente incorporación y verificación de ZIP actuales en fuentes del proyecto; cierre administrativo aún no completo.

@@ -9,7 +9,7 @@ final class ReportController
     {
         $models=[];
         foreach (QueryFieldCatalog::FIELDS as $root=>$unused) {
-            if($root===ReceiptReportSource::MODEL&&$user!==null&&($user['role']??'')!=='manager')continue;
+            if($root===ReceiptReportSource::MODEL&&$user!==null&&!ModulePermissions::allows($user,'receipts'))continue;
             $fields=[];
             self::collect($root,'',0,$fields);
             $models[$root]=$fields;
@@ -34,10 +34,11 @@ final class ReportController
             $query=json_decode($body,true,32,JSON_THROW_ON_ERROR);
             if (!is_array($query) || array_is_list($query)) throw new InvalidArgumentException();
             $receipt=($query['model']??null)===ReceiptReportSource::MODEL;
-            if($receipt&&($user['role']??'')!=='manager')return [403,['ok'=>false,'error'=>'Recepciones restringidas a Manager.']];
+            if($receipt&&!ModulePermissions::allows($user,'receipts'))return [403,['ok'=>false,'error'=>'No tienes acceso a Recepciones.']];
             if($receipt){
                 $paths=$options?[$query['field']??null]:array_merge(is_array($query['fields']??null)?$query['fields']:[],is_array($query['filters']??null)?array_column($query['filters'],'field'):[],is_array($query['sort']??null)?array_column($query['sort'],'field'):[]);
                 foreach($paths as $path){if(!is_string($path))throw new InvalidArgumentException();QueryFieldCatalog::resolve(ReceiptReportSource::MODEL,$path);}
+                $paths=array_values(array_unique(array_merge($paths,['buyer','order_id'])));
                 $read=static function()use($readReceipts,$paths){$source=$readReceipts!==null?$readReceipts():throw new RuntimeException('Recepciones no disponibles.');return is_array($source)?ReceiptReportSource::snapshot($source,$paths):ReceiptReportSource::fromRows($source,$paths);};
             }
             $needsMain=($user['role']??null)==='buyer';

@@ -23,7 +23,7 @@ final class ReportDesignStore
                 $item['editable']=false;$result[]=$item;
             }
         }
-        if(($user['role']??'')!=='manager')$result=array_values(array_filter($result,static fn($item)=>($item['query']['model']??null)!==ReceiptReportSource::MODEL));
+        if(!ModulePermissions::allows($user,'receipts'))$result=array_values(array_filter($result,static fn($item)=>($item['query']['model']??null)!==ReceiptReportSource::MODEL));
         usort($result,static fn($a,$b)=>($b['editable']<=>$a['editable'])?:strnatcasecmp($a['name'],$b['name'])?:strcmp($a['id'],$b['id']));
         return $result;
     }
@@ -58,7 +58,7 @@ final class ReportDesignStore
                 // Validate with an empty schema, without loading business data.
                 $empty=['source'=>'odoo_api','schema_v'=>1,'coverage'=>[],'models'=>array_fill_keys(array_keys(RelationalSnapshot::MODELS),[])];
                 if(($query['model']??null)===ReceiptReportSource::MODEL){
-                    if(($user['role']??'')!=='manager')throw new DomainException('Recepciones restringidas a Manager.');
+                    if(!ModulePermissions::allows($user,'receipts'))throw new DomainException('No tienes acceso a Recepciones.');
                     $empty=ReceiptReportSource::snapshot(['rows'=>[]]);
                 }
                 (new ReportQuery($empty,['role'=>'manager']))->execute($query);

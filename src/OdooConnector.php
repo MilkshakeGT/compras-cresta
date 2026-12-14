@@ -619,10 +619,37 @@ class OdooConnector
                 error_log('Receipt integration failed: '.get_class($e));
                 $receipt=['ok'=>false,'message'=>'Recepciones: actualización no disponible.'];
             }
+            try {
+                $alerts=$this->syncPriceAlerts();
+            } catch (Throwable $e) {
+                error_log('Price alert integration failed: '.get_class($e));
+                $alerts=['ok'=>false,'message'=>'Alertas: actualización pendiente; se reintentará.'];
+            }
+            $result['alerts']=$alerts;
+            $result['message'].=' '.$alerts['message'];
             $result['receipts']=$receipt;
             $result['message'].=' '.$receipt['message'];
         }
         return $result;
+    }
+
+    private function syncPriceAlerts(): array
+    {
+        require_once __DIR__.'/Services/Alerts/PriceLedger.php';
+        require_once __DIR__.'/Services/Alerts/PriceBatch.php';
+        $cfg=require $this->configPath;
+        $url=(string)$cfg['url'];$db=(string)$cfg['db'];$key=(string)$cfg['api_key'];
+        $uid=$this->rpc($url,'common','authenticate',[$db,(string)$cfg['username'],$key,[]]);
+        if (!is_int($uid)||$uid<=0) throw new RuntimeException('Autenticación Odoo fallida.');
+        $reader=function(string $model,string $method,array $args,array $kwargs) use ($url,$db,$key,$uid) {
+            return $this->rpc($url,'object','execute_kw',[$db,$uid,$key,$model,$method,$args,$kwargs]);
+        };
+        $dir=dirname($this->cachePath);
+        $names=(new IntercompanyExclusions($dir))->names();
+        return PriceLedger::run($dir,static function($watermark,$at) use ($reader,$names) {
+            foreach(PriceBatch::candidates($reader,$watermark,$at) as $order)
+                yield from PriceBatch::evaluateOrder($order,$reader,$names,$at);
+        },new DateTimeImmutable('now',new DateTimeZone('UTC')));
     }
 
     public function syncReceipts(bool $rebuild=false): array

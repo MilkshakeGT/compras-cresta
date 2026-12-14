@@ -34,7 +34,7 @@ final class PriceReplay
         if(count($orders)!==1) throw new RuntimeException('Ambiguous order');
         return self::evaluateOrder($orders[0],$rpc,$excludedNames);
     }
-    public static function evaluateOrder(array $oc,callable $rpc,array $excludedNames): array
+    public static function evaluateOrder(array $oc,callable $rpc,array $excludedNames,array $excludedLines=[]): array
     { 
         $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
         $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
@@ -66,11 +66,11 @@ final class PriceReplay
             if(!$o) throw new RuntimeException('Missing history header');
             $refs[]=$canonical($l,$o);
         }
-        $engine=new PriceEngine($units,$base,array_values(array_unique($excluded)));
+        $engine=new PriceEngine($units,$base,array_values(array_unique($excluded)),$excludedLines);
         $results=[];
         foreach($lines as $l) $results[]=['source'=>$l,'evaluation'=>$engine->evaluate($canonical($l,$oc),$refs,$at)];
         return ['order'=>$oc,'cutoff'=>$at->format(DATE_ATOM),'history_count'=>count($history),'history_headers'=>array_values($headers),
             'excluded_supplier_ids'=>array_values(array_unique($excluded)),'results'=>$results,
-            'limitations'=>['Current Odoo values, not historical revisions','Creation date proxy for submission','Current intercompany configuration','No audited line exclusions yet']];
+            'limitations'=>['Current Odoo values, not historical revisions','Creation date proxy for submission','Current intercompany configuration','Current audited line exclusions when supplied']];
     }
 }

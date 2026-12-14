@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/PriceEngine.php';
+require_once __DIR__.'/PriceBuyerAttribution.php';
 require_once __DIR__.'/PriceHistory.php';
 require_once __DIR__.'/PriceExclusions.php';
 
@@ -31,7 +32,7 @@ final class PriceBatch
     {
         $from=$watermark===null?$at->modify('-30 minutes')->format('Y-m-d H:i:s'):
             (new DateTimeImmutable($watermark,new DateTimeZone('UTC')))->modify('-15 minutes')->format('Y-m-d H:i:s');
-        $fields=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
+        $fields=['id','name','state','partner_id','currency_id','company_select','assigned_to','request_id','follower_id','user_id','create_date','date_approve','write_date'];
         $active=['state','in',['to approve','approval_2','purchase','done']];
         $orders=[];
         foreach(self::rows($rpc,'purchase.order',[$active,'|',['state','in',['to approve','approval_2']],['write_date','>=',$from]],$fields) as $o) $orders[$o['id']]=$o;
@@ -43,7 +44,8 @@ final class PriceBatch
     }
     public static function evaluateOrders(array $orders,callable $rpc,array $excludedNames,DateTimeImmutable $at,string $dir): array
     {
-        $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
+        $orders=PriceBuyerAttribution::resolve($orders,static fn($m,$d,$f)=>self::rows($rpc,$m,$d,$f));
+        $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','request_id','follower_id','user_id','create_date','date_approve','write_date'];
         $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
         $lines=[];$byOrder=[];
         foreach($orders as $oc) $byOrder[$oc['id']]=$oc;
@@ -80,6 +82,7 @@ final class PriceBatch
             $c=$canonical($l,$oc);
             $revision=$c; unset($revision['state'],$revision['date_approve']);
             $revision['company_id']=self::id($oc['company_select']);
+            // Preserve legacy fingerprint contract; attribution is evidence metadata.
             $revision['buyer_id']=self::id($oc['assigned_to']);
             $results[]=['line_id'=>$l['id'],'revision'=>$revision,'source'=>['order'=>$oc,'line'=>$l],'evaluation'=>$engine->evaluate($c,$refs[$c['product_id'].':'.$c['currency_id']]??[],$at)];
         }

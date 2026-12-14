@@ -395,15 +395,20 @@ class OdooConnector
     public function inspectPrices(string $model): array
     {
         require_once __DIR__.'/Services/Alerts/PriceDiscovery.php';
-        if (!isset(PriceDiscovery::FIELDS[$model])) throw new InvalidArgumentException('Modelo no permitido.');
+        require_once __DIR__.'/Services/Alerts/PriceReplay.php';
+        require_once __DIR__.'/Services/IntercompanyExclusions.php';
+        $case=str_starts_with($model,'replay:')?substr($model,7):null;
+        if (!isset(PriceDiscovery::FIELDS[$model])&&!in_array($case,PriceReplay::CASES,true)) throw new InvalidArgumentException('Modelo no permitido.');
         if (!$this->isConfigured()) throw new RuntimeException('Odoo no configurado.');
         $cfg=require $this->configPath;
         $url=(string)$cfg['url'];$db=(string)$cfg['db'];$key=(string)$cfg['api_key'];
         $uid=$this->rpc($url,'common','authenticate',[$db,(string)$cfg['username'],$key,[]]);
         if (!is_int($uid)||$uid<=0) throw new RuntimeException('Autenticación Odoo fallida.');
-        return PriceDiscovery::inspect($model,function(string $model,string $method,array $args,array $kwargs) use ($url,$db,$key,$uid) {
+        $reader=function(string $model,string $method,array $args,array $kwargs) use ($url,$db,$key,$uid) {
             return $this->rpc($url,'object','execute_kw',[$db,$uid,$key,$model,$method,$args,$kwargs]);
-        });
+        };
+        if ($case!==null) return PriceReplay::run($case,$reader,(new IntercompanyExclusions(dirname($this->cachePath)))->names());
+        return PriceDiscovery::inspect($model,$reader);
     }
 
     private function rpc(string $url, string $service, string $method, array $args): mixed

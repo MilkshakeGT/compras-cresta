@@ -700,7 +700,7 @@ class OdooConnector
             $rows=PriceBatch::evaluateOrders($orders,$reader,$names,$at,$dir);
             error_log(sprintf('Price alerts: candidates=%d lines=%d candidate_seconds=%.3f evaluation_seconds=%.3f',count($orders),count($rows),$candidateSeconds,microtime(true)-$start-$candidateSeconds));
             yield from $rows;
-        },new DateTimeImmutable('now',new DateTimeZone('UTC')));
+        },new DateTimeImmutable('now',new DateTimeZone('UTC')),static fn($ids)=>PriceBatch::historicalBuyers($ids,$reader));
     }
 
     public function syncReceipts(bool $rebuild=false): array

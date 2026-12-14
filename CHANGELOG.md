@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 5.1: recuperación selectiva
+
+Devs con lotes 2000: 57.16 s, Recepciones 38.32 s/76 llamadas. Cabeceras de recepción, líneas y cabeceras OC se reutilizan por manifiesto de write_date e invalidación por cambios de movimientos y líneas dependientes. Relectura integral al iniciar y cada hora en el cron existente; PR de atribución y catálogos permanecen en lectura directa por seguridad. Cambios calculados sin propagación detectable pueden esperar hasta reconciliación; no se garantiza equivalencia inmediata. Pendiente CI y comparación funcional Devs. Reversión al commit 4f58cfc.
+
 ## D4.0 — Etapa 5.1: lotes de Recepciones
 
 Medición Devs: 98.56 s totales, Recepciones 79.39 s y 283 llamadas (74.16 s API). Se amplían lotes de IDs y páginas de Recepciones de 500 a 2000, incluida atribución PR. Se preservan manifiestos, reconciliación, relectura de campos calculados, validación de relaciones y paginación por ID. Sin cambios de permisos, cron o indicadores. Pendiente CI, memoria y comparación real de tiempos y cobertura; reversión a lotes de 500 si el servidor no admite 2000.

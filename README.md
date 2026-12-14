@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 8: alcance revisado
+
+Por decisión del responsable, se retira Web Push del alcance: evitar fatiga de alertas por volumen diario de OC. Se mantienen exclusivamente las notificaciones internas de etapa 7 en portal, módulos y PWA, sin avisos del sistema operativo, correo ni sonido. No se incorpora Composer, VAPID ni dependencias adicionales. Action #106 confirmada por el responsable; validación funcional de notificaciones internas diferida a las pruebas globales previas a producción.
+
 ## D4.0 — Etapa 7: notificaciones internas
 
 Campana global Manager, lectura individual persistente por usuario, notificaciones derivadas de IDs del ledger (incluye detecciones existentes), paginación de 30, actualización cada 60 segundos con página visible y al recuperar foco. Abrir evidencia registra lectura sin modificar gestión. Sin Odoo adicional, correo ni cambios al cron. CI y validación funcional global pendientes; no incluye push.

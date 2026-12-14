@@ -39,27 +39,34 @@ final class PriceBatch
             foreach(self::rows($rpc,'purchase.order',[$active,['id','in',$chunk]],$fields) as $o) $orders[$o['id']]=$o;
         return array_values($orders);
     }
-    public static function evaluateOrder(array $oc,callable $rpc,array $excludedNames,DateTimeImmutable $at): array
+    public static function evaluateOrders(array $orders,callable $rpc,array $excludedNames,DateTimeImmutable $at): array
     {
         $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
         $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
-        $lines=self::rows($rpc,'purchase.order.line',[['order_id','=',$oc['id']],['display_type','=',false]],$lf);
+        $lines=[];$byOrder=[];
+        foreach($orders as $oc) $byOrder[$oc['id']]=$oc;
+        foreach(array_chunk(array_keys($byOrder),200) as $ids)
+            foreach(self::rows($rpc,'purchase.order.line',[['order_id','in',$ids],['display_type','=',false]],$lf) as $l) $lines[]=$l;
         if (!$lines) return [];
         $products=array_values(array_unique(array_filter(array_map(fn($l)=>self::id($l['product_id']),$lines))));
         $from=$at->sub(new DateInterval('P365D'))->format('Y-m-d H:i:s');
-        $history=self::rows($rpc,'purchase.order.line',[['product_id','in',$products],['display_type','=',false],
-            ['order_id.state','in',['purchase','done']],['order_id.currency_id','=',self::id($oc['currency_id'])],
-            ['order_id.date_approve','>=',$from],['order_id.date_approve','<',$at->format('Y-m-d H:i:s')]],$lf);
+        $history=[];
+        $currencies=array_values(array_unique(array_map(fn($o)=>self::id($o['currency_id']),$orders)));
+        foreach(array_chunk($products,100) as $chunk)
+            foreach(self::rows($rpc,'purchase.order.line',[['product_id','in',$chunk],['display_type','=',false],
+            ['order_id.state','in',['purchase','done']],['order_id.currency_id','in',$currencies],
+            ['order_id.date_approve','>=',$from],['order_id.date_approve','<',$at->format('Y-m-d H:i:s')]],$lf) as $l) $history[]=$l;
         $headers=[];
         foreach(array_chunk(array_values(array_unique(array_map(fn($l)=>self::id($l['order_id']),$history))),500) as $ids)
             foreach(self::rows($rpc,'purchase.order',[['id','in',$ids]],$of) as $o) $headers[$o['id']]=$o;
         $base=[];$units=[];
-        foreach(self::rows($rpc,'product.product',[['id','in',$products]],['id','uom_id']) as $p) $base[$p['id']]=self::id($p['uom_id']);
+        foreach(array_chunk($products,500) as $chunk)
+        foreach(self::rows($rpc,'product.product',[['id','in',$chunk]],['id','uom_id']) as $p) $base[$p['id']]=self::id($p['uom_id']);
         $uids=array_values(array_unique(array_filter([...array_values($base),...array_map(fn($l)=>self::id($l['product_uom']),[...$lines,...$history])])));
         foreach(self::rows($rpc,'uom.uom',[['id','in',$uids]],['id','category_id','factor']) as $u)
             $units[$u['id']]=['category_id'=>self::id($u['category_id']),'factor'=>$u['factor']];
         $excluded=[];
-        foreach([$oc,...array_values($headers)] as $o) if(in_array(self::name($o['partner_id']),$excludedNames,true)) $excluded[]=self::id($o['partner_id']);
+        foreach([...$orders,...array_values($headers)] as $o) if(in_array(self::name($o['partner_id']),$excludedNames,true)) $excluded[]=self::id($o['partner_id']);
         $canonical=static fn($l,$o)=>['line_id'=>$l['id'],'order_id'=>$o['id'],'product_id'=>self::id($l['product_id']),
             'currency_id'=>self::id($o['currency_id']),'currency_code'=>self::name($o['currency_id']),
             'supplier_id'=>self::id($o['partner_id']),'uom_id'=>self::id($l['product_uom']),
@@ -69,16 +76,19 @@ final class PriceBatch
         foreach($history as $l){
             $o=$headers[self::id($l['order_id'])]??null;
             if(!$o) throw new RuntimeException('Missing history header');
-            $refs[]=$canonical($l,$o);
+            $c=$canonical($l,$o);
+            $refs[$c['product_id'].':'.$c['currency_id']][]=$c;
         }
         $engine=new PriceEngine($units,$base,array_values(array_unique($excluded)));
         $results=[];
         foreach($lines as $l) {
+            $oc=$byOrder[self::id($l['order_id'])]??null;
+            if(!$oc) throw new RuntimeException('Missing candidate header');
             $c=$canonical($l,$oc);
             $revision=$c; unset($revision['state'],$revision['date_approve']);
             $revision['company_id']=self::id($oc['company_select']);
             $revision['buyer_id']=self::id($oc['assigned_to']);
-            $results[]=['line_id'=>$l['id'],'revision'=>$revision,'source'=>['order'=>$oc,'line'=>$l],'evaluation'=>$engine->evaluate($c,$refs,$at)];
+            $results[]=['line_id'=>$l['id'],'revision'=>$revision,'source'=>['order'=>$oc,'line'=>$l],'evaluation'=>$engine->evaluate($c,$refs[$c['product_id'].':'.$c['currency_id']]??[],$at)];
         }
         return $results;
     }

@@ -23,5 +23,8 @@ try{
     try{PriceHistory::refresh($dir,[7],static function(){throw new RuntimeException('RPC failure');},$at->modify('+60 minutes'));ensure(false);}
     catch(RuntimeException $e){ensure($e->getMessage()==='RPC failure');}
     ensure(file_get_contents($dir.'/price_history.json')===$before);
+    $empty=static function($model,$domain,$fields){return [];};
+    [$lines]=PriceHistory::refresh($dir,[7],$empty,$at->modify('+24 hours'));
+    ensure(count($lines)===0);
     echo "Price history OK\n";
 }finally{foreach(glob($dir.'/*') as $p) unlink($p);rmdir($dir);}

@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — PDF corporativo y atribución preventiva
+
+Action #158 y auditoría mensual validadas por responsable; exportaciones funcionales. PDF compartido A4 horizontal con identidad Cresta, filtros, indicadores, tabla paginada y formatos numéricos; sin dependencias nuevas. Atribución de comprador compartida entre auditoría y nuevas detecciones preventivas. Se conserva fingerprint anterior para evitar duplicados; evidencias previas no se reescriben y se identifican como atribución anterior. Excel conserva estructura, con comprador corregido en nuevas detecciones. Pendiente CI, validación visual PDF y sincronización Devs.
+
 ## D4.0 — Atribución de comprador retrospectivo
 
 Validación Devs #153: apertura de OC confirmada; búsqueda Bryan sin coincidencias. Se sustituye assigned_to por atribución de comprador mediante follower_id de PR vinculada, follower_id de OC y user_id como respaldo. Dominio de conteo, sugerencias y ejecución compartido; resultados y exportaciones muestran comprador resuelto. Pendiente validar con Odoo real. No se modifica atribución de alertas preventivas persistidas ni motor de precios.

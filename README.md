@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 6: interfaz de alertas
+
+Portal 06 Alertas de Compras exclusivo Manager, filtros, indicadores de detecciones, impacto potencial por moneda y última revisión abierta por línea, evidencia histórica por IDs, Excel/PDF de selección, gestión auditada con nota y control de concurrencia bajo bloqueo del ledger. No cambia motor ni cron. Sin notificaciones ni exclusión histórica auditada todavía. Pendiente CI y Devs; lectura de ledger completo, sin paginación, referencias sin nombres históricos. No representa pérdida efectiva ni estado actual Odoo. Etapa 5.1: Devs selectiva 37.721 s frente a 98.558 s, 124 llamadas frente a 363; recepciones 16.543 s y 40 llamadas, 2 alertas nuevas. HTTP 502 previo recuperado en siguiente ejecución; regresión funcional y cobertura pendientes.
+
 ## D4.0 — Etapa 5.1: ventana incremental documental
 
 Action #52 confirmada; Devs integral 59.31 s y selectiva 47.23 s. Para cabeceras de recepción y OC y líneas OC se consulta write_date reciente por modelo, filtrando localmente IDs vinculados, con watermark al inicio y solapamiento de 900 s. Primera ejecución sin watermark fuerza lectura integral. Se mantienen manifiestos de movimientos y líneas, atribución PR directa y reconciliación horaria. Eliminaciones de documentos vinculados sin cambio detectable pueden quedar pendientes hasta reconciliación; no se garantiza equivalencia inmediata. Pruebas de reutilización y cambio reciente añadidas; pendiente CI y Devs. Reversión fced81f.

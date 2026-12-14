@@ -17,6 +17,7 @@ final class ReceiptSnapshot
     ];
     public const ORDER_ATTRIBUTION_FIELDS=['request_id','follower_id','user_id','company_select','partner_id','currency_id','create_date','sap_date'];
     private const BATCH=2000;
+    private const RECONCILE_SECONDS=3600;
 
     private static function id(mixed $v): ?int
     {
@@ -69,6 +70,33 @@ final class ReceiptSnapshot
         return array_values($result);
     }
 
+    private static function linked(callable $read,string $model,array $ids,array $old,array $fields,array $dirty,bool $full): array
+    {
+        if($full) return self::rows($read,$model,self::domains('id',$ids),$fields);
+        $manifest=self::rows($read,$model,self::domains('id',$ids),['id','write_date']);
+        self::completeRefs($manifest,$ids);
+        $index=array_column($old,null,'id');$result=[];$changed=[];
+        foreach($manifest as $id=>$row){
+            if(!is_string($row['write_date'])||$row['write_date']==='') throw new RuntimeException('Versión documental inválida.');
+            if(isset($index[$id])&&!isset($dirty[$id])&&$index[$id]['write_date']===$row['write_date']&&!array_diff($fields,array_keys($index[$id]))) $result[$id]=$index[$id];
+            else $changed[]=$id;
+        }
+        $fresh=self::rows($read,$model,self::domains('id',$changed),$fields);
+        self::completeRefs($fresh,$changed);
+        foreach($fresh as $id=>$row) if($row['write_date']!==$manifest[$id]['write_date']) throw new RuntimeException('Cambió un documento durante la consulta.');
+        $result+=$fresh;ksort($result,SORT_NUMERIC);return $result;
+    }
+
+    private static function dirtyRefs(array $old,array $new,string $field): array
+    {
+        $a=array_column($old,null,'id');$b=array_column($new,null,'id');$dirty=[];
+        foreach(array_unique(array_merge(array_keys($a),array_keys($b))) as $id){
+            if(($a[$id]??null)===($b[$id]??null)) continue;
+            foreach([$a[$id]??[], $b[$id]??[]] as $row) if(($ref=self::id($row[$field]??null))!==null) $dirty[$ref]=true;
+        }
+        return $dirty;
+    }
+
     private static function completeRefs(array $rows,array $expected): void
     {
         if (array_diff($expected,array_column($rows,'id'))) throw new RuntimeException('Relación de recepción no accesible.');
@@ -92,6 +120,8 @@ final class ReceiptSnapshot
     {
         if($previous!==null) self::validate($previous);
         $old=$previous['models']??[];$models=[];$stats=[];
+        $lastFull=$previous['meta']['last_full_linked_utc']??null;
+        $full=!is_string($lastFull)||strtotime($lastFull.' UTC')<=time()-self::RECONCILE_SECONDS;
         // Acquire all linked purchase movements and return candidates; no purchase creation-date cutoff.
         // Unlinked returns are retained as candidates, never classified as purchases here.
         $domain=['|',['purchase_line_id','!=',false],['origin_returned_move_id','!=',false]];
@@ -116,7 +146,14 @@ final class ReceiptSnapshot
         $models['stock.move.line']=self::reconcile($read,'stock.move.line',self::domains('move_id',$moveIds),$old['stock.move.line']??[],$stats);
         // Re-read linked headers and purchase lines: computed relationships/quantities can change without a parent write_date.
         $pickingIds=self::refs($models['stock.move'],'picking_id');
-        $headers=self::rows($read,'stock.picking',self::domains('id',$pickingIds),self::FIELDS['stock.picking']);
+        $dirtyMoves=self::dirtyRefs($old['stock.move.line']??[],$models['stock.move.line'],'move_id');
+        $dirtyPickings=self::dirtyRefs($old['stock.move']??[],$models['stock.move'],'picking_id');
+        $dirtyLines=self::dirtyRefs($old['stock.move']??[],$models['stock.move'],'purchase_line_id');
+        foreach(array_merge($old['stock.move']??[],$models['stock.move']) as $move) if(isset($dirtyMoves[$move['id']])){
+            if(($id=self::id($move['picking_id']))!==null)$dirtyPickings[$id]=true;
+            if(($id=self::id($move['purchase_line_id']))!==null)$dirtyLines[$id]=true;
+        }
+        $headers=self::linked($read,'stock.picking',$pickingIds,$old['stock.picking']??[],self::FIELDS['stock.picking'],$dirtyPickings,$full);
         self::completeRefs($headers,$pickingIds);
         for($depth=0;;$depth++){
             $missing=array_values(array_diff(array_unique(array_merge(self::refs($headers,'backorder_id'),self::refs($headers,'return_id'))),array_keys($headers)));
@@ -127,14 +164,14 @@ final class ReceiptSnapshot
         }
         ksort($headers,SORT_NUMERIC);$models['stock.picking']=array_values($headers);unset($headers,$more);
         $lineIds=self::refs($models['stock.move'],'purchase_line_id');
-        $models['purchase.order.line']=array_values(self::rows($read,'purchase.order.line',self::domains('id',$lineIds),self::FIELDS['purchase.order.line']));
+        $models['purchase.order.line']=array_values(self::linked($read,'purchase.order.line',$lineIds,$old['purchase.order.line']??[],self::FIELDS['purchase.order.line'],$dirtyLines,$full));
         self::completeRefs($models['purchase.order.line'],$lineIds);
         $orderIds=self::refs($models['purchase.order.line'],'order_id');
-        $models['purchase.order']=array_values(self::rows($read,'purchase.order',self::domains('id',$orderIds),array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS)));
+        $models['purchase.order']=array_values(self::linked($read,'purchase.order',$orderIds,$old['purchase.order']??[],array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS),self::dirtyRefs($old['purchase.order.line']??[],$models['purchase.order.line'],'order_id'),$full));
         self::completeRefs($models['purchase.order'],$orderIds);
         foreach(['stock.picking.type','stock.location','uom.uom'] as $model) $models[$model]=array_values(self::rows($read,$model,[[]],self::FIELDS[$model]));
         foreach($models as $model=>$rows) if(!isset($stats[$model])) $stats[$model]=['total'=>count($rows),'fetched'=>count($rows),'removed'=>count(array_diff(array_column($old[$model]??[],'id'),array_column($rows,'id')))];
-        $payload=['source'=>'odoo_api','schema_v'=>1,'meta'=>['mode'=>$previous===null?'historical':'incremental','published_at_utc'=>gmdate('Y-m-d H:i:s'),'coverage'=>'all_visible_purchase_moves_and_return_candidates','operational_coverage_confirmed'=>false,'counts'=>$stats],'models'=>$models];
+        $payload=['source'=>'odoo_api','schema_v'=>1,'meta'=>['mode'=>$previous===null?'historical':'incremental','published_at_utc'=>gmdate('Y-m-d H:i:s'),'last_full_linked_utc'=>$full?gmdate('Y-m-d H:i:s'):$lastFull,'linked_mode'=>$full?'full':'selective','coverage'=>'all_visible_purchase_moves_and_return_candidates','operational_coverage_confirmed'=>false,'counts'=>$stats],'models'=>$models];
         self::validate($payload);return $payload;
     }
 }

@@ -2,10 +2,9 @@
 declare(strict_types=1);
 require_once __DIR__.'/PriceEngine.php';
 
-/** Temporary read-only replay of explicitly selected purchase orders. */
+/** Read-only retrospective evaluation of purchase orders. */
 final class PriceReplay
 {
-    public const CASES=['P17103','P17195','P17609'];
     private static function id(mixed $v): int {return is_array($v)?(int)($v[0]??0):0;}
     private static function name(mixed $v): string {return is_array($v)?(string)($v[1]??''):'';}
     public static function rows(callable $rpc,string $model,array $domain,array $fields): array
@@ -24,15 +23,6 @@ final class PriceReplay
         }
         if($rpc($model,'search_count',[$domain],[])!==$count) throw new RuntimeException('Changed coverage');
         return $rows;
-    }
-    public static function run(string $name,callable $rpc,array $excludedNames): array
-    {
-        if(!in_array($name,self::CASES,true)) throw new InvalidArgumentException('Unknown case');
-        $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
-        $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
-        $orders=self::rows($rpc,'purchase.order',[['name','=',$name]],$of);
-        if(count($orders)!==1) throw new RuntimeException('Ambiguous order');
-        return self::evaluateOrder($orders[0],$rpc,$excludedNames);
     }
     public static function evaluateOrder(array $oc,callable $rpc,array $excludedNames,array $excludedLines=[]): array
     { 

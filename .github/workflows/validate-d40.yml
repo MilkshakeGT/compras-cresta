@@ -49,6 +49,7 @@ jobs:
           php tests/inventory_discovery.php
           php tests/price_discovery.php
           php tests/price_engine.php
+          php tests/price_ledger.php
           php tests/receipt_sync.php
           php tests/integrated_sync.php
           php tests/receipt_normalizer.php

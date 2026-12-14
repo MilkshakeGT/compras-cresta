@@ -20,9 +20,17 @@ final class MonthlyPriceAudit
             $field=['supplier'=>'partner_id','buyer'=>'assigned_to','company'=>'company_select'][$q['field']??'']??null;
             $term=$q['term']??null;
             if(!$field||!is_string($term)||strlen($term)>200||strlen(trim($term))<2)throw new InvalidArgumentException('Invalid suggestion');
-            $groups=$rpc('purchase.order','read_group',[[['create_date','>=',$from],['create_date','<',$to],['state','in',['purchase','done']],[$field.'.name','ilike',trim($term)]],[$field],[$field]],['limit'=>20,'lazy'=>false]);
-            if(!is_array($groups))throw new RuntimeException('Invalid suggestions');
-            return ['suggestions'=>array_values(array_unique(array_filter(array_map(fn($g)=>is_array($g[$field]??null)?$g[$field][1]:null,$groups))))];
+            $domain=[['create_date','>=',$from],['create_date','<',$to],['state','in',['purchase','done']],[$field,'ilike',trim($term)]];
+            foreach(['supplier'=>'partner_id','buyer'=>'assigned_to','company'=>'company_select'] as $key=>$other){
+                if($other===$field)continue;
+                $v=$q[$key]??'';
+                if(!is_string($v)||strlen($v)>200)throw new InvalidArgumentException('Invalid filter');
+                if(trim($v)!=='')$domain[]=[$other,'ilike',trim($v)];
+            }
+            $rows=PriceReplay::rows($rpc,'purchase.order',$domain,['id',$field]);
+            $names=array_values(array_unique(array_filter(array_map(fn($g)=>is_array($g[$field]??null)?$g[$field][1]:null,$rows))));
+            sort($names,SORT_NATURAL|SORT_FLAG_CASE);
+            return ['suggestions'=>array_slice($names,0,20)];
         }
         $cursor=$q['cursor']??0;
         if(!is_int($cursor)||$cursor<0)throw new InvalidArgumentException('Invalid cursor');
@@ -30,7 +38,7 @@ final class MonthlyPriceAudit
         foreach(['supplier'=>'partner_id','buyer'=>'assigned_to','company'=>'company_select'] as $key=>$field){
             $v=$q[$key]??'';
             if(!is_string($v)||strlen($v)>200)throw new InvalidArgumentException('Invalid filter');
-            if(trim($v)!=='')$domain[]=[$field.'.name','ilike',trim($v)];
+            if(trim($v)!=='')$domain[]=[$field,'ilike',trim($v)];
         }
         if(($q['op']??'')==='count'){
             $total=$rpc('purchase.order','search_count',[$domain],[]);

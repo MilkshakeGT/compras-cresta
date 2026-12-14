@@ -1,7 +1,7 @@
 # AGENTS.md — Dashboard de Compras Cresta
 
 ## Alcance y fuente de verdad
-Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la rama, versión y archivos de la fuente más reciente del proyecto. Leer README.md y CHANGELOG.md cuando exista. No asumir vigencia de código de chats anteriores. D1.17 corresponde al saneamiento inicial. D2.0 es la rama autorizada para la evolución modular y estabilización; no incrementar su versión ni fusionar a main sin aprobación.
+Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la rama, versión y archivos de la fuente más reciente del proyecto. Leer README.md y CHANGELOG.md cuando exista. No asumir vigencia de código de chats anteriores. D4.0 es la rama de desarrollo autorizada; 3.0 permanece productiva hasta aprobación expresa de 4.0. No incrementar versión ni fusionar a main sin aprobación.
 
 ## Arquitectura
 - Mantener módulos pequeños y cohesionados, separando presentación, controladores, lógica de negocio, integración, persistencia y configuración.
@@ -32,4 +32,4 @@ Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la ra
 No avanzar sin validar la etapa anterior. No afirmar que una prueba, publicación o actualización se ejecutó si no existe evidencia. No cerrar una intervención con validaciones obligatorias pendientes.
 
 ## Política de ramas y liberación
-Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 2.0 queda pendiente de autorización expresa de liberación; cron automático confirmado por el responsable.
+Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 4.0 requiere autorización expresa tras dos validaciones globales en Devs. Web Push queda fuera del alcance; notificaciones internas exclusivamente.

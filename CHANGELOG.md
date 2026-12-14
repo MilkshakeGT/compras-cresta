@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Atribución de comprador retrospectivo
+
+Validación Devs #153: apertura de OC confirmada; búsqueda Bryan sin coincidencias. Se sustituye assigned_to por atribución de comprador mediante follower_id de PR vinculada, follower_id de OC y user_id como respaldo. Dominio de conteo, sugerencias y ejecución compartido; resultados y exportaciones muestran comprador resuelto. Pendiente validar con Odoo real. No se modifica atribución de alertas preventivas persistidas ni motor de precios.
+
 ## D4.0 — Corrección de auditoría en Devs
 
 Action #148 confirmada por responsable. Enlaces retrospectivos usan referencia documental OC, no ID interno; referencias sin nombre quedan como texto. Sugerencias consultan registros mediante search_read paginado en vez de read_group, con filtros relacionales directos y contexto de los otros filtros. Conteo y ejecución comparten dominio. Se conserva assigned_to como criterio de comprador; pendiente verificar comportamiento real Odoo y correspondencia con comprador esperado. Prueba automatizada de sugerencias y dominio actualizada. Sin cambios a motor ni cron.

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__.'/PriceEngine.php';
 require_once __DIR__.'/PriceHistory.php';
+require_once __DIR__.'/PriceExclusions.php';
 
 /** Read-only candidate evaluation with independent rolling Odoo history. */
 final class PriceBatch
@@ -71,7 +72,7 @@ final class PriceBatch
             $c=$canonical($l,$o);
             $refs[$c['product_id'].':'.$c['currency_id']][]=$c;
         }
-        $engine=new PriceEngine($units,$base,array_values(array_unique($excluded)));
+        $engine=new PriceEngine($units,$base,array_values(array_unique($excluded)),PriceExclusions::ids($dir));
         $results=[];
         foreach($lines as $l) {
             $oc=$byOrder[self::id($l['order_id'])]??null;

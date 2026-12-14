@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 6.1: auditoría mensual
+
+Manager, POST/CSRF, mes calendario pasado por creación OC (Guatemala), OC actualmente aprobadas, filtros textuales previos por comprador, proveedor y sociedad. Reutiliza PriceReplay y PriceEngine; una OC por petición secuencial, pausa y continuación, cobertura parcial explícita, Excel/PDF separados. Sin persistencia, notificaciones ni cambios al cron. Referencias 365 días anteriores a creación, datos actuales, no revisiones originales. Límite de 10000 filas por consulta histórica existente; un mes completo puede requerir numerosas llamadas y no constituye snapshot transaccional. Pendiente CI, rendimiento y controles noviembre/diciembre (diciembre solo disponible en enero). 
+
 ## D4.0 — Etapa 6: interfaz de alertas
 
 Portal 06 Alertas de Compras exclusivo Manager, filtros, indicadores de detecciones, impacto potencial por moneda y última revisión abierta por línea, evidencia histórica por IDs, Excel/PDF de selección, gestión auditada con nota y control de concurrencia bajo bloqueo del ledger. No cambia motor ni cron. Sin notificaciones ni exclusión histórica auditada todavía. Pendiente CI y Devs; lectura de ledger completo, sin paginación, referencias sin nombres históricos. No representa pérdida efectiva ni estado actual Odoo. Etapa 5.1: Devs selectiva 37.721 s frente a 98.558 s, 124 llamadas frente a 363; recepciones 16.543 s y 40 llamadas, 2 alertas nuevas. HTTP 502 previo recuperado en siguiente ejecución; regresión funcional y cobertura pendientes.

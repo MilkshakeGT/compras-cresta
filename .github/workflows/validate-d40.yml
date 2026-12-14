@@ -51,6 +51,7 @@ jobs:
           php tests/price_engine.php
           php tests/price_ledger.php
           php tests/alert_dashboard.php
+          php tests/alert_notifications.php
           php tests/monthly_price_audit.php
           php tests/price_history.php
           php tests/receipt_sync.php

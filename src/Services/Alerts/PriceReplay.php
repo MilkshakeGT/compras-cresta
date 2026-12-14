@@ -8,7 +8,7 @@ final class PriceReplay
     public const CASES=['P17103','P17195','P17609'];
     private static function id(mixed $v): int {return is_array($v)?(int)($v[0]??0):0;}
     private static function name(mixed $v): string {return is_array($v)?(string)($v[1]??''):'';}
-    private static function rows(callable $rpc,string $model,array $domain,array $fields): array
+    public static function rows(callable $rpc,string $model,array $domain,array $fields): array
     {
         $count=$rpc($model,'search_count',[$domain],[]);
         if (!is_int($count)||$count<0||$count>10000) throw new RuntimeException('Coverage limit');
@@ -27,7 +27,7 @@ final class PriceReplay
     }
     public static function run(string $name,callable $rpc,array $excludedNames): array
     {
-        if(!in_array($name,self::CASES,true)) throw new InvalidArgumentException('Unknown case');
+        if(!preg_match('/^[A-Za-z0-9_-]{1,40}$/D',$name)) throw new InvalidArgumentException('Unknown case');
         $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
         $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
         $orders=self::rows($rpc,'purchase.order',[['name','=',$name]],$of);

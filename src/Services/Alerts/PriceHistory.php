@@ -13,8 +13,14 @@ final class PriceHistory
         if(($s['schema']??null)!==1||!is_array($s['coverage']??null)||!is_array($s['lines']??null)||!is_array($s['headers']??null)) throw new RuntimeException('Invalid price history');
         $from=$at->modify('-365 days')->format('Y-m-d H:i:s');
         $now=$at->format('Y-m-d H:i:s');
+        $s['full_coverage']=$s['full_coverage']??[];
+        if(!is_array($s['full_coverage'])) throw new RuntimeException('Invalid full coverage');
         $groups=[];
-        foreach($products as $p) $groups[$s['coverage'][$p]??'new'][]=$p;
+        foreach($products as $p){
+            $fullStamp=$s['full_coverage'][$p]??null;
+            $key=!is_string($fullStamp)||$fullStamp<=$at->modify('-24 hours')->format('Y-m-d H:i:s')?'new':($s['coverage'][$p]??'new');
+            $groups[$key][]=$p;
+        }
         foreach($groups as $stamp=>$ids) foreach(array_chunk($ids,100) as $chunk){
             $domain=[['product_id','in',$chunk],['display_type','=',false],['order_id.state','in',['purchase','done']],['order_id.date_approve','>=',$from],['order_id.date_approve','<',$now]];
             $full=$stamp==='new'||$stamp<$at->modify('-24 hours')->format('Y-m-d H:i:s');
@@ -29,7 +35,7 @@ final class PriceHistory
                 foreach($s['lines'] as $id=>$l) if(in_array((int)$l['product_id'][0],$chunk,true)) unset($s['lines'][$id]);
             }
             foreach($read('purchase.order.line',$domain,self::LF) as $l) $s['lines'][$l['id']]=$l;
-            foreach($chunk as $p) $s['coverage'][$p]=$now;
+            foreach($chunk as $p){$s['coverage'][$p]=$now;if($full)$s['full_coverage'][$p]=$now;}
         }
         $selected=array_fill_keys($products,true);
         $lines=[];$ids=[];
@@ -44,7 +50,7 @@ final class PriceHistory
         }
         $lines=array_values(array_filter($lines,fn($l)=>isset($s['lines'][$l['id']])));
         // Bound retained coverage; unused products are bootstrapped again on demand.
-        foreach($s['coverage'] as $p=>$stamp) if($stamp<$at->modify('-7 days')->format('Y-m-d H:i:s')) unset($s['coverage'][$p]);
+        foreach($s['coverage'] as $p=>$stamp) if($stamp<$at->modify('-7 days')->format('Y-m-d H:i:s')) {unset($s['coverage'][$p],$s['full_coverage'][$p]);}
         foreach($s['lines'] as $id=>$l) if(!isset($s['coverage'][$l['product_id'][0]])) unset($s['lines'][$id]);
         $s['headers']=[];
         $tmp=tempnam($dir,'price-history-');

@@ -52,12 +52,20 @@ final class ReceiptSync
                     unset($old['normalized'],$old['order_attribution']);
                 }
                 $mark('refresh');
-                $lastModel=null;
-                $trackedRead=static function(string $model,array $domain,array $fields)use($read,$mark,&$lastModel):iterable{
+                $lastModel=null;$modelTiming=[];
+                $trackedRead=static function(string $model,array $domain,array $fields)use($read,$mark,&$lastModel,&$modelTiming):iterable{
                     if($lastModel!==$model){$lastModel=$model;$mark('refresh:'.$model);}
-                    yield from $read($model,$domain,$fields);
+                    $start=hrtime(true);$count=0;
+                    try { foreach($read($model,$domain,$fields) as $row){$count++;yield $row;} }
+                    finally {
+                        $modelTiming[$model]['queries']=($modelTiming[$model]['queries']??0)+1;
+                        $modelTiming[$model]['rows']=($modelTiming[$model]['rows']??0)+$count;
+                        $modelTiming[$model]['seconds']=($modelTiming[$model]['seconds']??0)+(hrtime(true)-$start)/1e9;
+                    }
                 };
                 $payload=ReceiptSnapshot::refresh($trackedRead,$old);unset($old);
+                $payload['meta']['model_timing']=$modelTiming;
+                error_log('Receipt acquisition: '.json_encode(['linked_mode'=>$payload['meta']['linked_mode']??null,'models'=>$modelTiming]));
                 $mark('normalize');
                 $payload['normalized']=(new ReceiptNormalizer())->normalize($payload);
                 $payload['meta']['normalization']=$payload['normalized']['summary'];
@@ -74,7 +82,7 @@ final class ReceiptSync
                 return ['ok'=>empty($meta['dashboard_error']),'message'=>(empty($meta['dashboard_error'])?'Recepciones: ':'Recepciones: proyección no actualizada. ').$meta['counts']['stock.picking']['total'].' documentos vinculados/candidatos, '.$meta['counts']['stock.move']['total'].' movimientos.','meta'=>$meta];
             }catch(Throwable $e){
                 $finished=true;
-                error_log('ReceiptSync failed: '.get_class($e));
+                error_log('ReceiptSync failed: '.get_class($e).' phase='.($phase??'unknown').' code='.$e->getCode());
                 try{CacheWriter::write($statusPath,['state'=>'error','phase'=>$phase??'unknown','code'=>'EXCEPTION','failed_at_utc'=>gmdate('Y-m-d H:i:s'),'last_success'=>$last]);}catch(Throwable $ignored){}
                 return ['ok'=>false,'message'=>'Recepciones: error de sincronización; se conserva la última publicación válida.'];
             }

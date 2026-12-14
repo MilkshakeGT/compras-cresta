@@ -38,6 +38,18 @@ if ($action !== '') {
         exit;
     }
     try {
+        if ($action==='alerts_dashboard') {
+            require_once __DIR__.'/src/Services/Alerts/AlertDashboard.php';
+            try {
+                $raw=file_get_contents('php://input',false,null,0,16385);
+                if(!is_string($raw)||strlen($raw)>16384)throw new InvalidArgumentException();
+                $input=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
+                if(!is_array($input))throw new InvalidArgumentException();
+                echo json_encode(['ok'=>true,'result'=>AlertDashboard::handle(__DIR__.'/data',$currentUser,$input)],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+            }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Revisión inválida o modificada. Recarga la página.']);}
+            catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Alertas no disponibles o sincronización en curso.']);}
+            exit;
+        }
         if ($action==='supplier_receipts') {
             if(!$isManager){http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Acceso denegado.']);exit;}
             if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
@@ -436,7 +448,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 try {
     // Las consultas ordinarias no solicitan reconstrucciones forzadas.
     // La actualización de datos corresponde a la integración con Odoo.
-    $rawPayload = in_array($activeModule,['reports','receipts'],true) ? [] : $processor->getProcessedData(false, in_array($activeModule, ['cycle','spend','supplier'], true));
+    $rawPayload = in_array($activeModule,['reports','receipts','alerts'],true) ? [] : $processor->getProcessedData(false, in_array($activeModule, ['cycle','spend','supplier'], true));
 
     $allOdooBuyers = $rawPayload['filters']['compradores'] ?? [];
 
@@ -475,7 +487,7 @@ try {
     }
 }
 
-if (in_array($activeModule, ['config','reports','receipts'], true)) $payload = ['user_context'=>['role'=>$currentUser['role'], 'username'=>$currentUser['username'], 'display_name'=>$currentUser['display_name'], 'allowed_buyers'=>[]]];
+if (in_array($activeModule, ['config','reports','receipts','alerts'], true)) $payload = ['user_context'=>['role'=>$currentUser['role'], 'username'=>$currentUser['username'], 'display_name'=>$currentUser['display_name'], 'allowed_buyers'=>[]]];
 $allUsersList   = $isManager && $activeModule === 'config' ? $auth->getAllUsers() : [];
 $odooConfigured = $odooConnector->isConfigured();
 $odooSyncInfo   = $odooConnector->getLastSyncInfo();
@@ -495,6 +507,7 @@ $assetFiles = [
     __DIR__ . '/assets/js/app.js',
     __DIR__ . '/assets/js/report_builder.js',
     __DIR__ . '/assets/js/module_receipts.js',
+    __DIR__ . '/assets/js/module_alerts.js',
     __DIR__ . '/assets/js/receipt_presentation.js',
     __DIR__ . '/views/components/receipt_detail.php',
     __DIR__ . '/assets/js/config.js',
@@ -590,6 +603,8 @@ foreach ($assetFiles as $af) {
     <?php
     if ($activeModule === 'reports') {
         require __DIR__ . '/views/tab_reports.php';
+    } elseif ($activeModule === 'alerts') {
+        require __DIR__.'/views/tab_alerts.php';
     } elseif ($activeModule === 'receipts') {
         require __DIR__.'/views/tab_receipts.php';
     } elseif ($activeModule !== 'config') {
@@ -635,6 +650,7 @@ foreach ($assetFiles as $af) {
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/product_spend.js?v=<?= $assetVer ?>"></script><script src="assets/js/product_spend_view.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'supplier'): ?><script src="assets/js/supplier_receipts.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'receipts'): ?><script src="assets/js/receipt_presentation.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/module_receipts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
+    <?php if ($activeModule === 'alerts'): ?><script src="assets/js/module_alerts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if ($activeModule === 'reports'): ?><script src="assets/js/report_builder.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 
@@ -654,7 +670,7 @@ foreach ($assetFiles as $af) {
                     }
                 }
 
-                if (['config','reports','receipts'].includes(CRESTA_MODULE)) { initTheme(); return; }
+                if (['config','reports','receipts','alerts'].includes(CRESTA_MODULE)) { initTheme(); return; }
                 if (typeof renderDashboard === 'function') {
                     initTheme();
                     if (['cycle', 'spend', 'supplier'].includes(CRESTA_MODULE)) {

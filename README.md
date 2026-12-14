@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 5.1: ventana incremental documental
+
+Action #52 confirmada; Devs integral 59.31 s y selectiva 47.23 s. Para cabeceras de recepción y OC y líneas OC se consulta write_date reciente por modelo, filtrando localmente IDs vinculados, con watermark al inicio y solapamiento de 900 s. Primera ejecución sin watermark fuerza lectura integral. Se mantienen manifiestos de movimientos y líneas, atribución PR directa y reconciliación horaria. Eliminaciones de documentos vinculados sin cambio detectable pueden quedar pendientes hasta reconciliación; no se garantiza equivalencia inmediata. Pruebas de reutilización y cambio reciente añadidas; pendiente CI y Devs. Reversión fced81f.
+
 ## D4.0 — Etapa 5.1: diagnóstico selectivo y transporte
 
 JSON Devs anterior sin linked_mode ni last_full_linked_utc: despliegue selectivo no confirmado. Se corrigen conteos de filas completas recuperadas, se registran tiempos y filas por modelo durante adquisición (no atribución PR), modo selectivo y fase de fallo; reintento único de lecturas ante códigos transitorios permitidos, sin registrar mensajes remotos ni credenciales. Se conserva reconciliación integral horaria. Pendiente CI y dos sincronizaciones ordinarias consecutivas en Devs. No se garantiza reducción adicional ni resolución del 504.

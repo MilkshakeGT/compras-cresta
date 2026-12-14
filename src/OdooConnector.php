@@ -690,13 +690,13 @@ class OdooConnector
             $last=0;
             do {
                 $pageDomain=array_merge($domain,[['id','>',$last]]);
-                $rows=$this->rpc($url,'object','execute_kw',[$db,$uid,$key,$model,'search_read',[$pageDomain],['fields'=>$fields,'limit'=>500,'order'=>'id asc','context'=>['active_test'=>false]]]);
-                if(!is_array($rows)||!array_is_list($rows)||count($rows)>500) throw new RuntimeException('Página de recepciones inválida.');
+                $rows=$this->rpc($url,'object','execute_kw',[$db,$uid,$key,$model,'search_read',[$pageDomain],['fields'=>$fields,'limit'=>2000,'order'=>'id asc','context'=>['active_test'=>false]]]);
+                if(!is_array($rows)||!array_is_list($rows)||count($rows)>2000) throw new RuntimeException('Página de recepciones inválida.');
                 foreach($rows as $row){
                     if(!is_array($row)||!is_int($row['id']??null)||$row['id']<=$last) throw new RuntimeException('Paginación de recepciones inválida.');
                     $last=$row['id'];yield $row;
                 }
-            }while(count($rows)===500);
+            }while(count($rows)===2000);
         };
         return ReceiptSync::run(dirname($this->cachePath),$read,$rebuild);
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 5.1: lotes de Recepciones
+
+Medición Devs: 98.56 s totales, Recepciones 79.39 s y 283 llamadas (74.16 s API). Se amplían lotes de IDs y páginas de Recepciones de 500 a 2000, incluida atribución PR. Se preservan manifiestos, reconciliación, relectura de campos calculados, validación de relaciones y paginación por ID. Sin cambios de permisos, cron o indicadores. Pendiente CI, memoria y comparación real de tiempos y cobertura; reversión a lotes de 500 si el servidor no admite 2000.
+
 ## D4.0 — Etapa 5: diagnóstico de rendimiento
 
 Medición monotónica de compras/caché, recepciones y alertas, con tiempo y número de llamadas API por fase (autenticación separada en log). Resumen en mensaje de sincronización y log PHP incluso ante excepción. Sin consultas adicionales ni cambios de reglas o cron. Pendiente CI y medición real Devs.

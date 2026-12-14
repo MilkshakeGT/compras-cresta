@@ -14,6 +14,14 @@ final class AlertDashboard
         return $data;
     }
 
+    public static function referenceIds(string $dir,array $user,mixed $id): array
+    {
+        if(($user['role']??null)!=='manager'||!is_string($id)||!preg_match('/^[a-f0-9]{64}$/D',$id))throw new InvalidArgumentException('Invalid alert');
+        $a=self::read($dir)['alerts'][$id]??null;
+        if(!$a)throw new InvalidArgumentException('Unknown alert');
+        return array_values(array_unique(array_filter(array_column($a['evaluation']['references']??[],'order_id'),fn($v)=>is_int($v)&&$v>0)));
+    }
+
     public static function handle(string $dir,array $user,array $input): array
     {
         if(($user['role']??null)!=='manager'||empty($user['username'])) throw new InvalidArgumentException('Manager required');

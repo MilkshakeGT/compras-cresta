@@ -646,11 +646,11 @@ class OdooConnector
         };
         $dir=dirname($this->cachePath);
         $names=(new IntercompanyExclusions($dir))->names();
-        return PriceLedger::run($dir,static function($watermark,$at) use ($reader,$names) {
+        return PriceLedger::run($dir,static function($watermark,$at) use ($reader,$names,$dir) {
             $start=microtime(true);
             $orders=PriceBatch::candidates($reader,$watermark,$at);
             $candidateSeconds=microtime(true)-$start;
-            $rows=PriceBatch::evaluateOrders($orders,$reader,$names,$at);
+            $rows=PriceBatch::evaluateOrders($orders,$reader,$names,$at,$dir);
             error_log(sprintf('Price alerts: candidates=%d lines=%d candidate_seconds=%.3f evaluation_seconds=%.3f',count($orders),count($rows),$candidateSeconds,microtime(true)-$start-$candidateSeconds));
             yield from $rows;
         },new DateTimeImmutable('now',new DateTimeZone('UTC')));

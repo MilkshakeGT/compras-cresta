@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Seguimiento de auditoría mensual
+
+Action #142 confirmada; separación de alertas validada en Devs. Auditoría incorpora conteo inicial con idénticos filtros, avance, tiempo activo transcurrido, ETA aproximada y estados de ejecución, pausa, interrupción y finalización. El 100% requiere fin de paginación confirmado; diferencias del universo inicial se indican. Una consulta adicional por ejecución, sin cambios al motor ni cron. Pausa conserva resultados en la página; no persiste al recargar. CI y validación funcional pendientes.
+
 ## D4.0 — Gestión operativa de alertas
 
 Validación Devs comunicada hasta exclusión/restauración histórica. Action #138 confirmada por responsable. Preventivas separa activas (pendiente, investigación, escalada) y gestionadas (justificada, corregida, cerrada); indicadores y exportaciones según pestaña y filtros, paginación de 25 sin limitar exportación, total histórico global, colores y ayuda de estados. Impacto abierto mantiene deduplicación por última detección y moneda, con dos decimales. Campana conserva lectura independiente; enlaces abren la pestaña correspondiente. Sin cambios al motor, permisos, cron o evidencia. Pendiente CI y validación visual antes de retomar pruebas globales.

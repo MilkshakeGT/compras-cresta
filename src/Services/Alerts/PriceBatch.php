@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/PriceEngine.php';
+require_once __DIR__.'/PriceHistory.php';
 
 /** Read-only candidate evaluation with independent rolling Odoo history. */
 final class PriceBatch
@@ -39,7 +40,7 @@ final class PriceBatch
             foreach(self::rows($rpc,'purchase.order',[$active,['id','in',$chunk]],$fields) as $o) $orders[$o['id']]=$o;
         return array_values($orders);
     }
-    public static function evaluateOrders(array $orders,callable $rpc,array $excludedNames,DateTimeImmutable $at): array
+    public static function evaluateOrders(array $orders,callable $rpc,array $excludedNames,DateTimeImmutable $at,string $dir): array
     {
         $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
         $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
@@ -49,16 +50,7 @@ final class PriceBatch
             foreach(self::rows($rpc,'purchase.order.line',[['order_id','in',$ids],['display_type','=',false]],$lf) as $l) $lines[]=$l;
         if (!$lines) return [];
         $products=array_values(array_unique(array_filter(array_map(fn($l)=>self::id($l['product_id']),$lines))));
-        $from=$at->sub(new DateInterval('P365D'))->format('Y-m-d H:i:s');
-        $history=[];
-        $currencies=array_values(array_unique(array_map(fn($o)=>self::id($o['currency_id']),$orders)));
-        foreach(array_chunk($products,100) as $chunk)
-            foreach(self::rows($rpc,'purchase.order.line',[['product_id','in',$chunk],['display_type','=',false],
-            ['order_id.state','in',['purchase','done']],['order_id.currency_id','in',$currencies],
-            ['order_id.date_approve','>=',$from],['order_id.date_approve','<',$at->format('Y-m-d H:i:s')]],$lf) as $l) $history[]=$l;
-        $headers=[];
-        foreach(array_chunk(array_values(array_unique(array_map(fn($l)=>self::id($l['order_id']),$history))),500) as $ids)
-            foreach(self::rows($rpc,'purchase.order',[['id','in',$ids]],$of) as $o) $headers[$o['id']]=$o;
+        [$history,$headers]=PriceHistory::refresh($dir,$products,static fn($model,$domain,$fields)=>self::rows($rpc,$model,$domain,$fields),$at);
         $base=[];$units=[];
         foreach(array_chunk($products,500) as $chunk)
         foreach(self::rows($rpc,'product.product',[['id','in',$chunk]],['id','uom_id']) as $p) $base[$p['id']]=self::id($p['uom_id']);

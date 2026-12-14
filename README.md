@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 5.1: diagnóstico selectivo y transporte
+
+JSON Devs anterior sin linked_mode ni last_full_linked_utc: despliegue selectivo no confirmado. Se corrigen conteos de filas completas recuperadas, se registran tiempos y filas por modelo durante adquisición (no atribución PR), modo selectivo y fase de fallo; reintento único de lecturas ante códigos transitorios permitidos, sin registrar mensajes remotos ni credenciales. Se conserva reconciliación integral horaria. Pendiente CI y dos sincronizaciones ordinarias consecutivas en Devs. No se garantiza reducción adicional ni resolución del 504.
+
 ## D4.0 — Etapa 5.1: recuperación selectiva
 
 Devs con lotes 2000: 57.16 s, Recepciones 38.32 s/76 llamadas. Cabeceras de recepción, líneas y cabeceras OC se reutilizan por manifiesto de write_date e invalidación por cambios de movimientos y líneas dependientes. Relectura integral al iniciar y cada hora en el cron existente; PR de atribución y catálogos permanecen en lectura directa por seguridad. Cambios calculados sin propagación detectable pueden esperar hasta reconciliación; no se garantiza equivalencia inmediata. Pendiente CI y comparación funcional Devs. Reversión al commit 4f58cfc.

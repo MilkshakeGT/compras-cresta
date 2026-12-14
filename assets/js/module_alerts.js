@@ -37,10 +37,20 @@ function detail(a){selected=a;const e=a.evaluation,o=a.source.order,d=$('alertEv
  d.append(node('h4','Referencias históricas','font-bold text-cresta-navy dark:text-white'));
  const msg=node('p','Consultando nombres actuales de documentos…','text-xs');d.append(msg);
  const wrap=node('div','','overflow-x-auto'),table=node('table','','w-full text-sm text-left'),head=node('tr','');
- for(const t of ['OC','Proveedor','Fecha aprobación (UTC)','Precio neto','Cantidad normalizada'])head.append(node('th',t,'p-2 bg-cresta-navy text-white'));table.append(head);
+ for(const t of ['OC','Proveedor','Fecha aprobación (UTC)','Precio neto','Cantidad normalizada','Control de referencia'])head.append(node('th',t,'p-2 bg-cresta-navy text-white'));table.append(head);
  const cells=[];
- for(const r of e.references){const tr=node('tr','','border-b'),oc=node('td','ID '+r.order_id,'p-2'),supplier=node('td','ID '+r.supplier_id,'p-2');tr.append(oc,supplier);for(const t of [r.date_approve,money(r.price),num(r.quantity)])tr.append(node('td',t,'p-2'));table.append(tr);cells.push({r,oc,supplier});}
+ for(const r of e.references){const tr=node('tr','','border-b'),oc=node('td','ID '+r.order_id,'p-2'),supplier=node('td','ID '+r.supplier_id,'p-2');tr.append(oc,supplier);for(const t of [r.date_approve,money(r.price),num(r.quantity)])tr.append(node('td',t,'p-2'));const control=node('td','Consultando…','p-2');tr.append(control);table.append(tr);cells.push({r,oc,supplier,control});}
  wrap.append(table);d.append(wrap);
+ const exclusionMessage=node('p','','text-sm');d.append(exclusionMessage);
+ function showExclusions(result){
+  for(const {r,control} of cells){
+   const active=result.active[r.line_id];
+   const b=node('button',active?'Restaurar referencia':'Excluir referencia','underline text-cresta-blue dark:text-blue-300');b.type='button';
+   b.onclick=async()=>{const note=window.prompt(active?'Justificación de restauración':'Justificación de exclusión histórica confirmada');if(!note?.trim())return;b.disabled=true;try{showExclusions(await api({op:'exclusion_update',id:a.id,line_id:r.line_id,exclude:!active,note}));exclusionMessage.textContent='Cambio registrado. Aplica a futuras evaluaciones; evidencia original intacta.';}catch(err){exclusionMessage.textContent=err.message;}finally{b.disabled=false;}};
+   control.replaceChildren(b);if(active)control.append(node('p',active.actor+' · '+active.note,'text-xs'));
+  }
+ }
+ api({op:'exclusions'}).then(showExclusions).catch(()=>{for(const {control} of cells)control.textContent='No disponible';});
  d.append(node('h4','Historial de gestión','font-bold text-cresta-navy dark:text-white'));if(!(a.audit||[]).length)d.append(node('p','Sin revisiones registradas.','text-sm'));for(const h of a.audit||[])d.append(node('p',h.at+' · '+h.actor+' · '+states[h.from]+' → '+states[h.to]+' · '+h.note,'border rounded p-2'));
  $('alertState').value=a.status;$('alertNote').value='';$('alertReviewMessage').textContent='';$('alertDetail').showModal();
  window.dispatchEvent(new CustomEvent('cresta-alert-opened',{detail:a.id}));

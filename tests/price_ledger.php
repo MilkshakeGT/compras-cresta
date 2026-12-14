@@ -18,5 +18,20 @@ try {
     check(PriceLedger::run($dir,static fn()=>[$row],$at->modify('+60 minutes'))['created']===1);
     $state=json_decode(file_get_contents($dir.'/price_alerts.json'),true,512,JSON_THROW_ON_ERROR);
     check(count($state['alerts'])===2);
+    $legacy=$state;
+    foreach($legacy['alerts'] as &$a) $a['source']['order']=['id'=>42,'assigned_to'=>[9,'Approver']];
+    unset($a);
+    file_put_contents($dir.'/price_alerts.json',json_encode($legacy));
+    $resolve=static function($ids){check($ids===[42]);return [42=>[7,'Buyer']];};
+    check(PriceLedger::run($dir,static fn()=>[$row],$at->modify('+90 minutes'),$resolve)['created']===0);
+    $fixed=json_decode(file_get_contents($dir.'/price_alerts.json'),true,512,JSON_THROW_ON_ERROR);
+    check($fixed['lines']===$legacy['lines']);
+    check(array_keys($fixed['alerts'])===array_keys($legacy['alerts']));
+    foreach($fixed['alerts'] as $id=>$a){
+        check($a['buyer_attribution']['buyer']===[7,'Buyer']);
+        unset($a['buyer_attribution']);
+        check($a===$legacy['alerts'][$id]);
+    }
+    check(PriceLedger::run($dir,static fn()=>[$row],$at->modify('+120 minutes'),static function(){throw new RuntimeException('Repeated migration');})['created']===0);
     echo "Price ledger OK\n";
 } finally {foreach(glob($dir.'/*') as $p) unlink($p);rmdir($dir);}

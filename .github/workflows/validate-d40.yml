@@ -1,7 +1,7 @@
-name: D4.0 technical validation
+name: D4.0 / 4.0 technical validation
 on:
   push:
-    branches: ['D4.0']
+    branches: ['D4.0', '4.0']
   workflow_dispatch:
 permissions:
   contents: read

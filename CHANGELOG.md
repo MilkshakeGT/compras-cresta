@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 5: diagnóstico de rendimiento
+
+Medición monotónica de compras/caché, recepciones y alertas, con tiempo y número de llamadas API por fase (autenticación separada en log). Resumen en mensaje de sincronización y log PHP incluso ante excepción. Sin consultas adicionales ni cambios de reglas o cron. Pendiente CI y medición real Devs.
+
 ## D4.0 — Etapa 5: optimización tras timeout 504
 
 Consultas agrupadas, índice producto/moneda y caché privada de referencias por producto bajo demanda. Actualización incremental con solapamiento de 15 minutos; reconstrucción de productos tras 24 horas sin actualización, caducidad de cobertura inactiva a siete días. Publicación atómica bajo bloqueo del ledger existente. Se conservan alertas previas. No es una carga global del catálogo; la primera consulta de cada producto recupera 365 días. Eliminaciones de líneas sin cambio de cabecera pueden persistir hasta reconciliación completa; pendiente corregir y validar. Tiempos de candidatos y evaluación en log PHP. Pendiente CI y rendimiento Devs; no liberar a producción.

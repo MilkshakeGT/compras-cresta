@@ -176,7 +176,7 @@ final class ReceiptSnapshot
         $models['purchase.order.line']=array_values(self::linked($read,'purchase.order.line',$lineIds,$old['purchase.order.line']??[],self::FIELDS['purchase.order.line'],$dirtyLines,$full,$stats));
         self::completeRefs($models['purchase.order.line'],$lineIds);
         $orderIds=self::refs($models['purchase.order.line'],'order_id');
-        $models['purchase.order']=array_values(self::linked($read,'purchase.order',$orderIds,$old['purchase.order']??[],array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS),self::dirtyRefs($old['purchase.order.line']??[],$models['purchase.order.line'],'order_id'),$full));
+        $models['purchase.order']=array_values(self::linked($read,'purchase.order',$orderIds,$old['purchase.order']??[],array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS),self::dirtyRefs($old['purchase.order.line']??[],$models['purchase.order.line'],'order_id'),$full,$stats));
         self::completeRefs($models['purchase.order'],$orderIds);
         foreach(['stock.picking.type','stock.location','uom.uom'] as $model) $models[$model]=array_values(self::rows($read,$model,[[]],self::FIELDS[$model]));
         foreach($models as $model=>$rows) if(!isset($stats[$model])) $stats[$model]=['total'=>count($rows),'fetched'=>count($rows),'removed'=>count(array_diff(array_column($old[$model]??[],'id'),array_column($rows,'id')))];

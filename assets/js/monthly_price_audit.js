@@ -11,10 +11,24 @@ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Guatemala',year:'
 const y=Number(parts.find(p=>p.type==='year').value),m=Number(parts.find(p=>p.type==='month').value);
 month.max=(m===1?y-1:y)+'-'+String(m===1?12:m-1).padStart(2,'0');month.value=month.max;
 let query=null,rows=[],count=0,lines=0,unevaluable=0,running=false,stop=false,complete=false;
+let total=null,phase='idle',elapsed=0,started=0,timer=null;
+const duration=ms=>{const sec=Math.floor(ms/1000);return Math.floor(sec/3600)+':'+String(Math.floor(sec/60)%60).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};
+function progress(){
+ const ms=elapsed+(running?performance.now()-started:0);
+ const percent=complete?100:total===null?null:total===0?0:Math.min(99,Math.floor(count/total*100));
+ $('auditProgressPanel').hidden=!query;
+ $('auditPhase').textContent=phase;
+ $('auditPercent').textContent=percent===null?'—':percent+'%';
+ if(percent===null)$('auditProgress').removeAttribute('value');else $('auditProgress').value=percent;
+ $('auditCoverage').textContent=count+' OC procesadas'+(total===null?'':' de '+total+' previstas inicialmente · '+Math.max(0,total-count)+' pendientes estimadas')+(complete&&total!==null&&count!==total?' · El universo cambió durante la consulta':'');
+ $('auditElapsed').textContent=duration(ms);
+ $('auditEta').textContent=complete?'0:00:00':running&&count>0&&total!==null&&total>count?'≈ '+duration(ms/count*(total-count)):'—';
+}
 const name=v=>Array.isArray(v)?v[1]:'';
 const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e;};
 function render(){
  $('auditKpis').replaceChildren(...[['OC auditadas',count],['Líneas analizadas',lines],['Alertas',rows.length],['No evaluables',unevaluable]].map(([label,value])=>{const c=styled('div','','border rounded-lg p-3');c.append(styled('p',label,'text-sm'),styled('p',String(value),'text-2xl font-bold'));return c;}));
+ progress();
  status.textContent=(complete?'Consulta finalizada':'Cobertura parcial')+' · '+count+' OC · '+lines+' líneas · '+unevaluable+' no evaluables · '+rows.length+' alertas';
  $('auditXlsx').disabled=$('auditPdf').disabled=!rows.length||running;
 }
@@ -57,8 +71,10 @@ function append(o){
 }
 async function run(){
  if(running||complete||!query)return;
- running=true;stop=false;form.querySelector('button[type=submit]').disabled=true;$('auditStop').disabled=false;$('auditResume').disabled=true;render();
+ running=true;stop=false;started=performance.now();phase=total===null?'Calculando universo…':'En ejecución';timer=setInterval(progress,1000);form.querySelector('button[type=submit]').disabled=true;$('auditStop').disabled=false;$('auditResume').disabled=true;render();
  try{
+ if(total===null){const res=await fetch('?action=monthly_price_audit',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify({...query,op:'count'}),cache:'no-store'});const j=await res.json();if(!res.ok||!j.ok||!Number.isInteger(j.result?.total)||j.result.total<0)throw Error(j.error||'No se pudo contar el universo');total=j.result.total;}
+ phase=stop?'Pausando…':'En ejecución';render();
  while(!stop&&!complete){
  const res=await fetch('?action=monthly_price_audit',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify(query),cache:'no-store'});
  const j=await res.json();if(!res.ok||!j.ok)throw Error(j.error||'Consulta no disponible');
@@ -66,11 +82,12 @@ async function run(){
  complete=j.result.next===null;if(!complete)query.cursor=j.result.next;render();
  if(!complete&&!stop)await new Promise(resolve=>setTimeout(resolve,150));
  }
- }catch(e){render();status.textContent+=' · '+e.message;}
- finally{running=false;form.querySelector('button[type=submit],button:not([type])').disabled=false;$('auditStop').disabled=true;$('auditResume').disabled=complete; $('auditXlsx').disabled=$('auditPdf').disabled=!rows.length;}
+ phase=complete?'Finalizada':'Pausada';
+ }catch(e){phase='Interrumpida: '+e.message;}
+ finally{elapsed+=performance.now()-started;running=false;clearInterval(timer);render();form.querySelector('button[type=submit],button:not([type])').disabled=false;$('auditStop').disabled=true;$('auditResume').disabled=complete; $('auditXlsx').disabled=$('auditPdf').disabled=!rows.length;}
 }
-form.onsubmit=e=>{e.preventDefault();if(running)return;query={month:month.value,buyer:$('auditBuyer').value,supplier:$('auditSupplier').value,company:$('auditCompany').value,cursor:0};rows=[];count=lines=unevaluable=0;complete=false;$('auditResults').replaceChildren();run();};
-$('auditStop').onclick=()=>{stop=true;};$('auditResume').onclick=run;
+form.onsubmit=e=>{e.preventDefault();if(running)return;query={month:month.value,buyer:$('auditBuyer').value,supplier:$('auditSupplier').value,company:$('auditCompany').value,cursor:0};rows=[];count=lines=unevaluable=0;complete=false;total=null;elapsed=0;$('auditResults').replaceChildren();run();};
+$('auditStop').onclick=()=>{stop=true;phase='Pausando…';progress();};$('auditResume').onclick=run;
 const coverage=()=>complete?'Finalizada':'Parcial';
 $('auditXlsx').onclick=()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(rows.map(r=>({...r,Cobertura:coverage()}))),'Auditoria');XLSX.writeFile(w,'auditoria-'+query.month+'.xlsx');};
 $('auditPdf').onclick=()=>{const p=new jspdf.jsPDF();let y=15;p.setFontSize(10);p.text('Grupo Cresta - Auditoria '+query.month+' - '+coverage(),10,y);for(const r of rows){for(const t of p.splitTextToSize(Object.entries(r).map(([k,v])=>k+': '+v).join(' | '),190)){if(y>280){p.addPage();y=10;}y+=5;p.text(t,10,y);}y+=4;}p.save('auditoria-'+query.month+'.pdf');};

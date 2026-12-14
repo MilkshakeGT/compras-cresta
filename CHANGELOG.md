@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 9: integridad y controles
+
+Reconciliación completa por producto cada 24 horas al evaluarlo, independiente del watermark incremental; caché anterior se reconstruye al primer uso. Notificaciones descartan respuestas obsoletas y reintentan refresco pendiente. Exclusión reversible de líneas históricas presentes en evidencia preventiva, exclusiva Manager, justificación obligatoria, actor y fecha, persistencia privada atómica. Aplica a futuras evaluaciones preventivas y auditoría mensual; no altera evidencia publicada ni fuerza nuevas notificaciones de revisiones idénticas. Pruebas unitarias incorporadas; CI y validación global pendientes. No cambia umbrales ni cron.
+
 ## D4.0 — Etapa 8: alcance revisado
 
 Por decisión del responsable, se retira Web Push del alcance: evitar fatiga de alertas por volumen diario de OC. Se mantienen exclusivamente las notificaciones internas de etapa 7 en portal, módulos y PWA, sin avisos del sistema operativo, correo ni sonido. No se incorpora Composer, VAPID ni dependencias adicionales. Action #106 confirmada por el responsable; validación funcional de notificaciones internas diferida a las pruebas globales previas a producción.

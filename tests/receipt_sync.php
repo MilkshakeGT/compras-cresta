@@ -15,7 +15,9 @@ $read=function($model,$domain,$fields)use(&$models,&$orderReads){
     if($model==='purchase.order')$orderReads++;
     $rows=$models[$model];
     foreach($domain as $term){
-        if(!is_array($term)||$term[1]!=='in')continue;
+        if(!is_array($term))continue;
+        if($term[1]==='>='){[$field,,$value]=$term;$rows=array_values(array_filter($rows,fn($r)=>($r[$field]??'') >= $value));continue;}
+        if($term[1]!=='in')continue;
         [$field,,$ids]=$term;
         $rows=array_values(array_filter($rows,static function($r)use($field,$ids){$v=$r[$field]??null;return in_array(is_array($v)?$v[0]:$v,$ids,true);}));
     }
@@ -28,6 +30,12 @@ try{
     $dashboard=json_decode((string)file_get_contents($dir.'/'.ReceiptDashboard::FILE),true,512,JSON_THROW_ON_ERROR);check(count($dashboard['rows'])===2&&$dashboard['rows'][0]['move_id']===1);check(array_key_exists(40,$dashboard['order_lines']));
     $r=ReceiptSync::run($dir,$read);check($r['ok']&&$r['meta']['mode']==='incremental'&&$r['meta']['counts']['stock.move']['fetched']===0);
     check($orderReads===2);
+    check($r['meta']['linked_mode']==='selective'&&$r['meta']['counts']['purchase.order']['fetched']===0);
+    $models['purchase.order.line'][0]['qty_received']=2;
+    $models['purchase.order.line'][0]['write_date']=gmdate('Y-m-d H:i:s');
+    $r=ReceiptSync::run($dir,$read);check($r['ok']&&$r['meta']['counts']['purchase.order.line']['fetched']===1);
+    $raw=json_decode((string)file_get_contents($dir.'/'.ReceiptSnapshot::FILE),true,512,JSON_THROW_ON_ERROR);
+    check($raw['models']['purchase.order.line'][0]['qty_received']===2);
     $models['stock.move'][0]['quantity']=4;$models['stock.move'][0]['write_date']='2026-01-02 00:00:00';
     $models['stock.move.line']=[];
     $r=ReceiptSync::run($dir,$read);check($r['ok']&&$r['meta']['counts']['stock.move']['fetched']===1&&$r['meta']['counts']['stock.move.line']['removed']===1);

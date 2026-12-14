@@ -16,6 +16,13 @@ final class MonthlyPriceAudit
     public static function run(array $q,callable $rpc,array $excluded): array
     {
         [$from,$to]=self::bounds($q['month']??null);
+        if(($q['op']??'')==='suggest'){
+            $field=['supplier'=>'partner_id','buyer'=>'assigned_to','company'=>'company_select'][$q['field']??'']??null;
+            $term=$q['term']??null;
+            if(!$field||!is_string($term)||strlen($term)>200||strlen(trim($term))<2)throw new InvalidArgumentException('Invalid suggestion');
+            $groups=$rpc('purchase.order','read_group',[[['create_date','>=',$from],['create_date','<',$to],['state','in',['purchase','done']],[$field.'.name','ilike',trim($term)]],[$field],[$field]],['limit'=>20,'lazy'=>false]);
+            return ['suggestions'=>array_values(array_filter(array_map(fn($g)=>is_array($g[$field]??null)?$g[$field][1]:null,$groups)))];
+        }
         $cursor=$q['cursor']??0;
         if(!is_int($cursor)||$cursor<0)throw new InvalidArgumentException('Invalid cursor');
         $domain=[['create_date','>=',$from],['create_date','<',$to],['state','in',['purchase','done']]];

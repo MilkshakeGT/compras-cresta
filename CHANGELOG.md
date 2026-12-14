@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.0 — Liberación autorizada (2026-12-14)
+
+Versión consolidada desde D4.0, código funcional aprobado en commit `a4b42386a361db870236363ae379d883da97897c`, Action #174 exitosa. Responsable confirmó ambas pruebas globales en Devs, incluida regresión de módulos existentes, cron de 30 minutos, persistencia, atribución de comprador, ausencia de duplicados por corrección, permisos y PWA. Las notas de pendientes de etapas anteriores son históricas y quedan superadas por estas validaciones.
+
+- Alertas preventivas R01/R02: desviación superior a 5% frente a promedio ponderado y mejor precio histórico comparable, 365 días, mínimo tres OC aprobadas distintas, moneda idéntica y unidad normalizada; sin conversión monetaria.
+- Gestión de alertas, exclusiones auditadas, auditoría retrospectiva mensual, notificaciones internas individuales y exportaciones Excel/PDF corporativas. Sin Web Push ni correo.
+- Atribución de comprador compartida; corrección histórica separada de evidencia original. La atribución recuperada refleja la consulta actual a Odoo.
+- Sincronización instrumentada y optimización de recepciones; tiempos finales no aportados, no se certifica un tiempo máximo.
+- Despliegue: respaldar datos y configuración privada, seleccionar 4.0 en GitVersions, preservar cron y verificar sincronización, permisos y módulos. Reversión: seleccionar 3.0 y conservar respaldos; no eliminar datos de alertas.
+- Estado: liberación autorizada; despliegue y validación productiva, CI del commit consolidado y actualización de ZIP en fuentes pendientes de confirmación. No fusionar a main.
+
 ## D4.0 — Corrección de atribución preventiva existente
 
 Action #168 y PDF, notificaciones y permisos validados en Devs. Regresión detectó aprobador mostrado en alertas anteriores. La sincronización consulta OC históricas pendientes de atribución por ID y aplica el servicio compartido de comprador; guarda metadatos separados con fecha de consulta, sin modificar evidencia, identificadores, estados ni fingerprints. OC no recuperadas quedan sin atribución verificada y se reintentan; no se muestra assigned_to como comprador. La asignación recuperada es actual, no prueba histórica. Prueba de ledger añadida para integridad e idempotencia; CI y validación real pendientes.

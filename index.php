@@ -58,7 +58,12 @@ if ($action !== '') {
                 if(!is_string($raw)||strlen($raw)>16384)throw new InvalidArgumentException();
                 $input=json_decode($raw,true,32,JSON_THROW_ON_ERROR);
                 if(!is_array($input))throw new InvalidArgumentException();
-                echo json_encode(['ok'=>true,'result'=>AlertDashboard::handle(__DIR__.'/data',$currentUser,$input)],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+                if(($input['op']??'')==='references'){
+                    $ids=AlertDashboard::referenceIds(__DIR__.'/data',$currentUser,$input['id']??null);
+                    if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+                    $result=$odooConnector->alertReferenceNames($ids);
+                }else $result=AlertDashboard::handle(__DIR__.'/data',$currentUser,$input);
+                echo json_encode(['ok'=>true,'result'=>$result],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
             }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Revisión inválida o modificada. Recarga la página.']);}
             catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Alertas no disponibles o sincronización en curso.']);}
             exit;

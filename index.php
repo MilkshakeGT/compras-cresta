@@ -86,6 +86,20 @@ if ($action !== '') {
             catch(Throwable $e){http_response_code(503);error_log('Receipt dashboard: '.get_class($e));echo json_encode(['ok'=>false,'error'=>'Recepciones no disponibles. Verifica la sincronización.']);}
             exit;
         }
+        if ($action==='price_discovery') {
+            if (!$isManager) {http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Acceso denegado.']);exit;}
+            $model=$_POST['model']??null;
+            if (!is_string($model)) {http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Modelo inválido.']);exit;}
+            if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
+            try {
+                echo json_encode(['ok'=>true,'result'=>$odooConnector->inspectPrices($model)],JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+            } catch (InvalidArgumentException $e) {
+                http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Modelo no permitido.']);
+            } catch (Throwable $e) {
+                http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Consulta no disponible. Revisa permisos y conexión.']);
+            }
+            exit;
+        }
         if ($action==='inventory_discovery') {
             if (!$isManager) { http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Acceso denegado.']);exit; }
             $model=$_POST['model']??null;

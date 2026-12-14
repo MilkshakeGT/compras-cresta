@@ -25,6 +25,10 @@ final class AlertDashboard
     public static function handle(string $dir,array $user,array $input): array
     {
         if(($user['role']??null)!=='manager'||empty($user['username'])) throw new InvalidArgumentException('Manager required');
+        if(in_array($input['op']??null,['notifications','notification_read'],true)){
+            require_once __DIR__.'/AlertNotifications.php';
+            return AlertNotifications::handle($dir,$user,$input,self::read($dir)['alerts']);
+        }
         if(($input['op']??'list')==='list'){
             $data=self::read($dir);
             return ['watermark'=>$data['watermark']??null,'alerts'=>array_values($data['alerts'])];

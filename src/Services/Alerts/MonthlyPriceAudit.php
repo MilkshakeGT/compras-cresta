@@ -13,7 +13,7 @@ final class MonthlyPriceAudit
         $utc=new DateTimeZone('UTC');
         return [$start->setTimezone($utc)->format('Y-m-d H:i:s'),$start->modify('+1 month')->setTimezone($utc)->format('Y-m-d H:i:s')];
     }
-    public static function run(array $q,callable $rpc,array $excluded): array
+    public static function run(array $q,callable $rpc,array $excluded,array $excludedLines=[]): array
     {
         [$from,$to]=self::bounds($q['month']??null);
         if(($q['op']??'')==='suggest'){
@@ -38,7 +38,7 @@ final class MonthlyPriceAudit
         if(!$orders)return ['next'=>null,'orders'=>[]];
         $o=$orders[0];
         if(!is_int($o['id']??null)||$o['id']<=$cursor)throw new RuntimeException('Invalid order');
-        $result=PriceReplay::evaluateOrder($o,$rpc,$excluded);
+        $result=PriceReplay::evaluateOrder($o,$rpc,$excluded,$excludedLines);
         return ['next'=>count($orders)===2?$o['id']:null,'orders'=>[$result]];
     }
 }

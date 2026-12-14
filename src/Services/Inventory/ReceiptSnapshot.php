@@ -16,7 +16,7 @@ final class ReceiptSnapshot
         'uom.uom'=>['id','name','category_id','uom_type','factor','factor_inv','rounding','active'],
     ];
     public const ORDER_ATTRIBUTION_FIELDS=['request_id','follower_id','user_id','company_select','partner_id','currency_id','create_date','sap_date'];
-    private const BATCH=500;
+    private const BATCH=2000;
 
     private static function id(mixed $v): ?int
     {

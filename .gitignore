@@ -28,3 +28,7 @@ data/odoo_readers.lock
 data/report-designs-*.lock
 
 data/odoo_receipts.lock
+
+# Private alert ledger lock and temporary publication
+data/price_alerts.lock
+data/price-alert-*

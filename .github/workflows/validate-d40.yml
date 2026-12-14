@@ -54,6 +54,7 @@ jobs:
           php tests/alert_notifications.php
           php tests/monthly_price_audit.php
           php tests/price_history.php
+          php tests/price_exclusions.php
           php tests/receipt_sync.php
           php tests/integrated_sync.php
           php tests/receipt_normalizer.php

@@ -70,26 +70,27 @@ final class ReceiptSnapshot
         return array_values($result);
     }
 
-    private static function linked(callable $read,string $model,array $ids,array $old,array $fields,array $dirty,bool $full,array &$stats): array
+    private static function linked(callable $read,string $model,array $ids,array $old,array $fields,array $dirty,bool $full,array &$stats,string $since): array
     {
         if($full) {
             $rows=self::rows($read,$model,self::domains('id',$ids),$fields);
             $stats[$model]=['total'=>count($rows),'fetched'=>count($rows),'removed'=>count(array_diff(array_column($old,'id'),array_keys($rows)))];
             return $rows;
         }
-        $manifest=self::rows($read,$model,self::domains('id',$ids),['id','write_date']);
-        self::completeRefs($manifest,$ids);
-        $index=array_column($old,null,'id');$result=[];$changed=[];
-        foreach($manifest as $id=>$row){
-            if(!is_string($row['write_date'])||$row['write_date']==='') throw new RuntimeException('Versión documental inválida.');
-            if(isset($index[$id])&&!isset($dirty[$id])&&$index[$id]['write_date']===$row['write_date']&&!array_diff($fields,array_keys($index[$id]))) $result[$id]=$index[$id];
+        // Query recent changes once per model; retain only currently linked IDs.
+        $index=array_column($old,null,'id');
+        $wanted=array_fill_keys($ids,true);
+        $recent=self::rows($read,$model,[[['write_date','>=',$since]]],['id','write_date']);
+        $result=[];$changed=[];
+        foreach($wanted as $id=>$_){
+            if(isset($index[$id])&&!isset($dirty[$id])&&!isset($recent[$id])&&!array_diff($fields,array_keys($index[$id]))) $result[$id]=$index[$id];
             else $changed[]=$id;
         }
         $fresh=self::rows($read,$model,self::domains('id',$changed),$fields);
         self::completeRefs($fresh,$changed);
-        foreach($fresh as $id=>$row) if($row['write_date']!==$manifest[$id]['write_date']) throw new RuntimeException('Cambió un documento durante la consulta.');
+        foreach($fresh as $id=>$row) if(isset($recent[$id])&&$row['write_date']!==$recent[$id]['write_date']) throw new RuntimeException('Cambió un documento durante la consulta.');
         $result+=$fresh;
-        $stats[$model]=['total'=>count($result),'fetched'=>count($fresh),'removed'=>count(array_diff_key($index,$manifest))];
+        $stats[$model]=['total'=>count($result),'fetched'=>count($fresh),'removed'=>count(array_diff_key($index,$wanted))];
         ksort($result,SORT_NUMERIC);return $result;
     }
 
@@ -126,8 +127,12 @@ final class ReceiptSnapshot
     {
         if($previous!==null) self::validate($previous);
         $old=$previous['models']??[];$models=[];$stats=[];
+        $started=gmdate('Y-m-d H:i:s');
+        $watermark=$previous['meta']['linked_watermark_utc']??null;
+        $stamp=is_string($watermark)?strtotime($watermark.' UTC'):false;
+        $since=gmdate('Y-m-d H:i:s',($stamp===false?time():$stamp)-900);
         $lastFull=$previous['meta']['last_full_linked_utc']??null;
-        $full=!is_string($lastFull)||strtotime($lastFull.' UTC')<=time()-self::RECONCILE_SECONDS;
+        $full=$stamp===false||$stamp>time()||!is_string($lastFull)||strtotime($lastFull.' UTC')<=time()-self::RECONCILE_SECONDS;
         // Acquire all linked purchase movements and return candidates; no purchase creation-date cutoff.
         // Unlinked returns are retained as candidates, never classified as purchases here.
         $domain=['|',['purchase_line_id','!=',false],['origin_returned_move_id','!=',false]];
@@ -159,7 +164,7 @@ final class ReceiptSnapshot
             if(($id=self::id($move['picking_id']))!==null)$dirtyPickings[$id]=true;
             if(($id=self::id($move['purchase_line_id']))!==null)$dirtyLines[$id]=true;
         }
-        $headers=self::linked($read,'stock.picking',$pickingIds,$old['stock.picking']??[],self::FIELDS['stock.picking'],$dirtyPickings,$full,$stats);
+        $headers=self::linked($read,'stock.picking',$pickingIds,$old['stock.picking']??[],self::FIELDS['stock.picking'],$dirtyPickings,$full,$stats,$since);
         self::completeRefs($headers,$pickingIds);
         for($depth=0;;$depth++){
             $missing=array_values(array_diff(array_unique(array_merge(self::refs($headers,'backorder_id'),self::refs($headers,'return_id'))),array_keys($headers)));
@@ -173,14 +178,14 @@ final class ReceiptSnapshot
         $stats['stock.picking']['removed']=count(array_diff(array_column($old['stock.picking']??[],'id'),array_keys($headers)));
         ksort($headers,SORT_NUMERIC);$models['stock.picking']=array_values($headers);unset($headers,$more);
         $lineIds=self::refs($models['stock.move'],'purchase_line_id');
-        $models['purchase.order.line']=array_values(self::linked($read,'purchase.order.line',$lineIds,$old['purchase.order.line']??[],self::FIELDS['purchase.order.line'],$dirtyLines,$full,$stats));
+        $models['purchase.order.line']=array_values(self::linked($read,'purchase.order.line',$lineIds,$old['purchase.order.line']??[],self::FIELDS['purchase.order.line'],$dirtyLines,$full,$stats,$since));
         self::completeRefs($models['purchase.order.line'],$lineIds);
         $orderIds=self::refs($models['purchase.order.line'],'order_id');
-        $models['purchase.order']=array_values(self::linked($read,'purchase.order',$orderIds,$old['purchase.order']??[],array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS),self::dirtyRefs($old['purchase.order.line']??[],$models['purchase.order.line'],'order_id'),$full,$stats));
+        $models['purchase.order']=array_values(self::linked($read,'purchase.order',$orderIds,$old['purchase.order']??[],array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS),self::dirtyRefs($old['purchase.order.line']??[],$models['purchase.order.line'],'order_id'),$full,$stats,$since));
         self::completeRefs($models['purchase.order'],$orderIds);
         foreach(['stock.picking.type','stock.location','uom.uom'] as $model) $models[$model]=array_values(self::rows($read,$model,[[]],self::FIELDS[$model]));
         foreach($models as $model=>$rows) if(!isset($stats[$model])) $stats[$model]=['total'=>count($rows),'fetched'=>count($rows),'removed'=>count(array_diff(array_column($old[$model]??[],'id'),array_column($rows,'id')))];
-        $payload=['source'=>'odoo_api','schema_v'=>1,'meta'=>['mode'=>$previous===null?'historical':'incremental','published_at_utc'=>gmdate('Y-m-d H:i:s'),'last_full_linked_utc'=>$full?gmdate('Y-m-d H:i:s'):$lastFull,'linked_mode'=>$full?'full':'selective','coverage'=>'all_visible_purchase_moves_and_return_candidates','operational_coverage_confirmed'=>false,'counts'=>$stats],'models'=>$models];
+        $payload=['source'=>'odoo_api','schema_v'=>1,'meta'=>['mode'=>$previous===null?'historical':'incremental','published_at_utc'=>gmdate('Y-m-d H:i:s'),'last_full_linked_utc'=>$full?gmdate('Y-m-d H:i:s'):$lastFull,'linked_mode'=>$full?'full':'selective','linked_watermark_utc'=>$started,'coverage'=>'all_visible_purchase_moves_and_return_candidates','operational_coverage_confirmed'=>false,'counts'=>$stats],'models'=>$models];
         self::validate($payload);return $payload;
     }
 }

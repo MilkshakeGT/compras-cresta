@@ -1,0 +1,65 @@
+name: D4.0 technical validation
+on:
+  push:
+    branches: ['D4.0']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: PHP syntax
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: JavaScript syntax
+        run: find . -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
+      - name: Unit tests (no live authentication)
+        run: |
+          php tests/module_permissions.php
+          php tests/auth_integration.php
+          php tests/release_security.php
+          php tests/router.php
+          php tests/document_actions.php
+          php tests/module_payload.php
+          php tests/decision_history.php
+          php tests/document_history.php
+          php tests/intercompany.php
+          node tests/cycle_rejections.js
+          node tests/supplier_picker.js
+          node tests/chart_product_label.js
+          php tests/product_line_metadata.php
+          node tests/product_spend.js
+          node tests/global_search_contract.js
+          php tests/relation_resolver.php
+          php tests/relational_snapshot.php
+          php tests/relational_refresh.php
+          node tests/custom_range.js
+          php tests/report_query.php
+          php tests/report_controller.php
+          php tests/report_stage7.php
+          php tests/inventory_discovery.php
+          php tests/price_discovery.php
+          php tests/receipt_sync.php
+          php tests/integrated_sync.php
+          php tests/receipt_normalizer.php
+          php tests/receipt_dashboard.php
+          php tests/receipt_trace.php
+          php tests/receipt_order_detail.php
+          php tests/receipt_analytics.php
+          php tests/receipt_buyer_scope.php
+          php -d memory_limit=64M tests/receipt_report_memory.php
+          node tests/receipt_presentation.js
+          php -d memory_limit=32M tests/report_owner_reader.php
+          set +e
+          response=$(php -d display_errors=0 tests/report_response_guard.php 2>/dev/null)
+          set -e
+          printf '%s' "$response" | php -r '$r=json_decode(stream_get_contents(STDIN),true,512,JSON_THROW_ON_ERROR); if (($r["code"]??null)!=="REPORT_FATAL") exit(1);'

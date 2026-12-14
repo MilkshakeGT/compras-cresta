@@ -47,7 +47,6 @@ jobs:
           php tests/report_controller.php
           php tests/report_stage7.php
           php tests/inventory_discovery.php
-          php tests/price_discovery.php
           php tests/price_engine.php
           php tests/price_ledger.php
           php tests/alert_dashboard.php

@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/Services/ProductLineMetadata.php';
 
 require_once __DIR__ . '/CacheWriter.php';
+require_once __DIR__ . '/Services/SyncTiming.php';
 require_once __DIR__ . '/Services/Reports/RelationalSnapshot.php';
 require_once __DIR__ . '/Services/OdooDecisionHistory.php';
 
@@ -20,6 +21,7 @@ class OdooConnector
     private string $relationalCachePath;
 
     private bool $inTransaction = false;
+    private ?SyncTiming $syncTiming = null;
 
     private function cacheTransaction(callable $operation): array
     {
@@ -413,6 +415,15 @@ class OdooConnector
 
     private function rpc(string $url, string $service, string $method, array $args): mixed
     {
+        if ($this->syncTiming !== null) {
+            $label=$service==='common'?'auth':($service==='object'?'rpc':'other');
+            return $this->syncTiming->rpc($label,fn() => $this->rpcRaw($url,$service,$method,$args));
+        }
+        return $this->rpcRaw($url,$service,$method,$args);
+    }
+
+    private function rpcRaw(string $url, string $service, string $method, array $args): mixed
+    {
         $payload = json_encode([
             'jsonrpc' => '2.0',
             'method'  => 'call',
@@ -611,16 +622,19 @@ class OdooConnector
     // =========================================================================
     public function syncFromOdoo(bool $rebuild = false): array
     {
-        $result=$this->cacheTransaction(fn() => $this->syncFromOdooLocked($rebuild));
+        $started=hrtime(true);
+        $this->syncTiming=new SyncTiming();
+        try {
+        $result=$this->syncTiming->measure('compras_cache',fn() => $this->cacheTransaction(fn() => $this->syncFromOdooLocked($rebuild)));
         if (($result['ok']??false)===true) {
             try {
-                $receipt=$this->syncReceipts($rebuild);
+                $receipt=$this->syncTiming->measure('recepciones',fn() => $this->syncReceipts($rebuild));
             } catch (Throwable $e) {
                 error_log('Receipt integration failed: '.get_class($e));
                 $receipt=['ok'=>false,'message'=>'Recepciones: actualización no disponible.'];
             }
             try {
-                $alerts=$this->syncPriceAlerts();
+                $alerts=$this->syncTiming->measure('alertas',fn() => $this->syncPriceAlerts());
             } catch (Throwable $e) {
                 error_log('Price alert integration failed: '.get_class($e));
                 $alerts=['ok'=>false,'message'=>'Alertas: actualización pendiente; se reintentará.'];
@@ -630,7 +644,13 @@ class OdooConnector
             $result['receipts']=$receipt;
             $result['message'].=' '.$receipt['message'];
         }
+        $result['timing']=$this->syncTiming->report($started);
+        $result['message'].=' '.$this->syncTiming->summary($result['timing']);
         return $result;
+        } finally {
+            error_log('Cresta sync timing: '.json_encode($this->syncTiming->report($started)));
+            $this->syncTiming=null;
+        }
     }
 
     private function syncPriceAlerts(): array

@@ -38,6 +38,19 @@ if ($action !== '') {
         exit;
     }
     try {
+        if ($action==='monthly_price_audit') {
+            if(!$isManager){http_response_code(403);exit;}
+            if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+            try{
+                $raw=file_get_contents('php://input',false,null,0,4097);
+                if(!is_string($raw)||strlen($raw)>4096)throw new InvalidArgumentException();
+                $q=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+                if(!is_array($q))throw new InvalidArgumentException();
+                echo json_encode(['ok'=>true,'result'=>$odooConnector->monthlyPriceAudit($q)],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+            }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Selecciona un mes pasado y filtros válidos.']);}
+            catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Consulta interrumpida; reintenta el lote.']);}
+            exit;
+        }
         if ($action==='alerts_dashboard') {
             require_once __DIR__.'/src/Services/Alerts/AlertDashboard.php';
             try {
@@ -508,6 +521,7 @@ $assetFiles = [
     __DIR__ . '/assets/js/report_builder.js',
     __DIR__ . '/assets/js/module_receipts.js',
     __DIR__ . '/assets/js/module_alerts.js',
+    __DIR__ . '/assets/js/monthly_price_audit.js',
     __DIR__ . '/assets/js/receipt_presentation.js',
     __DIR__ . '/views/components/receipt_detail.php',
     __DIR__ . '/assets/js/config.js',
@@ -650,7 +664,7 @@ foreach ($assetFiles as $af) {
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/product_spend.js?v=<?= $assetVer ?>"></script><script src="assets/js/product_spend_view.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'supplier'): ?><script src="assets/js/supplier_receipts.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'receipts'): ?><script src="assets/js/receipt_presentation.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/module_receipts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
-    <?php if ($activeModule === 'alerts'): ?><script src="assets/js/module_alerts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
+    <?php if ($activeModule === 'alerts'): ?><script src="assets/js/module_alerts.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/monthly_price_audit.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if ($activeModule === 'reports'): ?><script src="assets/js/report_builder.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 

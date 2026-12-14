@@ -22,7 +22,7 @@ final class ReceiptOrderAttribution
         foreach($po as $row)if(array_diff(['request_id','follower_id','user_id','company_select','company_id','partner_id'],array_keys($row)))throw new RuntimeException('Campos de atribución OC ausentes.');
         $requests=[];
         foreach($po as $row)if(($id=self::id($row['request_id']??null))!==null)$requests[$id]=true;
-        foreach(array_chunk(array_keys($requests),500) as $chunk)foreach($read('purchase.request',[['id','in',$chunk]],['id','follower_id','company_select','company_id','requested_by']) as $row){
+        foreach(array_chunk(array_keys($requests),2000) as $chunk)foreach($read('purchase.request',[['id','in',$chunk]],['id','follower_id','company_select','company_id','requested_by']) as $row){
             if(!in_array($row['id']??null,$chunk,true)||isset($pr[$row['id']]))throw new RuntimeException('Atribución PR inválida.');
             $pr[$row['id']]=$row;
         }

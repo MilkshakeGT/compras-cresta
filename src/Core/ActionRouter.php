@@ -22,7 +22,6 @@ final class ActionRouter
         'save_sol_note' => ['POST', 'cycle'],
         'sync_odoo_api' => ['POST', 'config'],
         'rebuild_odoo_api' => ['POST', 'config'],
-        'price_discovery' => ['POST', 'config'],
         'inventory_discovery' => ['POST', 'config'],
         'receipts_query' => ['POST', 'receipts'],
         'receipt_trace' => ['GET', 'receipts'],

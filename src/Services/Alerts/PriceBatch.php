@@ -28,6 +28,16 @@ final class PriceBatch
         if($rpc($model,'search_count',[$domain],[])!==$count) throw new RuntimeException('Changed coverage');
         return $rows;
     }
+    public static function historicalBuyers(array $ids,callable $rpc): array
+    {
+        $orders=[];
+        foreach(array_chunk(array_values(array_unique($ids)),500) as $chunk)
+            foreach(self::rows($rpc,'purchase.order',[['id','in',$chunk]],['id','request_id','follower_id','user_id']) as $o) $orders[]=$o;
+        $result=[];
+        foreach(PriceBuyerAttribution::resolve($orders,static fn($m,$d,$f)=>self::rows($rpc,$m,$d,$f)) as $o)
+            $result[$o['id']]=$o['audit_buyer'];
+        return $result;
+    }
     public static function candidates(callable $rpc, ?string $watermark, DateTimeImmutable $at): array
     {
         $from=$watermark===null?$at->modify('-30 minutes')->format('Y-m-d H:i:s'):

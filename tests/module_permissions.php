@@ -5,7 +5,7 @@ require_once __DIR__ . '/../src/Security/ModulePermissions.php';
 
 $cases = [
     [null, []],
-    [['role' => 'manager'], ['cycle', 'spend', 'supplier', 'config', 'reports', 'receipts']],
+    [['role' => 'manager'], ['cycle', 'spend', 'supplier', 'config', 'reports', 'receipts', 'alerts']],
     [['role' => 'manager', 'active' => false], []],
     [['role' => 'buyer'], ['cycle', 'spend', 'supplier']],
     [['role' => 'buyer', 'modules' => []], []],
@@ -13,6 +13,7 @@ $cases = [
     [['role' => 'buyer', 'modules' => null], []],
     [['role' => 'buyer', 'modules' => ['reports']], ['reports']],
     [['role'=>'buyer','modules'=>['receipts','reports','config']],['reports','receipts']],
+    [['role'=>'buyer','modules'=>['alerts']],[]],
     [['role' => 'unknown'], []],
 ];
 foreach ($cases as $index => [$user, $expected]) {

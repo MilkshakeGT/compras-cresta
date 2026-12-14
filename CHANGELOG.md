@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Corrección de atribución preventiva existente
+
+Action #168 y PDF, notificaciones y permisos validados en Devs. Regresión detectó aprobador mostrado en alertas anteriores. La sincronización consulta OC históricas pendientes de atribución por ID y aplica el servicio compartido de comprador; guarda metadatos separados con fecha de consulta, sin modificar evidencia, identificadores, estados ni fingerprints. OC no recuperadas quedan sin atribución verificada y se reintentan; no se muestra assigned_to como comprador. La asignación recuperada es actual, no prueba histórica. Prueba de ledger añadida para integridad e idempotencia; CI y validación real pendientes.
+
 ## D4.0 — PDF corporativo y atribución preventiva
 
 Action #158 y auditoría mensual validadas por responsable; exportaciones funcionales. PDF compartido A4 horizontal con identidad Cresta, filtros, indicadores, tabla paginada y formatos numéricos; sin dependencias nuevas. Atribución de comprador compartida entre auditoría y nuevas detecciones preventivas. Se conserva fingerprint anterior para evitar duplicados; evidencias previas no se reescriben y se identifican como atribución anterior. Excel conserva estructura, con comprador corregido en nuevas detecciones. Pendiente CI, validación visual PDF y sincronización Devs.

@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 5: optimización tras timeout 504
+
+Consultas agrupadas, índice producto/moneda y caché privada de referencias por producto bajo demanda. Actualización incremental con solapamiento de 15 minutos; reconstrucción de productos tras 24 horas sin actualización, caducidad de cobertura inactiva a siete días. Publicación atómica bajo bloqueo del ledger existente. Se conservan alertas previas. No es una carga global del catálogo; la primera consulta de cada producto recupera 365 días. Eliminaciones de líneas sin cambio de cabecera pueden persistir hasta reconciliación completa; pendiente corregir y validar. Tiempos de candidatos y evaluación en log PHP. Pendiente CI y rendimiento Devs; no liberar a producción.
+
 ## D4.0 — Etapa 5: integración candidata
 
 Prueba retrospectiva real recibida: tres OC, diez líneas con alertas; muestra dirigida, no tasa de falsos positivos. Integración posterior a sincronización exitosa, con lectura Odoo independiente de rango del dashboard, candidatos pendientes y cambios de cabecera/línea, ventana de 365 días, sin FX. Ledger privado atómico con bloqueo, watermark y deduplicación por revisión. Inicio: pendientes y cambios últimos 30 minutos; solapamiento posterior de 15 minutos. No se reconstruye historial de alertas anteriores. Fallos conservan ledger y watermark. Pendiente CI, carga/tiempo real en Devs, tratamiento de cancelaciones y líneas eliminadas, exclusiones auditadas y reintentos de referencias insuficientes; sin interfaz ni notificaciones. No liberar a producción.

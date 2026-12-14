@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 const states={pending:'Pendiente',investigating:'En investigación',justified:'Justificada',corrected:'Corregida',escalated:'Escalada',closed:'Cerrada'};
 const severity={critical:'Crítica',high:'Alta',moderate:'Moderada'};
 const name=v=>Array.isArray(v)?String(v[1]??''):'';
+const buyer=o=>Object.hasOwn(o,'audit_buyer')?(name(o.audit_buyer)||'Sin asignar'):(name(o.assigned_to)?name(o.assigned_to)+' (atribución anterior)':'Sin atribución verificada');
 const num=v=>Number.isFinite(v)?v.toLocaleString('es-GT',{maximumFractionDigits:4}):'—';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;};
 const activeStates=['pending','investigating','escalated'];
@@ -15,7 +16,7 @@ let all=[],visible=[],selected=null,mode='active',page=0;
 const pageSize=25;
 function switchMode(next){mode=next;page=0;const filter=$('af_status');if(filter)filter.value='';render();}
 function updateStatusOptions(){const filter=$('af_status');const old=filter.value;filter.replaceChildren(new Option('Todos',''));for(const [key,label] of Object.entries(states))if(activeStates.includes(key)===(mode==='active'))filter.append(new Option(label,label));if([...filter.options].some(o=>o.value===old))filter.value=old;}
-const fields={buyer:['Comprador',a=>name(a.source.order.assigned_to)],company:['Sociedad',a=>name(a.source.order.company_select)],supplier:['Proveedor',a=>name(a.source.order.partner_id)],product:['Producto',a=>name(a.source.line.product_id)],status:['Estado',a=>states[a.status]||a.status],severity:['Severidad',a=>severity[a.evaluation.severity]]};
+const fields={buyer:['Comprador',a=>buyer(a.source.order)],company:['Sociedad',a=>name(a.source.order.company_select)],supplier:['Proveedor',a=>name(a.source.order.partner_id)],product:['Producto',a=>name(a.source.line.product_id)],status:['Estado',a=>states[a.status]||a.status],severity:['Severidad',a=>severity[a.evaluation.severity]]};
 const api=async body=>{const r=await fetch('?action=alerts_dashboard',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify(body),cache:'no-store'});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Consulta no disponible');return j.result;};
 const impact=a=>Math.max(0,...a.evaluation.rules.map(k=>a.evaluation.metrics[k].impact));
 function render(){
@@ -38,7 +39,7 @@ function render(){
  $('alertPageInfo').textContent=visible.length?'Mostrando '+(page*pageSize+1)+'–'+Math.min((page+1)*pageSize,visible.length)+' de '+visible.length:'Sin alertas para los filtros seleccionados';
  $('alertPrev').disabled=page===0;$('alertNext').disabled=page>=pages-1;
  for(const a of visible.slice(page*pageSize,(page+1)*pageSize)){const o=a.source.order,e=a.evaluation,tr=node('tr','','border-b align-top');
- for(const t of [o.name+' / '+name(a.source.line.product_id),name(o.partner_id)+' / '+name(o.assigned_to),e.currency_code+' '+num(e.current.price),num(e.metrics.average.reference)+' / '+num(e.metrics.best.reference)])tr.append(node('td',t,'p-2'));
+ for(const t of [o.name+' / '+name(a.source.line.product_id),name(o.partner_id)+' / '+buyer(o),e.currency_code+' '+num(e.current.price),num(e.metrics.average.reference)+' / '+num(e.metrics.best.reference)])tr.append(node('td',t,'p-2'));
  tr.append(node('td',severity[e.severity],'p-2 font-semibold '+(tones[e.severity]||'')),node('td',states[a.status],'p-2 font-semibold '+(tones[a.status]||'')));
  const td=node('td','','p-2'),b=node('button','Ver','underline text-cresta-blue dark:text-blue-300');b.onclick=()=>detail(a);td.append(b);tr.append(td);rows.append(tr);}
 }
@@ -46,7 +47,7 @@ function detail(a){selected=a;const e=a.evaluation,o=a.source.order,d=$('alertEv
  const money=v=>e.currency_code+' '+num(v),pct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(2)+'%':'—';
  const link=(label,id)=>{const b=node('button',label,'underline font-semibold text-cresta-blue dark:text-blue-300');b.type='button';b.onclick=()=>{$('alertDetail').close();openDocumentDetail('oc',id);};return b;};
  const header=node('div','','bg-cresta-navy text-white rounded-lg p-4 space-y-2');
- header.append(node('p',o.name+' · '+severity[e.severity],'font-bold text-lg'),node('p',name(a.source.line.product_id),'font-semibold'),node('p',name(o.partner_id)+' · '+name(o.assigned_to)+' · '+name(o.company_select)),node('p',(e.post_approval?'Posterior a aprobación':'Pendiente al detectar')+' · '+a.created_at.replace('T',' ').replace('+00:00',' UTC'),'text-xs'));d.append(header,link('Consultar OC '+o.name,o.name));
+ header.append(node('p',o.name+' · '+severity[e.severity],'font-bold text-lg'),node('p',name(a.source.line.product_id),'font-semibold'),node('p',name(o.partner_id)+' · '+buyer(o)+' · '+name(o.company_select)),node('p',(e.post_approval?'Posterior a aprobación':'Pendiente al detectar')+' · '+a.created_at.replace('T',' ').replace('+00:00',' UTC'),'text-xs'));d.append(header,link('Consultar OC '+o.name,o.name));
  const grid=node('div','','grid grid-cols-1 sm:grid-cols-3 gap-3');
  for(const [label,value,delta] of [['Precio neto comprado',e.current.price,null],['Promedio histórico',e.metrics.average.reference,e.metrics.average.deviation],['Mejor precio histórico',e.metrics.best.reference,e.metrics.best.deviation]]){const c=node('div','','border rounded-lg p-3');c.append(node('p',label,'text-xs'),node('p',money(value),'font-bold text-xl'));if(delta!==null)c.append(node('p',pct(delta),delta>5?'text-cresta-red font-bold':'text-sm'));grid.append(c);}d.append(grid);
  const reason=node('div','','border-l-4 border-cresta-red p-3 space-y-1');reason.append(node('h4','Motivo de alerta','font-bold text-cresta-red'));
@@ -74,7 +75,7 @@ function detail(a){selected=a;const e=a.evaluation,o=a.source.order,d=$('alertEv
  window.dispatchEvent(new CustomEvent('cresta-alert-opened',{detail:a.id}));
  api({op:'references',id:a.id}).then(result=>{const map=new Map(result.map(x=>[x.id,x]));for(const {r,oc,supplier} of cells){const h=map.get(r.order_id);if(!h)continue;oc.replaceChildren(link(h.name,h.name));if(h.partner_id?.[0]===r.supplier_id)supplier.textContent=name(h.partner_id);}msg.textContent='Nombres consultados actualmente en Odoo; precios y cantidades conservados al detectar. IDs sin resolver se mantienen visibles.';}).catch(()=>{msg.textContent='No fue posible recuperar los nombres. Se conserva la evidencia original por ID.';});
 }
-function exportRows(){return visible.map(a=>({OC:a.source.order.name,Producto:name(a.source.line.product_id),Proveedor:name(a.source.order.partner_id),Comprador:name(a.source.order.assigned_to),Sociedad:name(a.source.order.company_select),Moneda:a.evaluation.currency_code,Precio:a.evaluation.current.price,Promedio:a.evaluation.metrics.average.reference,Mejor:a.evaluation.metrics.best.reference,DesviacionPromedio:a.evaluation.metrics.average.deviation,DesviacionMejor:a.evaluation.metrics.best.deviation,ImpactoPotencial:impact(a),Severidad:severity[a.evaluation.severity],Estado:states[a.status],Deteccion:a.created_at}));}
+function exportRows(){return visible.map(a=>({OC:a.source.order.name,Producto:name(a.source.line.product_id),Proveedor:name(a.source.order.partner_id),Comprador:buyer(a.source.order),Sociedad:name(a.source.order.company_select),Moneda:a.evaluation.currency_code,Precio:a.evaluation.current.price,Promedio:a.evaluation.metrics.average.reference,Mejor:a.evaluation.metrics.best.reference,DesviacionPromedio:a.evaluation.metrics.average.deviation,DesviacionMejor:a.evaluation.metrics.best.deviation,ImpactoPotencial:impact(a),Severidad:severity[a.evaluation.severity],Estado:states[a.status],Deteccion:a.created_at}));}
 $('alertExcel').onclick=()=>{try{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(exportRows()),'Alertas');XLSX.writeFile(w,'alertas-cresta-'+mode+'.xlsx');}catch(e){$('alertMessage').textContent='Exportación Excel no disponible';}};
 $('alertPdf').onclick=()=>{try{const p=new jspdf.jsPDF();let y=18;p.setFontSize(12);p.text('Grupo Cresta - Alertas '+(mode==='active'?'activas':'gestionadas'),12,y);p.setFontSize(9);for(const r of exportRows()){const lines=p.splitTextToSize(Object.entries(r).map(([k,v])=>k+': '+v).join(' | '),185);for(const line of lines){if(y>275){p.addPage();y=12;}y+=5;p.text(line,12,y);}y+=3;}p.save('alertas-cresta-'+mode+'.pdf');}catch(e){$('alertMessage').textContent='Exportación PDF no disponible';}};
 $('alertClose').onclick=()=>$('alertDetail').close();

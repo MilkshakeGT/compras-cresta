@@ -415,11 +415,19 @@ class OdooConnector
 
     private function rpc(string $url, string $service, string $method, array $args): mixed
     {
-        if ($this->syncTiming !== null) {
-            $label=$service==='common'?'auth':($service==='object'?'rpc':'other');
-            return $this->syncTiming->rpc($label,fn() => $this->rpcRaw($url,$service,$method,$args));
+        $readOnly=($service==='common' && $method==='authenticate')
+            || ($service==='object' && $method==='execute_kw' && in_array($args[4]??null,['search','read','search_read','search_count','fields_get'],true));
+        $label=$service==='common'?'auth':($service==='object'?'rpc':'other');
+        for($attempt=1;;$attempt++){
+            try {
+                $work=fn() => $this->rpcRaw($url,$service,$method,$args);
+                return $this->syncTiming!==null ? $this->syncTiming->rpc($label,$work) : $work();
+            } catch (RuntimeException $e) {
+                if (!$readOnly || $attempt>=2 || !in_array($e->getCode(),[408,429,502,503,504,10006,10007,10052,10055,10056],true)) throw $e;
+                error_log('Odoo transient read retry: code='.$e->getCode().' service='.$label);
+                usleep(250000);
+            }
         }
-        return $this->rpcRaw($url,$service,$method,$args);
     }
 
     private function rpcRaw(string $url, string $service, string $method, array $args): mixed
@@ -447,14 +455,20 @@ class OdooConnector
 
         $raw  = curl_exec($ch);
         $err  = curl_error($ch);
+        $errno = curl_errno($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
         if ($raw === false || $code >= 400) {
-            throw new RuntimeException("Error HTTP {$code} conectando a Odoo: {$err}");
+            error_log("Odoo transport failure: HTTP={$code} curl={$errno}");
+            throw new RuntimeException("Error HTTP {$code} conectando a Odoo: {$err}",$errno!==0?10000+$errno:$code);
         }
 
         $decoded = json_decode((string)$raw, true);
+        if (!is_array($decoded) || (!array_key_exists('result',$decoded) && !isset($decoded['error']))) {
+            error_log('Odoo invalid JSON-RPC response');
+            throw new RuntimeException('Respuesta JSON-RPC inválida.');
+        }
         if (isset($decoded['error'])) {
             $msg = $decoded['error']['data']['message'] ?? $decoded['error']['message'] ?? 'Error RPC Odoo';
             throw new RuntimeException("Odoo RPC Error: {$msg}");
@@ -636,7 +650,7 @@ class OdooConnector
             try {
                 $alerts=$this->syncTiming->measure('alertas',fn() => $this->syncPriceAlerts());
             } catch (Throwable $e) {
-                error_log('Price alert integration failed: '.get_class($e));
+                error_log('Price alert integration failed: '.get_class($e).' code='.$e->getCode());
                 $alerts=['ok'=>false,'message'=>'Alertas: actualización pendiente; se reintentará.'];
             }
             $result['alerts']=$alerts;

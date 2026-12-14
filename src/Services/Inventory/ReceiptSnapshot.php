@@ -70,9 +70,13 @@ final class ReceiptSnapshot
         return array_values($result);
     }
 
-    private static function linked(callable $read,string $model,array $ids,array $old,array $fields,array $dirty,bool $full): array
+    private static function linked(callable $read,string $model,array $ids,array $old,array $fields,array $dirty,bool $full,array &$stats): array
     {
-        if($full) return self::rows($read,$model,self::domains('id',$ids),$fields);
+        if($full) {
+            $rows=self::rows($read,$model,self::domains('id',$ids),$fields);
+            $stats[$model]=['total'=>count($rows),'fetched'=>count($rows),'removed'=>count(array_diff(array_column($old,'id'),array_keys($rows)))];
+            return $rows;
+        }
         $manifest=self::rows($read,$model,self::domains('id',$ids),['id','write_date']);
         self::completeRefs($manifest,$ids);
         $index=array_column($old,null,'id');$result=[];$changed=[];
@@ -84,7 +88,9 @@ final class ReceiptSnapshot
         $fresh=self::rows($read,$model,self::domains('id',$changed),$fields);
         self::completeRefs($fresh,$changed);
         foreach($fresh as $id=>$row) if($row['write_date']!==$manifest[$id]['write_date']) throw new RuntimeException('Cambió un documento durante la consulta.');
-        $result+=$fresh;ksort($result,SORT_NUMERIC);return $result;
+        $result+=$fresh;
+        $stats[$model]=['total'=>count($result),'fetched'=>count($fresh),'removed'=>count(array_diff_key($index,$manifest))];
+        ksort($result,SORT_NUMERIC);return $result;
     }
 
     private static function dirtyRefs(array $old,array $new,string $field): array
@@ -153,7 +159,7 @@ final class ReceiptSnapshot
             if(($id=self::id($move['picking_id']))!==null)$dirtyPickings[$id]=true;
             if(($id=self::id($move['purchase_line_id']))!==null)$dirtyLines[$id]=true;
         }
-        $headers=self::linked($read,'stock.picking',$pickingIds,$old['stock.picking']??[],self::FIELDS['stock.picking'],$dirtyPickings,$full);
+        $headers=self::linked($read,'stock.picking',$pickingIds,$old['stock.picking']??[],self::FIELDS['stock.picking'],$dirtyPickings,$full,$stats);
         self::completeRefs($headers,$pickingIds);
         for($depth=0;;$depth++){
             $missing=array_values(array_diff(array_unique(array_merge(self::refs($headers,'backorder_id'),self::refs($headers,'return_id'))),array_keys($headers)));
@@ -161,10 +167,13 @@ final class ReceiptSnapshot
             if($depth>=32) throw new RuntimeException('Cadena documental demasiado profunda.');
             $more=self::rows($read,'stock.picking',self::domains('id',$missing),self::FIELDS['stock.picking']);
             self::completeRefs($more,$missing);$headers+=$more;
+            $stats['stock.picking']['fetched']+=count($more);
         }
+        $stats['stock.picking']['total']=count($headers);
+        $stats['stock.picking']['removed']=count(array_diff(array_column($old['stock.picking']??[],'id'),array_keys($headers)));
         ksort($headers,SORT_NUMERIC);$models['stock.picking']=array_values($headers);unset($headers,$more);
         $lineIds=self::refs($models['stock.move'],'purchase_line_id');
-        $models['purchase.order.line']=array_values(self::linked($read,'purchase.order.line',$lineIds,$old['purchase.order.line']??[],self::FIELDS['purchase.order.line'],$dirtyLines,$full));
+        $models['purchase.order.line']=array_values(self::linked($read,'purchase.order.line',$lineIds,$old['purchase.order.line']??[],self::FIELDS['purchase.order.line'],$dirtyLines,$full,$stats));
         self::completeRefs($models['purchase.order.line'],$lineIds);
         $orderIds=self::refs($models['purchase.order.line'],'order_id');
         $models['purchase.order']=array_values(self::linked($read,'purchase.order',$orderIds,$old['purchase.order']??[],array_merge(self::FIELDS['purchase.order'],self::ORDER_ATTRIBUTION_FIELDS),self::dirtyRefs($old['purchase.order.line']??[],$models['purchase.order.line'],'order_id'),$full));

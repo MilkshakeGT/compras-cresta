@@ -27,12 +27,17 @@ final class PriceReplay
     }
     public static function run(string $name,callable $rpc,array $excludedNames): array
     {
-        if(!preg_match('/^[A-Za-z0-9_-]{1,40}$/D',$name)) throw new InvalidArgumentException('Unknown case');
+        if(!in_array($name,self::CASES,true)) throw new InvalidArgumentException('Unknown case');
         $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
         $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
         $orders=self::rows($rpc,'purchase.order',[['name','=',$name]],$of);
         if(count($orders)!==1) throw new RuntimeException('Ambiguous order');
-        $oc=$orders[0];
+        return self::evaluateOrder($orders[0],$rpc,$excludedNames);
+    }
+    public static function evaluateOrder(array $oc,callable $rpc,array $excludedNames): array
+    { 
+        $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
+        $lf=['id','order_id','product_id','product_qty','product_uom','price_subtotal','display_type','create_date','write_date'];
         $at=new DateTimeImmutable($oc['create_date'],new DateTimeZone('UTC'));
         $lines=self::rows($rpc,'purchase.order.line',[['order_id','=',$oc['id']],['display_type','=',false]],$lf);
         $products=array_values(array_unique(array_filter(array_map(fn($l)=>self::id($l['product_id']),$lines))));

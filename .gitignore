@@ -32,3 +32,6 @@ data/odoo_receipts.lock
 # Private alert ledger lock and temporary publication
 data/price_alerts.lock
 data/price-alert-*
+
+data/price_history.json
+data/price-history-*

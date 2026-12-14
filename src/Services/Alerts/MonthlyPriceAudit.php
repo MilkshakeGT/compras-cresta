@@ -32,6 +32,11 @@ final class MonthlyPriceAudit
             if(!is_string($v)||strlen($v)>200)throw new InvalidArgumentException('Invalid filter');
             if(trim($v)!=='')$domain[]=[$field.'.name','ilike',trim($v)];
         }
+        if(($q['op']??'')==='count'){
+            $total=$rpc('purchase.order','search_count',[$domain],[]);
+            if(!is_int($total)||$total<0)throw new RuntimeException('Invalid audit count');
+            return ['total'=>$total];
+        }
         $fields=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
         $orders=$rpc('purchase.order','search_read',[[...$domain,['id','>',$cursor]]],['fields'=>$fields,'limit'=>2,'order'=>'id asc']);
         if(!is_array($orders)||count($orders)>2)throw new RuntimeException('Invalid page');

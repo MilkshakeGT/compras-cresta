@@ -15,6 +15,7 @@ final class ModuleRegistry
             'config' => 'Configuración',
             'reports' => 'Constructor de reportes',
             'receipts' => 'Recepciones',
+            'alerts' => 'Alertas de Compras',
         ];
     }
 

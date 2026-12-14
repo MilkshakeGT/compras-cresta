@@ -25,6 +25,20 @@ final class PriceBatch
         if($rpc($model,'search_count',[$domain],[])!==$count) throw new RuntimeException('Changed coverage');
         return $rows;
     }
+    public static function candidates(callable $rpc, ?string $watermark, DateTimeImmutable $at): array
+    {
+        $from=$watermark===null?$at->modify('-30 minutes')->format('Y-m-d H:i:s'):
+            (new DateTimeImmutable($watermark,new DateTimeZone('UTC')))->modify('-15 minutes')->format('Y-m-d H:i:s');
+        $fields=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
+        $active=['state','in',['to approve','approval_2','purchase','done']];
+        $orders=[];
+        foreach(self::rows($rpc,'purchase.order',[$active,'|',['state','in',['to approve','approval_2']],['write_date','>=',$from]],$fields) as $o) $orders[$o['id']]=$o;
+        $ids=[];
+        foreach(self::rows($rpc,'purchase.order.line',[['write_date','>=',$from],['order_id.state','in',['purchase','done','to approve','approval_2']]],['id','order_id']) as $l) $ids[]=self::id($l['order_id']);
+        foreach(array_chunk(array_values(array_unique(array_filter($ids))),500) as $chunk)
+            foreach(self::rows($rpc,'purchase.order',[$active,['id','in',$chunk]],$fields) as $o) $orders[$o['id']]=$o;
+        return array_values($orders);
+    }
     public static function evaluateOrder(array $oc,callable $rpc,array $excludedNames,DateTimeImmutable $at): array
     {
         $of=['id','name','state','partner_id','currency_id','company_select','assigned_to','create_date','date_approve','write_date'];
@@ -62,6 +76,8 @@ final class PriceBatch
         foreach($lines as $l) {
             $c=$canonical($l,$oc);
             $revision=$c; unset($revision['state'],$revision['date_approve']);
+            $revision['company_id']=self::id($oc['company_select']);
+            $revision['buyer_id']=self::id($oc['assigned_to']);
             $results[]=['line_id'=>$l['id'],'revision'=>$revision,'source'=>['order'=>$oc,'line'=>$l],'evaluation'=>$engine->evaluate($c,$refs,$at)];
         }
         return $results;

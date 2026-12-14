@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 4: prueba retrospectiva temporal
+
+Action #9 confirmada verde por responsable. Consulta Manager de solo lectura para P17103, P17195 y P17609; paginación con verificación de conteos, misma moneda, historial previo a creación, exclusiones intercompany actuales y ejecución del motor. JSON privado. No reconstruye revisiones históricas ni fecha exacta de envío a aprobación. Pendiente CI y ejecución en Devs. Sin cron ni notificaciones.
+
 ## D4.0 — Etapa 3: motor puro de precios
 
 Comparación exclusivamente por ID de moneda, sin FX; subtotal neto y UOM compatible; 365 días, tres OC independientes, promedio ponderado y mínimo, desviación estrictamente superior a 5 %, exclusiones por proveedor y línea. Severidad porcentual 15/30 %, económica GTQ 1000/10000; otras monedas solo porcentaje hasta configurar umbrales propios. Evidencia por referencia y detección posterior a aprobación. Pruebas sintéticas incorporadas a CI; resultados pendientes. Sin conexión al cron ni persistencia todavía. Diagnóstico real previo recibido; cobertura y write_date pendientes. Los datos de entrada deben ser canónicos y sin revisiones duplicadas conflictivas; la integración deberá garantizarlo.

@@ -8,6 +8,7 @@ final class ActionRouter
 {
     private const RULES = [
         'search' => ['GET', null],
+        'monthly_price_audit' => ['POST', 'alerts'],
         'alerts_dashboard' => ['POST', 'alerts'],
         'report_query' => ['POST', 'reports'],
         'report_options' => ['POST', 'reports'],

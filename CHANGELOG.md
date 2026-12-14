@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 7: notificaciones internas
+
+Campana global Manager, lectura individual persistente por usuario, notificaciones derivadas de IDs del ledger (incluye detecciones existentes), paginación de 30, actualización cada 60 segundos con página visible y al recuperar foco. Abrir evidencia registra lectura sin modificar gestión. Sin Odoo adicional, correo ni cambios al cron. CI y validación funcional global pendientes; no incluye push.
+
 ## D4.0 — Homologación visual de alertas
 
 Auditoría mensual: navegación separada, filtros con desplegable explícito y estados de búsqueda, indicadores de cobertura; aceptación funcional comunicada por usuario. Preventivas: modal corporativo, reglas explicadas, impacto sin sumar reglas, referencias tabulares y consulta bajo demanda de nombres actuales de OC/proveedor restringida a referencias del ledger y Manager. No modifica evidencia, motor, cron ni permisos. Si falla Odoo se conservan IDs; el enlace documental cierra el diálogo preventivo para abrir el modal existente. Pendiente CI y validación visual/documental en Devs; exportaciones mantienen formato previo.

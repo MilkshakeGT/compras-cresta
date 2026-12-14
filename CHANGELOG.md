@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Gestión operativa de alertas
+
+Validación Devs comunicada hasta exclusión/restauración histórica. Action #138 confirmada por responsable. Preventivas separa activas (pendiente, investigación, escalada) y gestionadas (justificada, corregida, cerrada); indicadores y exportaciones según pestaña y filtros, paginación de 25 sin limitar exportación, total histórico global, colores y ayuda de estados. Impacto abierto mantiene deduplicación por última detección y moneda, con dos decimales. Campana conserva lectura independiente; enlaces abren la pestaña correspondiente. Sin cambios al motor, permisos, cron o evidencia. Pendiente CI y validación visual antes de retomar pruebas globales.
+
 ## D4.0 — Candidata a liberación
 
 Action #123 verificada exitosa. Se retiran diagnóstico temporal de precios, ruta, interfaz y casos de replay fijos; se conserva evaluación retrospectiva mensual. Se centra diálogo de campana y valida paginación antes de registrar lectura. Producción 3.0 intacta. Sin nuevas dependencias ni cambios de cron. Pendientes CI de consolidación, dos validaciones globales Devs, autorización 4.0 y actualización de fuentes. El diagnóstico de inventario preexistente se conserva. Las exclusiones históricas no modifican alertas emitidas; auditoría mensual utiliza configuración vigente, no reconstrucción de revisiones originales.

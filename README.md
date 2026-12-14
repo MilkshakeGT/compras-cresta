@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 5: integración candidata
+
+Prueba retrospectiva real recibida: tres OC, diez líneas con alertas; muestra dirigida, no tasa de falsos positivos. Integración posterior a sincronización exitosa, con lectura Odoo independiente de rango del dashboard, candidatos pendientes y cambios de cabecera/línea, ventana de 365 días, sin FX. Ledger privado atómico con bloqueo, watermark y deduplicación por revisión. Inicio: pendientes y cambios últimos 30 minutos; solapamiento posterior de 15 minutos. No se reconstruye historial de alertas anteriores. Fallos conservan ledger y watermark. Pendiente CI, carga/tiempo real en Devs, tratamiento de cancelaciones y líneas eliminadas, exclusiones auditadas y reintentos de referencias insuficientes; sin interfaz ni notificaciones. No liberar a producción.
+
 ## D4.0 — Etapa 4: prueba retrospectiva temporal
 
 Action #9 confirmada verde por responsable. Consulta Manager de solo lectura para P17103, P17195 y P17609; paginación con verificación de conteos, misma moneda, historial previo a creación, exclusiones intercompany actuales y ejecución del motor. JSON privado. No reconstruye revisiones históricas ni fecha exacta de envío a aprobación. Pendiente CI y ejecución en Devs. Sin cron ni notificaciones.

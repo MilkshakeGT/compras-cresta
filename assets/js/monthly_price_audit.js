@@ -12,6 +12,17 @@ function render(){
  status.textContent=(complete?'Consulta finalizada':'Cobertura parcial')+' · '+count+' OC · '+lines+' líneas · '+unevaluable+' no evaluables · '+rows.length+' alertas';
  $('auditXlsx').disabled=$('auditPdf').disabled=!rows.length||running;
 }
+const severity={critical:'Crítica',high:'Alta',moderate:'Moderada'};
+const money=(v,c)=>Number.isFinite(v)?c+' '+v.toLocaleString('es-GT',{minimumFractionDigits:2,maximumFractionDigits:4}):'—';
+const pct=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(2)+'%':'—';
+const styled=(tag,t,cls)=>{const e=el(tag,t);e.className=cls;return e;};
+function doc(id,label){const b=styled('button',label,'underline font-semibold text-cresta-navy dark:text-blue-300');b.type='button';b.onclick=()=>openDocumentDetail('oc',id);return b;}
+for(const [suffix,field] of [['Buyer','buyer'],['Supplier','supplier'],['Company','company']]){
+ const input=$('audit'+suffix),list=$('audit'+suffix+'Options');let timer,seq=0;
+ input.addEventListener('input',()=>{clearTimeout(timer);const n=++seq;list.replaceChildren();if(input.value.trim().length<2||!month.validity.valid)return;
+ timer=setTimeout(async()=>{try{const res=await fetch('?action=monthly_price_audit',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify({op:'suggest',month:month.value,field,term:input.value}),cache:'no-store'});const j=await res.json();if(n===seq&&j.ok)for(const v of j.result.suggestions)list.append(new Option(v,v));}catch(e){/* text filter remains usable */}},350);});
+ month.addEventListener('change',()=>{++seq;clearTimeout(timer);list.replaceChildren();});
+}
 function append(o){
  count++;
  for(const r of o.results){
@@ -19,11 +30,18 @@ function append(o){
  if(e.status!=='alert')continue;
  const row={Mes:query.month,OC:o.order.name,Fecha:o.order.create_date,Linea:r.source.id,Producto:name(r.source.product_id),Proveedor:name(o.order.partner_id),Comprador:name(o.order.assigned_to),Sociedad:name(o.order.company_select),Moneda:e.currency_code,Precio:e.current.price,Promedio:e.metrics.average.reference,Mejor:e.metrics.best.reference,DesviacionPromedio:e.metrics.average.deviation,DesviacionMejor:e.metrics.best.deviation,Severidad:e.severity,Referencias:e.order_count};
  rows.push(row);
- const d=el('details','');d.className='border-b p-2';d.append(el('summary',row.OC+' · '+row.Producto+' · '+row.Proveedor+' · '+row.Moneda+' '+row.Precio+' · '+row.Severidad));
- d.append(el('p',Object.entries(row).map(([k,v])=>k+': '+v).join(' | ')));
+ const d=styled('details','','border rounded-lg bg-white dark:bg-gray-900 overflow-hidden');
+ const summary=styled('summary','','cursor-pointer p-3 font-semibold bg-cresta-navy text-white');
+ summary.append(el('span',row.OC+' · '+row.Producto+' · '+severity[e.severity]+' · '+money(row.Precio,row.Moneda)));d.append(summary);
+ const body=styled('div','','p-4 space-y-3');const title=styled('div','','flex flex-wrap gap-2 items-center');title.append(doc(o.order.id,row.OC),el('span',row.Proveedor+' · '+row.Comprador+' · '+row.Sociedad));body.append(title);
+ const grid=styled('div','','grid grid-cols-1 sm:grid-cols-3 gap-2');
+ for(const [label,value,delta] of [['Precio comprado',row.Precio,null],['Promedio histórico',row.Promedio,row.DesviacionPromedio],['Mejor precio histórico',row.Mejor,row.DesviacionMejor]]){const c=styled('div','','border rounded p-3');c.append(styled('p',label,'text-xs'),styled('p',money(value,row.Moneda),'text-xl font-bold'));if(delta!==null)c.append(styled('p',pct(delta),delta>5?'text-cresta-red font-bold':'text-sm'));grid.append(c);}body.append(grid);
+ const reason=styled('div','','border-l-4 border-cresta-red p-3');reason.append(styled('h4','Motivo de alerta','font-bold text-cresta-red'));
+ for(const [label,metric] of [['R01 · Promedio histórico',e.metrics.average],['R02 · Mejor precio histórico',e.metrics.best]])reason.append(el('p',label+': '+pct(metric.deviation)+(metric.deviation>5?' — supera umbral; impacto potencial '+money(metric.impact,row.Moneda):' — dentro del umbral')));body.append(reason);
+ body.append(styled('h4','Referencias históricas · '+e.order_count+' OC','font-bold'));
  const headers=new Map(o.history_headers.map(h=>[h.id,h]));
- for(const ref of e.references)d.append(el('p',(headers.get(ref.order_id)?.name||ref.order_id)+' · '+name(headers.get(ref.order_id)?.partner_id)+' · '+ref.date_approve+' · '+ref.price+' · cantidad '+ref.quantity));
- $('auditResults').append(d);
+ const wrap=styled('div','','overflow-x-auto');const table=styled('table','','w-full text-sm text-left');const head=el('tr','');for(const t of ['OC','Proveedor','Fecha aprobación (UTC)','Precio neto','Cantidad normalizada'])head.append(styled('th',t,'p-2 bg-cresta-navy text-white'));table.append(head);
+ for(const ref of e.references){const h=headers.get(ref.order_id),tr=styled('tr','','border-b');const td=styled('td','','p-2');td.append(doc(ref.order_id,h?.name||String(ref.order_id)));tr.append(td);for(const t of [name(h?.partner_id),ref.date_approve,money(ref.price,row.Moneda),String(ref.quantity)])tr.append(styled('td',t,'p-2'));table.append(tr);}wrap.append(table);body.append(wrap);d.append(body);$('auditResults').append(d);
  }
 }
 async function run(){

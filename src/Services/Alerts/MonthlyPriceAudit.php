@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/PriceReplay.php';
+require_once __DIR__.'/PriceBuyerAttribution.php';
 
 final class MonthlyPriceAudit
 {
@@ -17,18 +18,6 @@ final class MonthlyPriceAudit
     {
         return ['|',['request_id.follower_id.name','ilike',$term],'&',['request_id.follower_id','=',false],'|',['follower_id.name','ilike',$term],'&',['follower_id','=',false],['user_id.name','ilike',$term]];
     }
-    private static function buyers(array $orders,callable $rpc): array
-    {
-        $ids=array_values(array_unique(array_filter(array_map(fn($o)=>$o['request_id'][0]??null,$orders))));
-        $requests=[];
-        foreach(array_chunk($ids,500) as $chunk)foreach(PriceReplay::rows($rpc,'purchase.request',[['id','in',$chunk]],['id','follower_id']) as $pr)$requests[$pr['id']]=$pr;
-        foreach($orders as &$o){
-            $id=$o['request_id'][0]??null;
-            $o['audit_buyer']=$id!==null&&!isset($requests[$id])?false:(($requests[$id]['follower_id']??false)?:($o['follower_id']??false)?:($o['user_id']??false));
-        }
-        unset($o);
-        return $orders;
-    }
     public static function run(array $q,callable $rpc,array $excluded,array $excludedLines=[]): array
     {
         [$from,$to]=self::bounds($q['month']??null);
@@ -44,7 +33,7 @@ final class MonthlyPriceAudit
                 if(trim($v)!=='')$domain=array_merge($domain,$other==='assigned_to'?self::buyerDomain(trim($v)):[[$other,'ilike',trim($v)]]);
             }
             $rows=PriceReplay::rows($rpc,'purchase.order',$domain,$field==='assigned_to'?['id','request_id','follower_id','user_id']:['id',$field]);
-            if($field==='assigned_to'){$rows=self::buyers($rows,$rpc);$field='audit_buyer';}
+            if($field==='assigned_to'){$rows=PriceBuyerAttribution::resolve($rows,static fn($m,$d,$f)=>PriceReplay::rows($rpc,$m,$d,$f));$field='audit_buyer';}
             $names=array_values(array_unique(array_filter(array_map(fn($g)=>is_array($g[$field]??null)?$g[$field][1]:null,$rows))));
             sort($names,SORT_NATURAL|SORT_FLAG_CASE);
             return ['suggestions'=>array_slice($names,0,20)];
@@ -68,7 +57,7 @@ final class MonthlyPriceAudit
         if(!$orders)return ['next'=>null,'orders'=>[]];
         $o=$orders[0];
         if(!is_int($o['id']??null)||$o['id']<=$cursor)throw new RuntimeException('Invalid order');
-        $o=self::buyers([$o],$rpc)[0];
+        $o=PriceBuyerAttribution::resolve([$o],static fn($m,$d,$f)=>PriceReplay::rows($rpc,$m,$d,$f))[0];
         $result=PriceReplay::evaluateOrder($o,$rpc,$excluded,$excludedLines);
         return ['next'=>count($orders)===2?$o['id']:null,'orders'=>[$result]];
     }

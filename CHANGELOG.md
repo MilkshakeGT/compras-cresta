@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 5: integración candidata
+
+Ledger privado y publicación atómica, detección de cambios de cabecera y línea, lectura histórica independiente del rango del dashboard y hook tras sincronización exitosa. Prueba sintética de deduplicación y conservación ante fallo incorporada a CI. Pendientes validación de carga y funcionamiento en Devs, cancelaciones/líneas eliminadas, exclusiones auditadas y reintentos de referencias insuficientes. Sin notificaciones ni cambios productivos.
+
 ## D4.0 — Etapa 4: prueba retrospectiva temporal
 
 Action #9 confirmada verde por responsable. Consulta Manager de solo lectura para P17103, P17195 y P17609; paginación con verificación de conteos, misma moneda, historial previo a creación, exclusiones intercompany actuales y ejecución del motor. JSON privado. No reconstruye revisiones históricas ni fecha exacta de envío a aprobación. Pendiente CI y ejecución en Devs. Sin cron ni notificaciones.

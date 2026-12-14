@@ -76,7 +76,6 @@ $pettyAliasesText = implode("\n", $pettyCashAliases);
                 <?php require __DIR__.'/components/sync_operations.php'; ?>
                 <?php require __DIR__.'/components/receipt_sync.php'; ?>
                 <?php require __DIR__.'/components/inventory_discovery.php'; ?>
-                <?php require __DIR__.'/components/price_discovery.php'; ?>
             </div>
             <?php if ($userAdminFeedback !== null): ?>
                 <div class="p-3.5 rounded-xl border font-semibold <?= !empty($userAdminFeedback['ok'])

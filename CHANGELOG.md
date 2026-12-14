@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Corrección de auditoría en Devs
+
+Action #148 confirmada por responsable. Enlaces retrospectivos usan referencia documental OC, no ID interno; referencias sin nombre quedan como texto. Sugerencias consultan registros mediante search_read paginado en vez de read_group, con filtros relacionales directos y contexto de los otros filtros. Conteo y ejecución comparten dominio. Se conserva assigned_to como criterio de comprador; pendiente verificar comportamiento real Odoo y correspondencia con comprador esperado. Prueba automatizada de sugerencias y dominio actualizada. Sin cambios a motor ni cron.
+
 ## D4.0 — Seguimiento de auditoría mensual
 
 Action #142 confirmada; separación de alertas validada en Devs. Auditoría incorpora conteo inicial con idénticos filtros, avance, tiempo activo transcurrido, ETA aproximada y estados de ejecución, pausa, interrupción y finalización. El 100% requiere fin de paginación confirmado; diferencias del universo inicial se indican. Una consulta adicional por ejecución, sin cambios al motor ni cron. Pausa conserva resultados en la página; no persiste al recargar. CI y validación funcional pendientes.

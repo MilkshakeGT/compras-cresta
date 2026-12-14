@@ -35,3 +35,7 @@ data/price-alert-*
 
 data/price_history.json
 data/price-history-*
+
+# Private per-user notification state
+data/alert-notifications-*.lock
+data/alert-notification-*

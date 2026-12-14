@@ -53,7 +53,7 @@ function append(o){
  for(const r of o.results){
  lines++;const e=r.evaluation;if(e.status==='not_evaluable')unevaluable++;
  if(e.status!=='alert')continue;
- const row={Mes:query.month,OC:o.order.name,Fecha:o.order.create_date,Linea:r.source.id,Producto:name(r.source.product_id),Proveedor:name(o.order.partner_id),Comprador:name(o.order.assigned_to),Sociedad:name(o.order.company_select),Moneda:e.currency_code,Precio:e.current.price,Promedio:e.metrics.average.reference,Mejor:e.metrics.best.reference,DesviacionPromedio:e.metrics.average.deviation,DesviacionMejor:e.metrics.best.deviation,Severidad:e.severity,Referencias:e.order_count};
+ const row={Mes:query.month,OC:o.order.name,Fecha:o.order.create_date,Linea:r.source.id,Producto:name(r.source.product_id),Proveedor:name(o.order.partner_id),Comprador:name(o.order.audit_buyer)||'Sin asignar',Sociedad:name(o.order.company_select),Moneda:e.currency_code,Precio:e.current.price,Promedio:e.metrics.average.reference,Mejor:e.metrics.best.reference,DesviacionPromedio:e.metrics.average.deviation,DesviacionMejor:e.metrics.best.deviation,Severidad:e.severity,Referencias:e.order_count};
  rows.push(row);
  const d=styled('details','','border rounded-lg bg-white dark:bg-gray-900 overflow-hidden');
  const summary=styled('summary','','cursor-pointer p-3 font-semibold bg-cresta-navy text-white');

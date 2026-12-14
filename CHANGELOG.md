@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Homologación visual de alertas
+
+Auditoría mensual: navegación separada, filtros con desplegable explícito y estados de búsqueda, indicadores de cobertura; aceptación funcional comunicada por usuario. Preventivas: modal corporativo, reglas explicadas, impacto sin sumar reglas, referencias tabulares y consulta bajo demanda de nombres actuales de OC/proveedor restringida a referencias del ledger y Manager. No modifica evidencia, motor, cron ni permisos. Si falla Odoo se conservan IDs; el enlace documental cierra el diálogo preventivo para abrir el modal existente. Pendiente CI y validación visual/documental en Devs; exportaciones mantienen formato previo.
+
 ## D4.0 — Etapa 6.1: auditoría mensual
 
 Manager, POST/CSRF, mes calendario pasado por creación OC (Guatemala), OC actualmente aprobadas, filtros textuales previos por comprador, proveedor y sociedad. Reutiliza PriceReplay y PriceEngine; una OC por petición secuencial, pausa y continuación, cobertura parcial explícita, Excel/PDF separados. Sin persistencia, notificaciones ni cambios al cron. Referencias 365 días anteriores a creación, datos actuales, no revisiones originales. Límite de 10000 filas por consulta histórica existente; un mes completo puede requerir numerosas llamadas y no constituye snapshot transaccional. Pendiente CI, rendimiento y controles noviembre/diciembre (diciembre solo disponible en enero). 

@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Etapa 3: motor puro de precios
+
+Comparación exclusivamente por ID de moneda, sin FX; subtotal neto y UOM compatible; 365 días, tres OC independientes, promedio ponderado y mínimo, desviación estrictamente superior a 5 %, exclusiones por proveedor y línea. Severidad porcentual 15/30 %, económica GTQ 1000/10000; otras monedas solo porcentaje hasta configurar umbrales propios. Evidencia por referencia y detección posterior a aprobación. Pruebas sintéticas incorporadas a CI; resultados pendientes. Sin conexión al cron ni persistencia todavía. Diagnóstico real previo recibido; cobertura y write_date pendientes. Los datos de entrada deben ser canónicos y sin revisiones duplicadas conflictivas; la integración deberá garantizarlo.
+
 ## D4.0 — Etapa 2: diagnóstico temporal de precios
 
 14 diciembre 2026. Base estable 14502b5; producción 3.0 y D3.0 preservadas. Responsable autoriza reglas independientes >5 % sobre promedio ponderado y mejor precio comparable, exclusiones históricas justificadas y auditadas, severidad y diagnóstico temporal. Se incorpora consulta Manager POST/CSRF en Configuración > Sincronizaciones, con siete modelos permitidos, metadatos, conteos y muestras de hasta 20 registros por consulta; no escribe en Odoo ni cachés. JSON privado, sin credenciales. Los conteos y muestras no prueban cobertura por producto ni propagación de write_date; pendientes evidencia real, normalización, prueba controlada y CI. Motor, alertas y push todavía no implementados. Cron de 30 minutos sin cambios. Retirar utilidad antes de liberar.

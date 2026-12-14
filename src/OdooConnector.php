@@ -394,6 +394,23 @@ class OdooConnector
         });
     }
 
+    public function alertReferenceNames(array $ids): array
+    {
+        if(!$ids)return [];
+        if(!$this->isConfigured())throw new RuntimeException('Odoo unavailable');
+        $cfg=require $this->configPath;
+        $url=(string)$cfg['url'];$db=(string)$cfg['db'];$key=(string)$cfg['api_key'];
+        $uid=$this->rpc($url,'common','authenticate',[$db,(string)$cfg['username'],$key,[]]);
+        if(!is_int($uid)||$uid<=0)throw new RuntimeException('Authentication failed');
+        $out=[];
+        foreach(array_chunk($ids,500) as $chunk){
+            $rows=$this->rpc($url,'object','execute_kw',[$db,$uid,$key,'purchase.order','search_read',[[['id','in',$chunk]]],['fields'=>['id','name','partner_id'],'limit'=>count($chunk)]]);
+            if(!is_array($rows))throw new RuntimeException('Invalid references');
+            foreach($rows as $row)if(in_array($row['id']??null,$chunk,true))$out[]=$row;
+        }
+        return $out;
+    }
+
     public function monthlyPriceAudit(array $query): array
     {
         require_once __DIR__.'/Services/Alerts/MonthlyPriceAudit.php';

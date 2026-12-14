@@ -9,6 +9,8 @@ final class AlertNotifications
         $path=$dir.'/alert-notifications-'.hash('sha256',$user['username']).'.json';
         $op=$input['op']??null;
         if(!in_array($op,['notifications','notification_read'],true)) throw new InvalidArgumentException('Invalid operation');
+        $offset=$input['offset']??0;
+        if(!is_int($offset)||$offset<0)throw new InvalidArgumentException('Invalid offset');
         $lock=fopen($path.'.lock','c');
         if(!$lock) throw new RuntimeException('Notification lock unavailable');
         try{
@@ -35,8 +37,6 @@ final class AlertNotifications
                 $rows[]=['id'=>$id,'read'=>$read,'created_at'=>$a['created_at'],'order'=>$a['source']['order']['name']??'','product'=>$a['source']['line']['product_id'][1]??'','severity'=>$a['evaluation']['severity']??'','post_approval'=>$a['evaluation']['post_approval']??false];
             }
             usort($rows,fn($a,$b)=>($a['read']<=>$b['read'])?:strcmp($b['created_at'],$a['created_at'])?:strcmp($a['id'],$b['id']));
-            $offset=$input['offset']??0;
-            if(!is_int($offset)||$offset<0)throw new InvalidArgumentException('Invalid offset');
             return ['unread'=>$unread,'total'=>count($rows),'items'=>array_slice($rows,$offset,30)];
         }finally{fclose($lock);}
     }

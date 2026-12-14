@@ -8,14 +8,20 @@ foreach(['2024-13','2024-2','9999-01',date('Y-m'),null] as $v){
 }
 $r=MonthlyPriceAudit::run(['month'=>'2024-02','supplier'=>'Example'],function($model,$method,$args,$kwargs){
     check($model==='purchase.order'&&$method==='search_read'&&$kwargs['limit']===2);
-    check(in_array(['partner_id.name','ilike','Example'],$args[0],true));
+    check(in_array(['partner_id','ilike','Example'],$args[0],true));
     return [];
 },[]);
 check($r===['next'=>null,'orders'=>[]]);
 $r=MonthlyPriceAudit::run(['op'=>'count','month'=>'2024-02','supplier'=>'Example','buyer'=>'Buyer','company'=>'Company'],function($model,$method,$args,$kwargs){
     check($model==='purchase.order'&&$method==='search_count');
-    check($args[0]===[['create_date','>=','2024-02-01 06:00:00'],['create_date','<','2024-03-01 06:00:00'],['state','in',['purchase','done']],['partner_id.name','ilike','Example'],['assigned_to.name','ilike','Buyer'],['company_select.name','ilike','Company']]);
+    check($args[0]===[['create_date','>=','2024-02-01 06:00:00'],['create_date','<','2024-03-01 06:00:00'],['state','in',['purchase','done']],['partner_id','ilike','Example'],['assigned_to','ilike','Buyer'],['company_select','ilike','Company']]);
     return 42;
 },[]);
 check($r===['total'=>42]);
+$r=MonthlyPriceAudit::run(['op'=>'suggest','month'=>'2024-02','field'=>'buyer','term'=>'Buy','supplier'=>'Example'],function($model,$method,$args,$kwargs){
+    check(in_array(['assigned_to','ilike','Buy'],$args[0],true));
+    check(in_array(['partner_id','ilike','Example'],$args[0],true));
+    return $method==='search_count'?2:[['id'=>1,'assigned_to'=>[7,'Buyer']],['id'=>2,'assigned_to'=>[7,'Buyer']]];
+},[]);
+check($r===['suggestions'=>['Buyer']]);
 echo "Monthly audit OK\n";

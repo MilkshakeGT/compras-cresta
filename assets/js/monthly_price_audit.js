@@ -2,6 +2,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const month=$('auditMonth'),form=$('monthlyAuditForm'),status=$('auditStatus');
+if(!form)return;
+for(const [id,historical] of [['auditTabPreventive',false],['auditTabHistorical',true]])$(id).onclick=()=>{
+ $('auditPreventivePanel').hidden=historical;$('auditHistoricalPanel').hidden=!historical;
+ for(const [key,active] of [['auditTabPreventive',!historical],['auditTabHistorical',historical]]){$(key).className='px-4 py-2 rounded font-semibold '+(active?'bg-cresta-navy text-white':'border');$(key).setAttribute('aria-pressed',String(active));}
+};
 const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Guatemala',year:'numeric',month:'2-digit'}).formatToParts(new Date());
 const y=Number(parts.find(p=>p.type==='year').value),m=Number(parts.find(p=>p.type==='month').value);
 month.max=(m===1?y-1:y)+'-'+String(m===1?12:m-1).padStart(2,'0');month.value=month.max;
@@ -9,6 +14,7 @@ let query=null,rows=[],count=0,lines=0,unevaluable=0,running=false,stop=false,co
 const name=v=>Array.isArray(v)?v[1]:'';
 const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e;};
 function render(){
+ $('auditKpis').replaceChildren(...[['OC auditadas',count],['Líneas analizadas',lines],['Alertas',rows.length],['No evaluables',unevaluable]].map(([label,value])=>{const c=styled('div','','border rounded-lg p-3');c.append(styled('p',label,'text-sm'),styled('p',String(value),'text-2xl font-bold'));return c;}));
  status.textContent=(complete?'Consulta finalizada':'Cobertura parcial')+' · '+count+' OC · '+lines+' líneas · '+unevaluable+' no evaluables · '+rows.length+' alertas';
  $('auditXlsx').disabled=$('auditPdf').disabled=!rows.length||running;
 }
@@ -19,9 +25,14 @@ const styled=(tag,t,cls)=>{const e=el(tag,t);e.className=cls;return e;};
 function doc(id,label){const b=styled('button',label,'underline font-semibold text-cresta-navy dark:text-blue-300');b.type='button';b.onclick=()=>openDocumentDetail('oc',id);return b;}
 for(const [suffix,field] of [['Buyer','buyer'],['Supplier','supplier'],['Company','company']]){
  const input=$('audit'+suffix),list=$('audit'+suffix+'Options');let timer,seq=0;
- input.addEventListener('input',()=>{clearTimeout(timer);const n=++seq;list.replaceChildren();if(input.value.trim().length<2||!month.validity.valid)return;
- timer=setTimeout(async()=>{try{const res=await fetch('?action=monthly_price_audit',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify({op:'suggest',month:month.value,field,term:input.value}),cache:'no-store'});const j=await res.json();if(n===seq&&j.ok)for(const v of j.result.suggestions)list.append(new Option(v,v));}catch(e){/* text filter remains usable */}},350);});
- month.addEventListener('change',()=>{++seq;clearTimeout(timer);list.replaceChildren();});
+ const close=()=>{list.hidden=true;list.replaceChildren();};
+ const show=t=>{list.replaceChildren(styled('div',t,'p-3 text-sm'));list.hidden=false;};
+ input.addEventListener('input',()=>{clearTimeout(timer);const n=++seq;close();if(input.value.trim().length<2||!month.validity.valid)return;
+ show('Buscando…');
+ timer=setTimeout(async()=>{try{const res=await fetch('?action=monthly_price_audit',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify({op:'suggest',month:month.value,field,term:input.value}),cache:'no-store'});const j=await res.json();if(n!==seq)return;if(!res.ok||!j.ok)throw Error();list.replaceChildren();for(const v of j.result.suggestions){const b=styled('button',v,'block w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700');b.type='button';b.onclick=()=>{input.value=v;++seq;close();input.focus();};list.append(b);}if(!list.children.length)show('Sin coincidencias');else list.hidden=false;}catch(e){if(n===seq)show('No se pudieron cargar sugerencias. Puedes escribir el nombre.');}},350);});
+ input.addEventListener('keydown',e=>{if(e.key==='Escape'){++seq;close();}});
+ document.addEventListener('click',e=>{if(!list.contains(e.target)&&e.target!==input){++seq;close();}});
+ month.addEventListener('change',()=>{++seq;clearTimeout(timer);close();});
 }
 function append(o){
  count++;
@@ -46,7 +57,7 @@ function append(o){
 }
 async function run(){
  if(running||complete||!query)return;
- running=true;stop=false;form.querySelector('button[type=submit],button:not([type])').disabled=true;$('auditStop').disabled=false;$('auditResume').disabled=true;render();
+ running=true;stop=false;form.querySelector('button[type=submit]').disabled=true;$('auditStop').disabled=false;$('auditResume').disabled=true;render();
  try{
  while(!stop&&!complete){
  const res=await fetch('?action=monthly_price_audit',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify(query),cache:'no-store'});

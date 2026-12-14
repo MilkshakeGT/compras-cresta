@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Etapa 2: diagnóstico temporal de precios
+
+14 diciembre 2026. Base estable 14502b5; producción 3.0 y D3.0 preservadas. Responsable autoriza reglas independientes >5 % sobre promedio ponderado y mejor precio comparable, exclusiones históricas justificadas y auditadas, severidad y diagnóstico temporal. Se incorpora consulta Manager POST/CSRF en Configuración > Sincronizaciones, con siete modelos permitidos, metadatos, conteos y muestras de hasta 20 registros por consulta; no escribe en Odoo ni cachés. JSON privado, sin credenciales. Los conteos y muestras no prueban cobertura por producto ni propagación de write_date; pendientes evidencia real, normalización, prueba controlada y CI. Motor, alertas y push todavía no implementados. Cron de 30 minutos sin cambios. Retirar utilidad antes de liberar.
+
 ## D3.0 — Corrección posterior a liberación: acceso asignable a Recepciones y diseños compartidos
 
 9 diciembre 2026. Autorizado por responsable: Recepciones se incorpora a módulos asignables desde Configuración. Manager conserva acceso completo; compradores requieren asignación explícita, sin modificar permisos existentes automáticamente. El lector incremental filtra antes de opciones, indicadores, trazabilidad y exportaciones por comprador atribuido desde OC/PR de Odoo, excluyendo movimientos sin atribución válida. El constructor requiere permisos de reportes y recepciones para este modelo; diseños públicos no conceden permisos. Se valida restauración de modelo, columnas, filtros y orden y se adapta eq/ne histórico a selección múltiple. Pruebas sintéticas de aislamiento añadidas; CI y Devs pendientes. Producción 3.0 intacta. No se incrementa versión sin autorización.

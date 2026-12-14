@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Candidata a liberación
+
+Action #123 verificada exitosa. Se retiran diagnóstico temporal de precios, ruta, interfaz y casos de replay fijos; se conserva evaluación retrospectiva mensual. Se centra diálogo de campana y valida paginación antes de registrar lectura. Producción 3.0 intacta. Sin nuevas dependencias ni cambios de cron. Pendientes CI de consolidación, dos validaciones globales Devs, autorización 4.0 y actualización de fuentes. El diagnóstico de inventario preexistente se conserva. Las exclusiones históricas no modifican alertas emitidas; auditoría mensual utiliza configuración vigente, no reconstrucción de revisiones originales.
+
 ## D4.0 — Etapa 9: integridad y controles
 
 Reconciliación completa por producto cada 24 horas al evaluarlo, independiente del watermark incremental; caché anterior se reconstruye al primer uso. Notificaciones descartan respuestas obsoletas y reintentan refresco pendiente. Exclusión reversible de líneas históricas presentes en evidencia preventiva, exclusiva Manager, justificación obligatoria, actor y fecha, persistencia privada atómica. Aplica a futuras evaluaciones preventivas y auditoría mensual; no altera evidencia publicada ni fuerza nuevas notificaciones de revisiones idénticas. Pruebas unitarias incorporadas; CI y validación global pendientes. No cambia umbrales ni cron.

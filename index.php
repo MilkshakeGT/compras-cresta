@@ -537,6 +537,7 @@ $assetFiles = [
     __DIR__ . '/assets/js/report_builder.js',
     __DIR__ . '/assets/js/module_receipts.js',
     __DIR__ . '/assets/js/alert_pdf.js',
+    __DIR__ . '/assets/js/alert_order_detail.js',
     __DIR__ . '/assets/js/module_alerts.js',
     __DIR__ . '/assets/js/monthly_price_audit.js',
     __DIR__ . '/assets/js/receipt_presentation.js',
@@ -681,7 +682,7 @@ foreach ($assetFiles as $af) {
     <?php if ($activeModule === 'spend'): ?><script src="assets/js/product_spend.js?v=<?= $assetVer ?>"></script><script src="assets/js/product_spend_view.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_spend.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'supplier'): ?><script src="assets/js/supplier_receipts.js?v=<?= $assetVer ?>"></script><script src="assets/js/module_supplier.js?v=<?= $assetVer ?>"></script><?php endif; ?>
     <?php if ($activeModule === 'receipts'): ?><script src="assets/js/receipt_presentation.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/module_receipts.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
-    <?php if ($activeModule === 'alerts'): ?><script src="assets/js/alert_pdf.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/module_alerts.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/monthly_price_audit.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
+    <?php if ($activeModule === 'alerts'): ?><script src="assets/js/alert_order_detail.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/alert_pdf.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/module_alerts.js?v=<?= $assetVer ?>" defer></script><script src="assets/js/monthly_price_audit.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if ($activeModule === 'reports'): ?><script src="assets/js/report_builder.js?v=<?= $assetVer ?>" defer></script><?php endif; ?>
     <?php if (in_array($activeModule, ['cycle','spend','supplier'], true)): ?><script src="assets/js/supplier_picker.js?v=<?= $assetVer ?>"></script><?php endif; ?>
 

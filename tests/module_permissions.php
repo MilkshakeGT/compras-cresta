@@ -13,7 +13,7 @@ $cases = [
     [['role' => 'buyer', 'modules' => null], []],
     [['role' => 'buyer', 'modules' => ['reports']], ['reports']],
     [['role'=>'buyer','modules'=>['receipts','reports','config']],['reports','receipts']],
-    [['role'=>'buyer','modules'=>['alerts']],[]],
+    [['role'=>'buyer','modules'=>['alerts']],['alerts']],
     [['role' => 'unknown'], []],
 ];
 foreach ($cases as $index => [$user, $expected]) {

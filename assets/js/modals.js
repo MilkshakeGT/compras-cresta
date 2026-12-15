@@ -1316,7 +1316,7 @@ async function saveDocDetailNote(solId) {
 // =========================================================================
 // MODAL 2: FICHA DETALLADA DE SOLICITUD U ORDEN DE COMPRA
 // =========================================================================
-async function openDocumentDetail(type, id) {
+async function openDocumentDetail(type, id, alertReference = null) {
     DocumentHistory.reset();
     window.ReceiptTraceUI?.resetRelated();
     const version = ++detailRequestVersion;
@@ -1348,9 +1348,11 @@ async function openDocumentDetail(type, id) {
     modal.classList.remove('hidden');
 
     try {
-        const resp = await fetch(`?action=detail&type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`, {cache:'no-store'});
+        const resp = alertReference ? await fetch('?action=alert_order_detail',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':CRESTA_CSRF},body:JSON.stringify({id:alertReference.id,name:alertReference.name,token:alertReference.alert_document_token}),cache:'no-store'}) : await fetch(`?action=detail&type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`, {cache:'no-store'});
         if (!resp.ok) throw new Error('No fue posible consultar el documento.');
-        const data = await resp.json();
+        const payload = await resp.json();
+        const data = alertReference ? payload.result : payload;
+        if (!data) throw new Error('Documento no disponible.');
 
         if (version !== detailRequestVersion) return;
         if (!data.found) {
@@ -1360,8 +1362,10 @@ async function openDocumentDetail(type, id) {
         }
 
         activeDocDetail = data;
-        DocumentHistory.bind(type,data.id);
-        window.ReceiptTraceUI?.related(type,data.id,data);
+        if (!alertReference) {
+            DocumentHistory.bind(type,data.id);
+            window.ReceiptTraceUI?.related(type,data.id,data);
+        }
 
         if (type === 'sol') {
             const m = data.meta || {};
@@ -1376,7 +1380,7 @@ async function openDocumentDetail(type, id) {
                 <div><span class="text-slate-400 block text-[10px] uppercase">Comprador / OC</span><strong class="text-slate-800 dark:text-gray-200">${escapeHtml(shortName(m.comprador || '—'))}</strong><div class="mt-0.5">${renderOcLinks(m.oc_odoo || '')}</div></div>
             `;
 
-            renderDocumentNoteSection(data);
+            if (!alertReference) renderDocumentNoteSection(data);
             renderDocumentTimeline(data);
 
             thead.innerHTML = `<tr>
@@ -1416,7 +1420,7 @@ async function openDocumentDetail(type, id) {
             metaBox.innerHTML = `
                 <div class="col-span-2"><span class="text-slate-400 block text-[10px] uppercase">Proveedor</span><strong class="text-cresta-navy dark:text-white">${escapeHtml(prov)}</strong></div>
                 <div><span class="text-slate-400 block text-[10px] uppercase">Sociedad / Fecha OC</span><strong class="text-slate-800 dark:text-gray-200">${escapeHtml(m.sociedad || '—')}</strong><span class="block text-[10px] text-slate-400">${escapeHtml(m.fecha || '')}</span></div>
-                <div><span class="text-slate-400 block text-[10px] uppercase">Solicitud / SAP</span><div>${renderSolLink(m.solicitud || '')}</div><span class="block text-[10px] text-emerald-600 font-semibold">${m.oc_sap ? 'SAP ' + escapeHtml(m.oc_sap) : (m.estado_oc || '')}</span></div>
+                <div><span class="text-slate-400 block text-[10px] uppercase">Solicitud / SAP</span><div>${alertReference ? escapeHtml(m.solicitud || '—') : renderSolLink(m.solicitud || '')}</div><span class="block text-[10px] text-emerald-600 font-semibold">${m.oc_sap ? 'SAP ' + escapeHtml(m.oc_sap) : (m.estado_oc || '')}</span></div>
             `;
 
             renderDocumentNoteSection(data);

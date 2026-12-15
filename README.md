@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Homologación documental colaborativa
+
+El acceso delegado a OC reutiliza el modal tradicional y su exportación Excel, con datos de Odoo y referencia firmada. No habilita notas, historial ni navegación documental fuera del permiso original. Eliminado el visor duplicado. Pendiente validación visual en Devs.
+
 ## D4.0 — Gestión colaborativa previa a producción (2026-12-15)
 
 Alertas asignable explícitamente a compradores desde Configuración; acceso global solo dentro del módulo, revisión y auditoría retrospectiva compartidas. Exclusiones históricas exclusivamente Manager. Campana derivada del estado persistido: pendiente cuenta, cualquier otro estado descuenta para todos; volver a pendiente reactiva. Abrir no descuenta. Los antiguos archivos individuales se conservan sin uso; no se migran lecturas como gestión. Actualización de contador y listado cada 60 segundos con página visible; revisión concurrente conserva control de versión y actor. OC delegadas en visor de solo lectura con referencias firmadas por sesión, sin ampliar búsqueda global ni historial documental. Pendiente CI y prueba de dos usuarios en Devs; 4.0 permanece intacta.

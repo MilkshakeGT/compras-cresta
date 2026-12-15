@@ -1,4 +1,4 @@
-<main id="alertsApp" class="max-w-7xl mx-auto w-full p-4 space-y-4">
+<main id="alertsApp" data-can-exclude="<?= $isManager ? '1' : '0' ?>" class="max-w-7xl mx-auto w-full p-4 space-y-4">
 <nav class="flex flex-wrap gap-2 border-b pb-2" aria-label="Modalidad de alertas"><button type="button" id="auditTabPreventive" class="px-4 py-2 rounded bg-cresta-navy text-white font-semibold">Preventivas</button><button type="button" id="auditTabHistorical" class="px-4 py-2 rounded border font-semibold">Auditoría retrospectiva</button></nav><section id="auditPreventivePanel" class="space-y-4"><h2 class="text-xl font-bold text-cresta-navy dark:text-white">Alertas preventivas de precios</h2>
 <p class="text-sm">Evidencia al momento de detección. Una desviación no demuestra una irregularidad ni una pérdida efectiva.</p>
 <p id="alertMessage" role="status" class="text-sm"></p>

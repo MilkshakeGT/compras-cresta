@@ -1,7 +1,7 @@
 # AGENTS.md — Dashboard de Compras Cresta
 
 ## Alcance y fuente de verdad
-Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la rama, versión y archivos de la fuente más reciente del proyecto. Leer README.md y CHANGELOG.md cuando exista. No asumir vigencia de código de chats anteriores. D4.0 es la rama de desarrollo validada; 4.0 es la liberación autorizada el 2026-12-14. 3.0 permanece como referencia de reversión; confirmar despliegue productivo antes de declarar 4.0 operativa. No incrementar versión ni fusionar a main sin aprobación.
+Estas reglas aplican a todo el repositorio. Antes de intervenir, verificar la rama, versión y archivos de la fuente más reciente del proyecto. Leer README.md y CHANGELOG.md cuando exista. No asumir vigencia de código de chats anteriores. D4.0 es la rama de desarrollo validada; 4.0 es la liberación definitiva autorizada tras aceptación colaborativa el 2026-12-15. 3.0 permanece como referencia de reversión; confirmar despliegue productivo antes de declarar 4.0 operativa. No incrementar versión ni fusionar a main sin aprobación.
 
 ## Arquitectura
 - Mantener módulos pequeños y cohesionados, separando presentación, controladores, lógica de negocio, integración, persistencia y configuración.
@@ -33,3 +33,7 @@ No avanzar sin validar la etapa anterior. No afirmar que una prueba, publicació
 
 ## Política de ramas y liberación
 Las ramas de desarrollo se denominan D<versión> (por ejemplo D2.0). Tras validación y autorización expresa, crear la rama productiva <versión> (por ejemplo 2.0) desde el commit exacto aprobado de desarrollo. No fusionar a main. Conservar las ramas productivas como referencias estables de despliegue y reversión. El siguiente desarrollo parte de la versión estable autorizada; no incrementar versiones sin aprobación. La rama 4.0 requiere autorización expresa tras dos validaciones globales en Devs. Web Push queda fuera del alcance; notificaciones internas exclusivamente.
+
+
+## Permisos de Alertas
+Alertas es asignable explícitamente; usuarios autorizados comparten todas las detecciones y su gestión. La campana cuenta estados pendientes, no lecturas individuales. Exclusiones históricas solo Manager. Reutilizar modal documental tradicional con referencias firmadas para acceso delegado de solo lectura, sin ampliar permisos de otros módulos.

@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Gestión colaborativa (2026-12-15)
+
+Permiso asignable Alertas, atención compartida derivada del estado de gestión, reapertura a pendiente, trazabilidad existente, exclusiones solo Manager, visor OC delegado de solo lectura con alcance firmado por sesión. Lecturas individuales anteriores no se consideran gestión. CI y aceptación Devs pendientes; no promovido a 4.0.
+
 ## 4.0 — Liberación autorizada (2026-12-14)
 
 Versión consolidada desde D4.0, código funcional aprobado en commit `a4b42386a361db870236363ae379d883da97897c`, Action #174 exitosa. Responsable confirmó ambas pruebas globales en Devs, incluida regresión de módulos existentes, cron de 30 minutos, persistencia, atribución de comprador, ausencia de duplicados por corrección, permisos y PWA. Las notas de pendientes de etapas anteriores son históricas y quedan superadas por estas validaciones.

@@ -18,7 +18,7 @@ async function refresh(reset=true){
   for(const n of r.items){
    const a=element('a','','block border rounded-lg p-3 '+(n.read?'':'border-l-4 border-l-cresta-red bg-slate-50 dark:bg-gray-800'));
    a.href='index.php?module=alerts&alert='+encodeURIComponent(n.id);
-   a.append(element('p',n.order+' · '+(labels[n.severity]||n.severity),'font-bold'),element('p',n.product,'text-sm'),element('p',(n.read?'Atendida':'Pendiente de atención')+' · '+(n.post_approval?'Posterior a aprobación':'Pendiente al detectar')+' · '+n.created_at.replace('T',' ').replace('+00:00',' UTC'),'text-xs'));
+   a.append(element('p',n.order+' · '+(labels[n.severity]||n.severity),'font-bold'),element('p',n.product,'text-sm'),element('p',(n.read?'Atendida':'Pendiente de atención')+' · '+(n.post_approval?'Posterior a aprobación':'Pendiente al detectar')+(n.actor?' · '+n.actor:'')+' · '+n.created_at.replace('T',' ').replace('+00:00',' UTC'),'text-xs'));
    items.append(a);
   }
   offset+=r.items.length;more.hidden=offset>=r.total;

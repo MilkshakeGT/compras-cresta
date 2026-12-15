@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/ReceiptOrderAttribution.php';
+require_once __DIR__.'/../../Security/ModulePermissions.php';
 
 final class ReceiptOrderDetail
 {
@@ -19,14 +20,14 @@ final class ReceiptOrderDetail
     private static function days(?int $a,?int $b,bool $strict=false): ?float {
         return $a===null||$b===null||($strict&&$b<$a)?null:round(max(0,($b-$a)/86400),2);
     }
-    public static function read(string $name,array $user,callable $read): array {
-        if(($user['role']??'')!=='manager')throw new DomainException('Acceso denegado.');
+    public static function read(string $name,array $user,callable $read,?int $alertOrderId=null): array {
+        if(($user['role']??'')!=='manager'&&($alertOrderId===null||$alertOrderId<=0||!ModulePermissions::allows($user,'alerts')))throw new DomainException('Acceso denegado.');
         $name=trim($name);
         if($name===''||strlen($name)>128)throw new InvalidArgumentException();
-        $orders=$read('purchase.order',[['name','=',$name]],['id','name','request_id','partner_id','currency_id','company_select','company_id','follower_id','user_id','create_date','date_approve','state','doc_num','sap_date','autorizador_1','autorizador_2'],2);
+        $orders=$read('purchase.order',($alertOrderId===null?[['name','=',$name]]:[['name','=',$name],['id','=',$alertOrderId]]),['id','name','request_id','partner_id','currency_id','company_select','company_id','follower_id','user_id','create_date','date_approve','state','doc_num','sap_date','autorizador_1','autorizador_2'],2);
         if(count($orders)!==1||($orders[0]['name']??null)!==$name)return ['found'=>false,'error'=>'Orden no disponible o referencia ambigua en Odoo.'];
         $o=$orders[0];$id=$o['id'];
-        if(!is_int($id)||$id<=0)throw new RuntimeException('Identificador inválido.');
+        if(!is_int($id)||$id<=0||($alertOrderId!==null&&$id!==$alertOrderId))throw new RuntimeException('Identificador inválido.');
         $pr=null;$rid=$o['request_id'][0]??null;
         if(is_int($rid)&&$rid>0){
             $prs=$read('purchase.request',[['id','=',$rid]],['id','requested_by','follower_id','company_select','company_id','create_date','date_start','approval_date','assigned_to','state'],2);

@@ -1,5 +1,9 @@
 # Portal Ejecutivo de Control de Compras y Proveedores · Grupo Cresta
 
+## D4.0 — Gestión colaborativa previa a producción (2026-12-15)
+
+Alertas asignable explícitamente a compradores desde Configuración; acceso global solo dentro del módulo, revisión y auditoría retrospectiva compartidas. Exclusiones históricas exclusivamente Manager. Campana derivada del estado persistido: pendiente cuenta, cualquier otro estado descuenta para todos; volver a pendiente reactiva. Abrir no descuenta. Los antiguos archivos individuales se conservan sin uso; no se migran lecturas como gestión. Actualización de contador y listado cada 60 segundos con página visible; revisión concurrente conserva control de versión y actor. OC delegadas en visor de solo lectura con referencias firmadas por sesión, sin ampliar búsqueda global ni historial documental. Pendiente CI y prueba de dos usuarios en Devs; 4.0 permanece intacta.
+
 ## 4.0 — Liberación autorizada (2026-12-14)
 
 Versión consolidada desde D4.0, código funcional aprobado en commit `a4b42386a361db870236363ae379d883da97897c`, Action #174 exitosa. Responsable confirmó ambas pruebas globales en Devs, incluida regresión de módulos existentes, cron de 30 minutos, persistencia, atribución de comprador, ausencia de duplicados por corrección, permisos y PWA. Las notas de pendientes de etapas anteriores son históricas y quedan superadas por estas validaciones.

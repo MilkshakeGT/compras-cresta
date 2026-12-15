@@ -39,7 +39,6 @@ if ($action !== '') {
     }
     try {
         if ($action==='monthly_price_audit') {
-            if(!$isManager){http_response_code(403);exit;}
             if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
             try{
                 $raw=file_get_contents('php://input',false,null,0,4097);

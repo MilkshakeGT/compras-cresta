@@ -39,18 +39,40 @@ if ($action !== '') {
     }
     try {
         if ($action==='monthly_price_audit') {
+            require_once __DIR__.'/src/Services/Alerts/AlertDocumentScope.php';
+            $secret=AlertDocumentScope::secret();
             if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
             try{
                 $raw=file_get_contents('php://input',false,null,0,4097);
                 if(!is_string($raw)||strlen($raw)>4096)throw new InvalidArgumentException();
                 $q=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
                 if(!is_array($q))throw new InvalidArgumentException();
-                echo json_encode(['ok'=>true,'result'=>$odooConnector->monthlyPriceAudit($q)],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+                $result=$odooConnector->monthlyPriceAudit($q);
+                foreach($result['orders']??[] as $i=>$entry){
+                    $result['orders'][$i]['order']=AlertDocumentScope::sign($entry['order'],$secret);
+                    $result['orders'][$i]['history_headers']=array_map(fn($o)=>AlertDocumentScope::sign($o,$secret),$entry['history_headers']);
+                }
+                echo json_encode(['ok'=>true,'result'=>$result],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
             }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Selecciona un mes pasado y filtros válidos.']);}
             catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Consulta interrumpida; reintenta el lote.']);}
             exit;
         }
+        if ($action==='alert_order_detail') {
+            require_once __DIR__.'/src/Services/Alerts/AlertDocumentScope.php';
+            try{
+                $raw=file_get_contents('php://input',false,null,0,4097);
+                if(!is_string($raw)||strlen($raw)>4096)throw new InvalidArgumentException();
+                $q=json_decode($raw,true,16,JSON_THROW_ON_ERROR);
+                if(!is_array($q)||!AlertDocumentScope::verify($q,AlertDocumentScope::secret()))throw new InvalidArgumentException();
+                if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+                echo json_encode(['ok'=>true,'result'=>$odooConnector->getReceiptOrderDetail($q['name'],$currentUser,$q['id'])],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+            }catch(InvalidArgumentException|JsonException $e){http_response_code(403);echo json_encode(['ok'=>false,'error'=>'Referencia no autorizada.']);}
+            catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Documento no disponible.']);}
+            exit;
+        }
         if ($action==='alerts_dashboard') {
+            require_once __DIR__.'/src/Services/Alerts/AlertDocumentScope.php';
+            $secret=AlertDocumentScope::secret();
             require_once __DIR__.'/src/Services/Alerts/AlertDashboard.php';
             try {
                 $raw=file_get_contents('php://input',false,null,0,16385);
@@ -60,8 +82,12 @@ if ($action !== '') {
                 if(($input['op']??'')==='references'){
                     $ids=AlertDashboard::referenceIds(__DIR__.'/data',$currentUser,$input['id']??null);
                     if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
-                    $result=$odooConnector->alertReferenceNames($ids);
-                }else $result=AlertDashboard::handle(__DIR__.'/data',$currentUser,$input);
+                    $result=array_map(fn($o)=>AlertDocumentScope::sign($o,$secret),$odooConnector->alertReferenceNames($ids));
+                }else {
+                    $result=AlertDashboard::handle(__DIR__.'/data',$currentUser,$input);
+                    foreach($result['alerts']??[] as $i=>$a)$result['alerts'][$i]['source']['order']=AlertDocumentScope::sign($a['source']['order'],$secret);
+                    if(isset($result['source']['order']))$result['source']['order']=AlertDocumentScope::sign($result['source']['order'],$secret);
+                }
                 echo json_encode(['ok'=>true,'result'=>$result],JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
             }catch(InvalidArgumentException|JsonException $e){http_response_code(400);echo json_encode(['ok'=>false,'error'=>'Revisión inválida o modificada. Recarga la página.']);}
             catch(Throwable $e){http_response_code(503);echo json_encode(['ok'=>false,'error'=>'Alertas no disponibles o sincronización en curso.']);}

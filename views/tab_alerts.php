@@ -28,4 +28,3 @@
 </section>
 </main>
 
-<dialog id="alertScopedOrder" class="w-11/12 max-w-5xl max-h-[85vh] overflow-auto rounded-xl p-5 dark:bg-gray-900 dark:text-white"><button type="button" id="alertScopedClose" class="float-right">Cerrar</button><div id="alertScopedContent" class="space-y-3"></div></dialog>

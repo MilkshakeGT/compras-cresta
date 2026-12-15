@@ -10,12 +10,15 @@ try{
     check(count(AlertDashboard::handle($d,$user,['op'=>'list'])['alerts'])===1);
     try{AlertDashboard::handle($d,['role'=>'buyer','username'=>'buyer'],['op'=>'list']);throw new RuntimeException('Buyer admitted');}catch(InvalidArgumentException $e){}
     $input=['op'=>'update','id'=>$id,'status'=>'investigating','note'=>'Review','expected'=>'pending','version'=>0];
-    $a=AlertDashboard::handle($d,$user,$input);
-    check($a['status']==='investigating'&&$a['audit'][0]['actor']==='manager'&&$a['evaluation']['status']==='alert');
+    $delegate=['role'=>'buyer','username'=>'coordinator','modules'=>['alerts']];
+    check(count(AlertDashboard::handle($d,$delegate,['op'=>'list'])['alerts'])===1);
+    try{AlertDashboard::handle($d,$delegate,['op'=>'exclusions']);throw new RuntimeException('Exclusion admitted');}catch(InvalidArgumentException $e){}
+    $a=AlertDashboard::handle($d,$delegate,$input);
+    check($a['status']==='investigating'&&$a['audit'][0]['actor']==='coordinator'&&$a['evaluation']['status']==='alert');
     try{AlertDashboard::handle($d,$user,$input);throw new RuntimeException('Stale update admitted');}catch(InvalidArgumentException $e){}
     session_start();$token=CsrfProtection::token();
     check(ActionRouter::authorize($user,'alerts_dashboard','POST',$token)===200);
-    check(ActionRouter::authorize(['role'=>'buyer','modules'=>['alerts']],'alerts_dashboard','POST',$token)===403);
+    check(ActionRouter::authorize(['role'=>'buyer','modules'=>['alerts']],'alerts_dashboard','POST',$token)===200);
     check(ActionRouter::authorize($user,'alerts_dashboard','POST',null)===403);
     echo "Alert dashboard OK\n";
 }finally{foreach(glob($d.'/*') as $f)unlink($f);rmdir($d);}

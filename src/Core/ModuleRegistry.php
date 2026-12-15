@@ -4,7 +4,7 @@ declare(strict_types=1);
 final class ModuleRegistry
 {
     public const ANALYTICAL = ['cycle', 'spend', 'supplier'];
-    public const BUYER_ASSIGNABLE = ['cycle','spend','supplier','reports','receipts'];
+    public const BUYER_ASSIGNABLE = ['cycle','spend','supplier','reports','receipts','alerts'];
 
     public static function all(): array
     {

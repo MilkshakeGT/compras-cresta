@@ -5,7 +5,7 @@
     <div class="cresta-brand"><img src="assets/pwa/icon-192.png" alt=""><div><strong>Grupo Cresta</strong><small>Compras y Suministros</small></div></div>
     <div class="cresta-brand-actions">
         <?php if (!$isPortalHeader): ?><a class="cresta-home-link" href="index.php">Aplicaciones</a><?php endif; ?>
-        <?php if (($currentUser['role']??null)==='manager'): ?>
+        <?php if (ModulePermissions::allows($currentUser,'alerts')): ?>
         <button id="alertBell" type="button" aria-label="Notificaciones de compras" class="relative rounded-lg border border-white/40 p-2 text-white">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
             <span id="alertBellCount" hidden class="absolute -top-2 -right-2 rounded-full bg-cresta-red text-white text-xs px-1.5"></span>

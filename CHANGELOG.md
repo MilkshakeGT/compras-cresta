@@ -1,19 +1,15 @@
 # Changelog
 
-## D4.0 — Corrección visual de OC delegadas
+## 4.0 — Consolidación definitiva colaborativa (2026-12-15)
 
-Reutilización de modals.js para OC de alertas preventivas y retrospectivas, preservando alcance firmado y restricciones de solo lectura. Eliminado modal simplificado. Pendiente aceptación Devs.
-
-## D4.0 — Gestión colaborativa (2026-12-15)
-
-Permiso asignable Alertas, atención compartida derivada del estado de gestión, reapertura a pendiente, trazabilidad existente, exclusiones solo Manager, visor OC delegado de solo lectura con alcance firmado por sesión. Lecturas individuales anteriores no se consideran gestión. CI y aceptación Devs pendientes; no promovido a 4.0.
+Validado en Devs por el responsable: 18/18 comprobaciones colaborativas, Action #213 exitosa sobre `376d23d8b793a562a4ec7c1d51d3e8d409cf3a6c`. Alertas asignable desde Configuración, acceso compartido a detecciones, gestión y auditoría retrospectiva; exclusiones históricas solo Manager. Campana compartida derivada del estado pendiente; consultar no descuenta, gestionar descuenta y reabrir reactiva. Actualización periódica cada 60 segundos con página visible. Lecturas individuales anteriores conservadas sin uso. Control de concurrencia y actor preservados. Modal tradicional reutilizado para OC delegadas con referencias firmadas, exportación Excel y línea de tiempo; sin edición de notas, historial ni navegación documental fuera de permisos originales. Validada revocación, PWA y exportaciones. Despliegue productivo y actualización de fuentes aún pendientes.
 
 ## 4.0 — Liberación autorizada (2026-12-14)
 
 Versión consolidada desde D4.0, código funcional aprobado en commit `a4b42386a361db870236363ae379d883da97897c`, Action #174 exitosa. Responsable confirmó ambas pruebas globales en Devs, incluida regresión de módulos existentes, cron de 30 minutos, persistencia, atribución de comprador, ausencia de duplicados por corrección, permisos y PWA. Las notas de pendientes de etapas anteriores son históricas y quedan superadas por estas validaciones.
 
 - Alertas preventivas R01/R02: desviación superior a 5% frente a promedio ponderado y mejor precio histórico comparable, 365 días, mínimo tres OC aprobadas distintas, moneda idéntica y unidad normalizada; sin conversión monetaria.
-- Gestión de alertas, exclusiones auditadas, auditoría retrospectiva mensual, notificaciones internas individuales y exportaciones Excel/PDF corporativas. Sin Web Push ni correo.
+- Gestión de alertas, exclusiones auditadas, auditoría retrospectiva mensual, notificaciones internas compartidas (modelo definitivo anterior) y exportaciones Excel/PDF corporativas. Sin Web Push ni correo.
 - Atribución de comprador compartida; corrección histórica separada de evidencia original. La atribución recuperada refleja la consulta actual a Odoo.
 - Sincronización instrumentada y optimización de recepciones; tiempos finales no aportados, no se certifica un tiempo máximo.
 - Despliegue: respaldar datos y configuración privada, seleccionar 4.0 en GitVersions, preservar cron y verificar sincronización, permisos y módulos. Reversión: seleccionar 3.0 y conservar respaldos; no eliminar datos de alertas.

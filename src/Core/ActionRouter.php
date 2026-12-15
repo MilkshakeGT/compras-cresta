@@ -10,6 +10,7 @@ final class ActionRouter
         'search' => ['GET', null],
         'monthly_price_audit' => ['POST', 'alerts'],
         'alerts_dashboard' => ['POST', 'alerts'],
+        'alert_order_detail' => ['POST', 'alerts'],
         'report_query' => ['POST', 'reports'],
         'report_options' => ['POST', 'reports'],
         'report_export' => ['POST', 'reports'],

@@ -20,5 +20,15 @@ try{
     check(ActionRouter::authorize($user,'alerts_dashboard','POST',$token)===200);
     check(ActionRouter::authorize(['role'=>'buyer','modules'=>['alerts']],'alerts_dashboard','POST',$token)===200);
     check(ActionRouter::authorize($user,'alerts_dashboard','POST',null)===403);
+    require_once __DIR__.'/../src/Services/Alerts/AlertDocumentScope.php';
+    $secret=AlertDocumentScope::secret();
+    $signed=AlertDocumentScope::sign(['id'=>1,'name'=>'P1'],$secret);
+    $q=['id'=>1,'name'=>'P1','token'=>$signed['alert_document_token']];
+    check(AlertDocumentScope::verify($q,$secret));
+    check(!AlertDocumentScope::verify(array_replace($q,['id'=>2]),$secret));
+    check(!AlertDocumentScope::verify(array_replace($q,['name'=>'P2']),$secret));
+    check(!AlertDocumentScope::verify($q,bin2hex(random_bytes(32))));
+    check(ActionRouter::authorize($delegate,'alert_order_detail','POST',$token)===200);
+    check(ActionRouter::authorize(['role'=>'buyer','modules'=>['cycle']],'alert_order_detail','POST',$token)===403);
     echo "Alert dashboard OK\n";
 }finally{foreach(glob($d.'/*') as $f)unlink($f);rmdir($d);}

@@ -1,5 +1,9 @@
 # Changelog
 
+## D4.0 — Corrección visual de OC delegadas
+
+Reutilización de modals.js para OC de alertas preventivas y retrospectivas, preservando alcance firmado y restricciones de solo lectura. Eliminado modal simplificado. Pendiente aceptación Devs.
+
 ## D4.0 — Gestión colaborativa (2026-12-15)
 
 Permiso asignable Alertas, atención compartida derivada del estado de gestión, reapertura a pendiente, trazabilidad existente, exclusiones solo Manager, visor OC delegado de solo lectura con alcance firmado por sesión. Lecturas individuales anteriores no se consideran gestión. CI y aceptación Devs pendientes; no promovido a 4.0.

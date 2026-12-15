@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/../../Security/ModulePermissions.php';
 
 final class AlertDashboard
 {
@@ -16,7 +17,7 @@ final class AlertDashboard
 
     public static function referenceIds(string $dir,array $user,mixed $id): array
     {
-        if(($user['role']??null)!=='manager'||!is_string($id)||!preg_match('/^[a-f0-9]{64}$/D',$id))throw new InvalidArgumentException('Invalid alert');
+        if(!ModulePermissions::allows($user,'alerts')||empty($user['username'])||!is_string($id)||!preg_match('/^[a-f0-9]{64}$/D',$id))throw new InvalidArgumentException('Invalid alert');
         $a=self::read($dir)['alerts'][$id]??null;
         if(!$a)throw new InvalidArgumentException('Unknown alert');
         return array_values(array_unique(array_filter(array_column($a['evaluation']['references']??[],'order_id'),fn($v)=>is_int($v)&&$v>0)));
@@ -24,8 +25,9 @@ final class AlertDashboard
 
     public static function handle(string $dir,array $user,array $input): array
     {
-        if(($user['role']??null)!=='manager'||empty($user['username'])) throw new InvalidArgumentException('Manager required');
+        if(!ModulePermissions::allows($user,'alerts')||empty($user['username'])) throw new InvalidArgumentException('Alert access required');
         if(in_array($input['op']??null,['exclusions','exclusion_update'],true)){
+            if(($user['role']??null)!=='manager')throw new InvalidArgumentException('Manager required');
             require_once __DIR__.'/PriceExclusions.php';
             return PriceExclusions::handle($dir,$user,$input,self::read($dir)['alerts']);
         }

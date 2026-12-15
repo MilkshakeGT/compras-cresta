@@ -364,10 +364,10 @@ class OdooConnector
         return $message!==null && $attachment!==null ? OdooChatterService::attachment($read,$type,$name,$message,$attachment) : OdooChatterService::page($read,$type,$name,$before);
     }
 
-    public function getReceiptOrderDetail(string $name,array $user): array
+    public function getReceiptOrderDetail(string $name,array $user,?int $alertOrderId=null): array
     {
         require_once __DIR__.'/Services/Inventory/ReceiptOrderDetail.php';
-        if(($user['role']??'')!=='manager')throw new DomainException('Acceso denegado.');
+        if(($user['role']??'')!=='manager'&&($alertOrderId===null||$alertOrderId<=0||!ModulePermissions::allows($user,'alerts')))throw new DomainException('Acceso denegado.');
         if(!$this->isConfigured())throw new RuntimeException('Odoo no configurado.');
         $cfg=require $this->configPath;
         $url=(string)$cfg['url'];$db=(string)$cfg['db'];$key=(string)$cfg['api_key'];
@@ -377,7 +377,7 @@ class OdooConnector
             $rows=$this->rpc($url,'object','execute_kw',[$db,$uid,$key,$model,'search_read',[$domain],['fields'=>$fields,'limit'=>$limit,'order'=>'id asc']]);
             if(!is_array($rows)||!array_is_list($rows)||count($rows)>$limit)throw new RuntimeException('Respuesta Odoo inválida.');
             return $rows;
-        });
+        },$alertOrderId);
     }
 
     public function inspectInventory(string $model): array
